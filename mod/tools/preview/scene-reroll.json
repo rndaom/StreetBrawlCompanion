@@ -1,0 +1,3 @@
+{"round":3,"choice":2,"rerolls":1,"hero":35,"ranks":[1,0,2,0],"enemies":[13,17,15,49],
+ "taken":["Restorative Shot","Enduring Speed","Rapid Recharge","Mystic Burst","Melee Lifesteal","Monster Rounds","Spirit Strike"],
+ "cards":[{"name":"Berserker","cls":["isWeapon"]},{"name":"Hollow Point","cls":["isWeapon"]},{"name":"Blood Tribute","cls":["isWeapon"]}]}

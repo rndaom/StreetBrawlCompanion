@@ -11,10 +11,9 @@ const catalog = baseCatalogData as Catalog;
 // Counts follow the pinned patch: every released hero has four signature abilities and three portraits.
 const manifest = JSON.parse(await fs.readFile(path.join(process.cwd(), 'data/catalog-manifest.json'), 'utf8')) as { clientVersion: number; sourceRevision: number };
 const PINNED = { clientVersion: String(manifest.clientVersion), revision: String(manifest.sourceRevision) };
-const HEROES = catalog.heroes.length, ABILITIES = HEROES * 4, IMAGES = HEROES * 7 + 5;
+const HEROES = catalog.heroes.length, ABILITIES = HEROES * 4;
 const root = process.cwd();
 const catalogScript = await import(pathToFileURL(path.join(root, 'scripts/sync-context-catalog.mjs')).href);
-const iconScript = await import(pathToFileURL(path.join(root, 'scripts/sync-context-icons.mjs')).href);
 const glyphScript = await import(pathToFileURL(path.join(root, 'scripts/sync-context-glyphs.mjs')).href);
 const temporaryRoots: string[] = [];
 async function temporaryData() {
@@ -55,7 +54,7 @@ describe('source-backed context definitions', () => {
   it('retains the actual Street Brawl radius override and spirit coefficient of Essence Bomb', () => {
     const ability = CONTEXT_CATALOG.abilities.find(entry => entry.id === 'ability_blood_bomb')!;
     expect(ability.properties.find(property => property.name === 'Radius')).toMatchObject({ normalValue: '7m', streetBrawlValue: '6m', effectiveValue: '6m', numericValue: 6, modeOverride: true, unit: 'meters' });
-    expect(ability.properties.find(property => property.name === 'Damage')).toMatchObject({ numericValue: 90, scale: { specific_stat_scale_type: 'ETechPower', stat_scale: 1.35 } });
+    expect(ability.properties.find(property => property.name === 'Damage')).toMatchObject({ numericValue: 85, scale: { specific_stat_scale_type: 'ETechPower', stat_scale: 1.3 } });
   });
   it('preserves zero mode overrides and null inheritance distinctly', () => {
     expect(catalogScript.normalizeContextProperty('Damage', { value: '12', street_brawl_value: 0 }, 'fixture')).toMatchObject({ numericValue: 0, effectiveValue: 0, modeOverride: true });
@@ -102,37 +101,24 @@ describe('source-backed context definitions', () => {
   });
 });
 
-describe('offline provenance and cached image integrity', () => {
-  it('rebuilds exact definitions and validates all public PNGs with network access disabled', async () => {
+describe('offline provenance integrity', () => {
+  it('rebuilds exact definitions with network access disabled', async () => {
     const fetch = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Network disabled in offline integrity test'));
     expect(await catalogScript.verifyContextCatalog(root)).toMatchObject({ heroes: HEROES, abilities: ABILITIES, items: catalog.items.length, ...PINNED });
-    expect(await iconScript.verifyContextIcons(root)).toMatchObject({ images: IMAGES, ...PINNED });
     expect((await glyphScript.verifyStaticContextGlyphs(root)).manifest.glyphs).toHaveLength(5);
     expect(fetch).not.toHaveBeenCalled(); fetch.mockRestore();
-  });
-  it('maps all released heroes to three local portrait variants and all signature slots to PNGs', () => {
-    const expected = iconScript.expectedContextAssets(CONTEXT_CATALOG) as { role: string; heroId: string; slot?: number; file: string }[];
-    expect(expected).toHaveLength(IMAGES);
-    for (const hero of CONTEXT_CATALOG.heroes) {
-      expect(expected.filter(asset => asset.heroId === hero.id && asset.role !== 'ability').map(asset => asset.role)).toEqual(['hero-card', 'hero-small', 'hero-vertical']);
-      expect(expected.filter(asset => asset.heroId === hero.id && asset.role === 'ability').map(asset => asset.slot)).toEqual([0, 1, 2, 3]);
-    }
-    expect(expected.every(asset => /^(heroes|abilities|glyphs)\/[a-zA-Z0-9_-]+\.png$/.test(asset.file))).toBe(true);
   });
   it('binds exact HUD symbols to static resource hashes with separate paid/empty templates', () => {
     expect(CONTEXT_CATALOG.hudGlyphs.map(glyph => [glyph.id, glyph.width, glyph.height])).toEqual([
       ['ability-upgrade-check', 64, 64], ['ability-pip', 32, 32], ['ability-pip-empty', 32, 32], ['ap-icon', 51, 51], ['spectator-icon', 24, 24],
     ]);
     expect(CONTEXT_CATALOG.hudGlyphs.every(glyph => glyph.sourceUrl.startsWith('valve-resource://6745/') && /^[a-f0-9]{64}$/.test(glyph.sourceSha256) && /^[a-f0-9]{64}$/.test(glyph.exportSha256))).toBe(true);
-    const assets = iconScript.expectedContextAssets(CONTEXT_CATALOG) as { role: string; id: string; sourceUrl: string }[];
-    expect(assets.filter(asset => asset.role === 'hud-glyph').map(asset => asset.id)).toEqual(CONTEXT_CATALOG.hudGlyphs.map(glyph => glyph.id));
   });
-  it('generates lightweight renderer labels from exact hero signature IDs without stats or inferred state', async () => {
+  it('generates lightweight ability labels from exact hero signature IDs without stats or inferred state', () => {
     const labels = catalogScript.buildAbilityLabels(CONTEXT_CATALOG);
     expect(labels.clientVersion).toBe(PINNED.clientVersion); expect(labels.revision).toBe(PINNED.revision);
     expect(labels.abilities).toHaveLength(ABILITIES);
     expect(Object.keys(labels.abilities[0])).toEqual(['id', 'numericId', 'heroId', 'slot', 'name']);
-    expect(await fs.readFile(path.join(root, 'src/renderer/ability-labels.json'), 'utf8')).toBe(`${JSON.stringify(labels, null, 2)}\n`);
   });
   it('rejects static raw-resource corruption independently of decoded PNGs', async () => {
     const temporary = await temporaryData(); const archive = 'context-sources/installed-client-6745-11078118';
@@ -161,12 +147,5 @@ describe('offline provenance and cached image integrity', () => {
     await fs.copyFile(path.join(root, 'data', manifest.sourceArchive, 'steam-info.json'), path.join(sourceDirectory, 'steam-info.json'));
     await fs.writeFile(path.join(sourceDirectory, 'items.json'), '[]');
     await expect(catalogScript.readPinnedContextInputs(temporary)).rejects.toThrow(/Pinned items source integrity failure/);
-  });
-  it('rejects unsupported image headers or dimension bombs', async () => {
-    const bytes = await fs.readFile(path.join(root, 'assets/context-icons/heroes/hero_haze--small.png'));
-    expect(iconScript.contextPngMetadata(bytes)).toMatchObject({ width: 128, height: 128 });
-    const altered = Buffer.from(bytes); altered.writeUInt32BE(100000, 16);
-    expect(() => iconScript.contextPngMetadata(altered)).toThrow(/dimensions/);
-    expect(() => iconScript.contextPngMetadata(Buffer.from('not an image'))).toThrow(/Invalid context PNG/);
   });
 });

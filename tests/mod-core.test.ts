@@ -1,0 +1,225 @@
+import { describe, expect, it, vi } from 'vitest';
+import { abilityAdvice, absorbedNames, advise, DEFAULT_MOD_SETTINGS, normalizeModSettings, resetMatch, resolveItem } from '../src/mod/core';
+import { APP_CATALOG } from '../src/app/catalog';
+import { bestOfThree, type PoolCard } from '../src/screen/street-brawl-fit';
+
+const numberOf = (name: string) => String(APP_CATALOG.items.find(item => item.name === name)!.numericId);
+const heroNumber = (name: string) => String(APP_CATALOG.heroes.find(hero => hero.name === name)!.numericId);
+
+describe('mod pick advice', () => {
+  const draft = {
+    cards: [{ name: 'Quicksilver Reload' }, { name: 'Heroic Aura', rare: true }, { name: 'Enduring Speed' }],
+    heroId: Number(heroNumber('Bebop')), enemyHeroIds: [heroNumber('Haze'), heroNumber('Kelvin')],
+    ownedItemIds: [numberOf('High-Velocity Rounds'), numberOf('Restorative Shot'), '0', ''],
+    round: 2, choice: 1, rerolls: 1,
+  };
+
+  it('maps the game\'s numeric ids and card names onto the catalogue', () => {
+    const advice = advise(draft);
+    expect(advice.hero).toBe('Bebop');
+    expect(advice.enemies).toEqual(['Haze', 'Kelvin']);
+    expect(advice.owned).toEqual(['High-Velocity Rounds', 'Restorative Shot']);
+    expect(advice.unknownOwned).toEqual([]);
+    expect(advice.cards.map(card => card.name)).toEqual(['Quicksilver Reload', 'Heroic Aura', 'Enduring Speed']);
+    expect(advice.cards.every(card => card.known && typeof card.edge === 'number')).toBe(true);
+  });
+
+  it('picks the card with the highest edge and names it in the title', () => {
+    const advice = advise(draft);
+    expect(advice.pick).not.toBeNull();
+    const best = [...advice.cards].sort((a, b) => b.edge! - a.edge!)[0]!;
+    expect(advice.pick).toBe(best.position);
+    expect(advice.title).toContain(best.name);
+    expect(advice.reasons.length).toBeGreaterThan(0);
+  });
+
+  it('keeps an unknown card in its place and judges the others', () => {
+    const advice = advise({ ...draft, cards: [{ name: 'Not A Real Item' }, { name: 'Heroic Aura' }, { name: 'Enduring Speed' }] });
+    expect(advice.cards[0]).toMatchObject({ position: 0, name: 'Not A Real Item', known: false, edge: null });
+    expect([1, 2]).toContain(advice.pick);
+  });
+
+  it('works without a hero, enemies or items, and with no cards', () => {
+    const bare = advise({ cards: draft.cards, heroId: null });
+    expect(bare.hero).toBeNull();
+    expect(bare.cards).toHaveLength(3);
+    expect(advise({ cards: [], heroId: 999_999 })).toMatchObject({ pick: null, cards: [], hero: null });
+  });
+
+  it('needs no locale data: the game\'s script engine has none and throws ("Icu error")', () => {
+    const fail = () => { throw new TypeError('Internal error. Icu error.'); };
+    const spies = [vi.spyOn(Number.prototype, 'toLocaleString').mockImplementation(fail), vi.spyOn(String.prototype, 'localeCompare').mockImplementation(fail),
+      vi.spyOn(String.prototype, 'normalize').mockImplementation(fail), vi.spyOn(String.prototype, 'toLocaleLowerCase').mockImplementation(fail),
+      vi.spyOn(String.prototype, 'toLocaleUpperCase').mockImplementation(fail), vi.spyOn(Date.prototype, 'toLocaleString').mockImplementation(fail)];
+    const intl = globalThis.Intl;
+    try {
+      (globalThis as { Intl?: unknown }).Intl = undefined;
+      // every hero, with an enhanced and a bonus card, so the lines that print game counts are reached
+      for (const hero of APP_CATALOG.heroes) {
+        const advice = advise({ ...draft, heroId: hero.numericId ?? null, cards: [{ name: 'Quicksilver Reload', enhanced: true }, { name: 'Heroic Aura', bonus: true }, { name: 'Enduring Speed', legendary: true }] });
+        expect(advice.cards).toHaveLength(3);
+      }
+    } finally {
+      (globalThis as { Intl?: unknown }).Intl = intl;
+      spies.forEach(spy => spy.mockRestore());
+    }
+  });
+
+  it('takes owned items by name too, once each', () => {
+    const advice = advise({ ...draft, ownedItemIds: [numberOf('Restorative Shot')], ownedItemNames: ['restorative shot', 'Extra Charge', 'Not A Real Item'] });
+    expect(advice.owned).toEqual(['Restorative Shot', 'Extra Charge']);
+  });
+
+  it('gives the pick\'s colour group and the game\'s own icons for the build', () => {
+    const advice = advise(draft);
+    expect(['weapon', 'vitality', 'spirit']).toContain(advice.pickCategory);
+    expect(advice.build.map(item => item.name)).toEqual(['High-Velocity Rounds', 'Restorative Shot']);
+    for (const item of advice.build) expect(item.icon).toMatch(/^s2r:\/\/panorama\/images\/items\/(weapon|vitality|spirit)\/[a-z0-9_]+_psd\.vtex$/);
+  });
+
+  it('orders the twelve ability upgrades from nothing when the levels were not read', () => {
+    const plan = advise(draft).abilityAdvice!;
+    expect(plan.ranksRead).toBe(false);
+    expect(plan.abilities).toHaveLength(4);
+    expect(plan.abilities.flatMap(ability => ability.steps).sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    for (const ability of plan.abilities) {
+      expect(ability.steps[0]!).toBeLessThan(ability.steps[1]!);
+      expect(ability.steps[1]!).toBeLessThan(ability.steps[2]!);
+      expect(ability.icon).toMatch(/^s2r:\/\/panorama\/images\/hud\/abilities\/.+_psd\.vtex$/);
+    }
+  });
+
+  it('continues the ability order from the levels you have', () => {
+    const plan = advise({ ...draft, abilityRanks: [1, 0, 2, 0] }).abilityAdvice!;
+    expect(plan).toMatchObject({ ranksRead: true, done: 3 });
+    expect(plan.abilities.map(ability => ability.rank)).toEqual([1, 0, 2, 0]);
+    expect(plan.abilities[0]!.steps[0]).toBe(0);
+    expect(plan.abilities[2]!.steps.slice(0, 2)).toEqual([0, 0]);
+    expect(plan.abilities.flatMap(ability => ability.steps).filter(Boolean).sort((a, b) => a - b)).toEqual([4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    expect(plan.next).not.toBeNull();
+    expect(plan.abilities[plan.next!.slot]!.steps[plan.next!.tier - 1]).toBe(4);
+    // levels that cannot be right are treated as not read
+    expect(advise({ ...draft, abilityRanks: [4, 0, 0, 0] }).abilityAdvice!.ranksRead).toBe(false);
+    expect(abilityAdvice(null)).toBeNull();
+  });
+
+  it('reports owned item numbers and names the catalogue does not know', () => {
+    expect(advise({ ...draft, ownedItemIds: ['123'], ownedItemNames: ['Fake Relic'] }).unknownOwned).toEqual(['123', 'Fake Relic']);
+  });
+
+  it('computes absorbed upgrade components and passes them to Bonus! evaluation', () => {
+    const absorbed = absorbedNames('Headhunter', ['Headshot Booster', 'Restorative Shot']);
+    expect(absorbed).toEqual(['Headshot Booster']);
+    const advice = advise({
+      ...draft,
+      ownedItemIds: [],
+      ownedItemNames: ['Headshot Booster'],
+      cards: [{ name: 'Headhunter', bonus: true }, { name: 'Enduring Speed' }, { name: 'Quicksilver Reload' }],
+    });
+    expect(advice.cards[0]!.reasons.join(' ')).toMatch(/Upgrades your Headshot Booster/i);
+  });
+
+  it('respects maxActiveItems and resolves items cleanly', () => {
+    expect(resolveItem('Heroic Aura')).toMatchObject({ id: 'upgrade_dps_aura', name: 'Heroic Aura', category: 'weapon' });
+    expect(resolveItem(numberOf('Heroic Aura'))).toMatchObject({ id: 'upgrade_dps_aura', name: 'Heroic Aura' });
+    expect(resolveItem('Not Real')).toBeNull();
+    // Without the cap, Echo Shard (active) clearly beats two weak Tier 1 passives; with maxActiveItems: 1 while owning an active, it is passed over.
+    const uncapped = advise({
+      ...draft,
+      ownedItemIds: [],
+      ownedItemNames: ['Fleetfoot'],
+      maxActiveItems: 4,
+      cards: [{ name: 'Echo Shard' }, { name: 'Extra Regen' }, { name: 'Monster Rounds' }],
+    });
+    expect(uncapped.pick).toBe(0);
+    const capped = advise({
+      ...draft,
+      ownedItemIds: [],
+      ownedItemNames: ['Fleetfoot'],
+      maxActiveItems: 1,
+      cards: [{ name: 'Echo Shard' }, { name: 'Extra Regen' }, { name: 'Monster Rounds' }],
+    });
+    expect(capped.pick).not.toBe(0);
+    expect(capped.reasons.join(' ')).toMatch(/active item/i);
+  });
+
+  it('factors in enemy items, ally items, and top-bar build summaries', () => {
+    const againstSpirit = advise({
+      ...draft,
+      cards: [{ name: 'Spirit Shielding' }, { name: 'Battle Vest' }, { name: 'Enduring Speed' }],
+      enemyBuildSummary: { weaponItems: 1, spiritItems: 6, vitalityItems: 2, avgBulletResist: 15, avgSpiritResist: 20 },
+    });
+    expect(againstSpirit.cards[0]!.reasons.join(' ')).toMatch(/spirit damage/i);
+
+    const againstArmor = advise({
+      ...draft,
+      cards: [{ name: 'Armor Piercer' }, { name: 'Lucky Shot' }, { name: 'Glass Cannon' }],
+      enemyBuildSummary: { weaponItems: 3, spiritItems: 3, vitalityItems: 4, avgBulletResist: 38, avgSpiritResist: 18 },
+    });
+    expect(againstArmor.cards[0]!.reasons.join(' ')).toMatch(/bullet resist/i);
+
+    const allyOverlap = advise({
+      ...draft,
+      cards: [{ name: 'Healbane' }, { name: 'Enduring Speed' }, { name: 'Quicksilver Reload' }],
+      allyHeroIds: [heroNumber('Abrams'), heroNumber('Dynamo')],
+      allyItemNames: ['Healbane', 'Toxic Bullets'],
+      enemyItemNames: ['Leech', 'Healing Nova', 'Healing Booster'],
+    });
+    expect(allyOverlap.allies).toEqual(['Abrams', 'Dynamo']);
+    expect(allyOverlap.allyItems).toEqual(['Healbane', 'Toxic Bullets']);
+    expect(allyOverlap.cards[0]!.reasons.join(' ')).toMatch(/already carries 2 anti-heal/i);
+  });
+
+  it('reports live AP affordability in abilityAdvice for Tab upgrade guidance', () => {
+    resetMatch();
+    const plan = abilityAdvice(Number(heroNumber('Bebop')), [1, 0, 2, 0], 1)!;
+    expect(plan.abilityPoints).toBe(1);
+    expect(plan.next).not.toBeNull();
+    expect(plan.next!.canAfford).toBe(plan.next!.cost <= 1);
+    expect(plan.next!.needMoreAp).toBe(Math.max(0, plan.next!.cost - 1));
+    expect(Array.isArray(plan.next!.then)).toBe(true);
+  });
+
+  it('normalizes mod settings leniently without throwing', () => {
+    expect(normalizeModSettings(null)).toEqual(DEFAULT_MOD_SETTINGS);
+    expect(normalizeModSettings({ maxActiveItems: 2, animations: 'reduced', uiScale: 113, reasonDetail: 'bogus', tabAbilityGuide: false }))
+      .toMatchObject({ maxActiveItems: 2, animations: 'reduced', uiScale: 115, reasonDetail: 'full', tabAbilityGuide: false });
+  });
+
+  it('O(n^2) bestOfThree matches brute-force O(n^3) exactly for arbitrary weights and eligibility', () => {
+    const pool: PoolCard[] = [
+      { id: 'a', value: -1.4, weight: 0.11 },
+      { id: 'b', value: -0.5, weight: 0.23, eligible: false },
+      { id: 'c', value: 0.1, weight: 0.09 },
+      { id: 'd', value: 0.4, weight: 0.17, eligible: false },
+      { id: 'e', value: 0.9, weight: 0.13 },
+      { id: 'f', value: 1.2, weight: 0.07, eligible: false },
+      { id: 'g', value: 1.8, weight: 0.12 },
+      { id: 'h', value: 2.3, weight: 0.08, eligible: false },
+    ];
+    // Brute-force reference O(n^3)
+    const sorted = [...pool].sort((x, y) => x.value - y.value);
+    const mass = new Array<number>(sorted.length).fill(0);
+    const total = sorted.reduce((s, c) => s + c.weight, 0);
+    for (let i = 0; i < sorted.length; i++) {
+      const pi = sorted[i]!.weight / total, rI = total - sorted[i]!.weight;
+      for (let j = 0; j < sorted.length; j++) {
+        if (j === i) continue;
+        const pj = pi * sorted[j]!.weight / rI, rJ = rI - sorted[j]!.weight;
+        for (let k = 0; k < sorted.length; k++) {
+          if (k === i || k === j) continue;
+          let best = -1;
+          for (const idx of [i, j, k]) if (sorted[idx]!.eligible !== false && idx > best) best = idx;
+          mass[best >= 0 ? best : Math.max(i, j, k)]! += pj * sorted[k]!.weight / rJ;
+        }
+      }
+    }
+    const fast = bestOfThree(pool);
+    const refVals: number[] = [], refProbs: number[] = [];
+    const sum = mass.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < sorted.length; i++) if (mass[i]! > 0) { refVals.push(sorted[i]!.value); refProbs.push(mass[i]! / sum); }
+    expect(fast.values).toEqual(refVals);
+    expect(fast.probs.length).toBe(refProbs.length);
+    for (let i = 0; i < refProbs.length; i++) expect(fast.probs[i]).toBeCloseTo(refProbs[i]!, 12);
+  });
+});

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SBC_INIT</title>
+</head>
+<body>
+<script>
+// Tiny local-only settings bridge for the Street Brawl Companion Deadlock mod.
+// Reads/writes only to your own browser localStorage inside Deadlock's embedded Chromium;
+// zero network calls, zero analytics, zero data leaves your computer.
+(function () {
+  var PREFIX = 'sbc_v1_';
+  function reply(obj) { document.title = 'SBC:' + JSON.stringify(obj); }
+  function handle() {
+    var raw = location.hash ? location.hash.slice(1) : '';
+    if (!raw) { document.title = 'SBC_READY'; return; }
+    var req;
+    try { req = JSON.parse(decodeURIComponent(raw)); } catch (e) { return; }
+    if (!req || !req.id || !req.key) return;
+    var k = PREFIX + String(req.key).replace(/[^a-z0-9_-]/gi, '');
+    try {
+      if (req.op === 'get') {
+        reply({ id: req.id, value: localStorage.getItem(k) });
+      } else if (req.op === 'set') {
+        localStorage.setItem(k, String(req.value == null ? '' : req.value));
+        reply({ id: req.id, ok: true });
+      } else if (req.op === 'del') {
+        localStorage.removeItem(k);
+        reply({ id: req.id, ok: true });
+      }
+    } catch (e) {
+      reply({ id: req.id, error: String(e && e.message || e) });
+    }
+  }
+  window.addEventListener('hashchange', handle);
+  try {
+    localStorage.setItem(PREFIX + '_probe', '1');
+    localStorage.removeItem(PREFIX + '_probe');
+    handle();
+  } catch (e) {
+    document.title = 'SBC_ERROR:' + String(e && e.message || e);
+  }
+})();
+</script>
+</body>
+</html>
