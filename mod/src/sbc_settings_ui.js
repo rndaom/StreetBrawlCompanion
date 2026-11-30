@@ -90,6 +90,7 @@ var SbcSettingsMenu = (function () {
     if (!ok(saveStatus)) return;
     saveStatus.text = text;
     flag(saveStatus, "SbcStatusWarn", !!isWarn);
+    if (ok(panel)) flag(panel.FindChildTraverse("SbcSettingsFoot"), "SbcStatusWarn", !!isWarn);
   }
 
   function applyPatch(patch) {
@@ -117,11 +118,13 @@ var SbcSettingsMenu = (function () {
         flag(tBody, "SbcTabActive", activeTab === tid);
       }
       flag(panel, "SbcMasterOff", !s.enabled);
+      flag(panel, "SbcAnimReduced", s.animations === "reduced");
+      flag(panel, "SbcAnimOff", s.animations === "off");
     }
   }
 
   function buildRow(parent, spec) {
-    var row = make("Panel", parent, "", "SbcSetRow" + (spec.key !== "enabled" ? " SbcChildRow" : ""));
+    var row = make("Panel", parent, "", "SbcSetRow" + (spec.key !== "enabled" ? " SbcChildRow" : " SbcMasterRow"));
     var head = make("Panel", row, "", "SbcSetRowHead");
     var textCol = make("Panel", head, "", "SbcSetRowText");
     var title = make("Label", textCol, "", "SbcSetRowTitle");
@@ -133,6 +136,12 @@ var SbcSettingsMenu = (function () {
 
     if (spec.type === "toggle") {
       var btn = make("Button", head, "", "SbcToggle");
+      var onText = make("Label", btn, "", "SbcToggleState SbcToggleOnText");
+      onText.text = "On";
+      onText.hittest = false;
+      var offText = make("Label", btn, "", "SbcToggleState SbcToggleOffText");
+      offText.text = "Off";
+      offText.hittest = false;
       var knob = make("Panel", btn, "", "SbcToggleThumb");
       knob.hittest = false;
       btn.SetPanelEvent("onactivate", function () {
@@ -276,18 +285,69 @@ var SbcSettingsMenu = (function () {
     if (shown) close(); else open();
   }
 
+  // #SubOptions is anchored to the bottom of the menu and grows upward as rows are added, so the extra
+  // COMPLOCK and STREET BRAWL rows push SUBMIT FEEDBACK up into SWAP HERO (#changehero). Start from a
+  // lowered baseline, then measure the real layout and drop it further until it clears SWAP HERO by
+  // SUB_GAP, never closer than SUB_GAP to ESC RESUME (#EscapeButton).
+  var SUB_BASE = 94, SUB_GAP = 16, QUIT_GAP = 10;
+  var subMargin = SUB_BASE, quitGap = QUIT_GAP, fitTimer = null, fitTries = 0;
+
+  function boxOf(p) {
+    try {
+      if (!ok(p) || !p.GetPositionWithinWindow) return null;
+      var pos = p.GetPositionWithinWindow();
+      var h = p.actuallayoutheight, sc = p.actualuiscale_y || 1;
+      if (!pos || !isFinite(pos.y) || !(h > 0)) return null;
+      return { top: pos.y / sc, bottom: (pos.y + h) / sc };
+    } catch (e) { return null; }
+  }
+
+  function fitSubOptions() {
+    fitTimer = null;
+    var menu = findEscapeMenu();
+    var sub = ok(menu) ? menu.FindChildTraverse("SubOptions") : null;
+    if (!ok(sub)) return;
+    var subBox = boxOf(sub), hero = boxOf(menu.FindChildTraverse("changehero"));
+    if (!subBox || !hero) {
+      if (fitTries++ < 10) fitTimer = $.Schedule(0.1, fitSubOptions);
+      return;
+    }
+    var overlap = Math.ceil(hero.bottom + SUB_GAP - subBox.top);
+    if (overlap <= 0) return;
+    var esc = boxOf(menu.FindChildTraverse("EscapeButton"));
+    var room = esc ? Math.floor(esc.top - SUB_GAP - subBox.bottom) : subMargin - 48;
+    var drop = Math.max(0, Math.min(overlap, room, subMargin));
+    if (drop > 0) {
+      subMargin -= drop;
+      sub.style.marginBottom = subMargin + "px";
+    }
+    var rest = overlap - drop;
+    var quit = menu.FindChildTraverse("quit");
+    if (rest > 0 && ok(quit) && quitGap > 0) {
+      quitGap = Math.max(0, quitGap - rest);
+      quit.style.marginTop = quitGap + "px";
+    }
+  }
+
+  function scheduleFit() {
+    fitTimer = cancel(fitTimer);
+    if (!escOpen()) return;
+    fitTries = 0;
+    fitTimer = $.Schedule(0.05, fitSubOptions);
+  }
+
   function injectButton() {
     var menu = findEscapeMenu();
     if (!ok(menu)) return false;
     var sub = menu.FindChildTraverse("SubOptions");
     if (!ok(sub)) return false;
 
-    // Keep #SubOptions cleanly below SWAP HERO (margin-bottom 280px) even with both CompLock and Street Brawl rows.
-    sub.style.marginBottom = "94px";
+    sub.style.marginBottom = subMargin + "px";
     var fb = sub.FindChildrenWithClassTraverse ? sub.FindChildrenWithClassTraverse("FeedbackRow")[0] : null;
     if (ok(fb)) fb.style.marginTop = "0px";
     var quit = menu.FindChildTraverse("quit");
-    if (ok(quit)) quit.style.marginTop = "10px";
+    if (ok(quit)) quit.style.marginTop = quitGap + "px";
+    scheduleFit();
 
     if (ok(sub.FindChildTraverse("SbcMenuRow"))) return true;
 
