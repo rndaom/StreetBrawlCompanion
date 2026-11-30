@@ -51,10 +51,12 @@ export const GOOD_DRAW_SHARE: Readonly<Record<number, number>> = { 1: 0.6, 2: 0.
 export interface StreetBrawlFit { points: number; reasons: string[]; concerns: string[] }
 
 const percent = (value: number) => `${Math.round(value * 100)}%`;
-const games = (value: number) => value >= 10_000 ? `${Math.round(value / 1000)}k` : value.toLocaleString('en-US');
+/** A whole number with thousands commas. Not toLocaleString: the game's script engine (the in-game mod) has no locale data and throws. */
+export const grouped = (value: number) => String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const games = (value: number) => value >= 10_000 ? `${Math.round(value / 1000)}k` : grouped(value);
 const signedPoints = (value: number) => `${value > 0 ? '+' : ''}${(Math.round(value * 1000) / 10).toFixed(1)}`;
 const clamp = (value: number, cap: number) => Math.max(-cap, Math.min(cap, value));
-const joinNames = (names: string[]) => names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+const joinNames = (names: string[]) => names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 const positive = (value: number | undefined, fallback: number) => Number.isFinite(value) && value! > 0 ? value! : fallback;
 
 /**
@@ -272,35 +274,53 @@ const BEST_CACHE_SIZE = 48;
  * card, or the best card when none of the three is eligible (as the pick does).
  */
 export function bestOfThree(pool: readonly PoolCard[]): BestOfThree {
-  const sorted = [...pool].filter(card => card.weight > 0).sort((a, b) => a.value - b.value || a.id.localeCompare(b.id));
+  const sorted = [...pool].filter(card => card.weight > 0).sort((a, b) => a.value - b.value || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const key = sorted.map(card => `${card.value.toFixed(4)}:${card.weight.toFixed(6)}${card.eligible === false ? 'x' : ''}`).join(',');
   const cached = bestCache.get(key);
   if (cached) return cached;
   const n = sorted.length;
   const mass = new Array<number>(n).fill(0);
-  // Cards are sorted by value, so the highest index is the best card.
-  const eligible = sorted.map(card => card.eligible !== false);
-  const taken = (i: number, j: number, k: number) => {
-    let best = -1;
-    for (const index of [i, j, k]) if (eligible[index] && index > best) best = index;
-    return best >= 0 ? best : Math.max(i, j, k);
-  };
-  const total = sorted.reduce((sum, card) => sum + card.weight, 0);
-  for (let i = 0; i < n; i++) {
-    const pi = sorted[i]!.weight / total, restI = total - sorted[i]!.weight;
-    for (let j = 0; j < n; j++) {
-      if (j === i) continue;
-      const pj = pi * sorted[j]!.weight / restI, restJ = restI - sorted[j]!.weight;
-      if (!(restJ > 0)) continue;
-      for (let k = 0; k < n; k++) {
-        if (k === i || k === j) continue;
-        mass[taken(i, j, k)]! += pj * sorted[k]!.weight / restJ;
+  if (n >= 3) {
+    // Priority order: ineligible cards first (ascending by value), then eligible cards (ascending by value).
+    // In this order, the card taken from any triple (i, j, k) is always max(i, j, k), reducing the exact
+    // without-replacement weighted distribution from O(n^3) to O(n^2) with zero inner allocations.
+    const order: number[] = [];
+    for (let i = 0; i < n; i++) if (sorted[i]!.eligible === false) order.push(i);
+    for (let i = 0; i < n; i++) if (sorted[i]!.eligible !== false) order.push(i);
+    const weights = sorted.map(card => card.weight);
+    const total = weights.reduce((sum, weight) => sum + weight, 0);
+    let wLess = 0;
+    let s3 = 0;
+    for (let m = 0; m < n; m++) {
+      const idx = order[m]!;
+      const wm = weights[idx]!;
+      const restM = total - wm;
+      if (m >= 2 && restM > 0) {
+        let p12 = 0;
+        const invTm = 1 / restM;
+        for (let a = 0; a < m; a++) {
+          const wa = weights[order[a]!]!;
+          const rest = restM - wa;
+          if (rest > 0) p12 += (wa * (wLess - wa) / rest) * (invTm + 1 / (total - wa));
+        }
+        mass[idx] = (wm / total) * p12 + wm * s3;
       }
+      if (m >= 1 && restM > 0) {
+        const invTr = 1 / restM;
+        for (let x = 0; x < m; x++) {
+          const wx = weights[order[x]!]!;
+          const rest = restM - wx;
+          if (rest > 0) s3 += (wm * wx / (total * rest)) * (invTr + 1 / (total - wx));
+        }
+      }
+      wLess += wm;
     }
   }
   const sum = mass.reduce((a, b) => a + b, 0);
   const result: BestOfThree = { values: [], probs: [] };
-  for (let index = 0; index < n; index++) if (mass[index]! > 0) { result.values.push(sorted[index]!.value); result.probs.push(mass[index]! / sum); }
+  if (sum > 0) {
+    for (let index = 0; index < n; index++) if (mass[index]! > 0) { result.values.push(sorted[index]!.value); result.probs.push(mass[index]! / sum); }
+  }
   if (bestCache.size >= BEST_CACHE_SIZE) bestCache.delete(bestCache.keys().next().value!);
   bestCache.set(key, result);
   return result;

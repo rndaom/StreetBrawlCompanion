@@ -9,9 +9,8 @@ import { verifyStaticContextGlyphs } from './sync-context-glyphs.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUTPUT = 'data/context-catalog.json';
-const ABILITY_LABELS_OUTPUT = 'src/renderer/ability-labels.json';
 const PINNED_NAMES = ['steam-info', 'items', 'heroes', 'generic-data'];
-const AUX_COMMIT = '554634163b8c55d4e3fde34fe1a277357bcd3d98';
+const AUX_COMMIT = '2a1c8eab9ccf60b13a602cce3b1299b4880cc586';
 const AUX_ARCHIVE = `context-sources/steamtracking-${AUX_COMMIT}`;
 function ensure(value, message) { if (!value) throw new Error(message); }
 export function contextHash(bytes) { return createHash('sha256').update(bytes).digest('hex'); }
@@ -228,8 +227,6 @@ export function buildAbilityLabels(context) {
 export async function verifyContextCatalog(root = ROOT) {
   const inputs = await readPinnedContextInputs(root); const context = buildContextCatalog(inputs); const expected = `${JSON.stringify(context, null, 2)}\n`;
   const bytes = await fs.readFile(path.join(root, OUTPUT)); ensure(bytes.toString('utf8') === expected, 'Context catalog differs from exact pinned source rebuild');
-  const labels = await fs.readFile(path.join(root, ABILITY_LABELS_OUTPUT), 'utf8');
-  ensure(labels === `${JSON.stringify(buildAbilityLabels(context), null, 2)}\n`, 'Ability labels differ from exact pinned source rebuild');
   return { heroes: inputs.catalog.heroes.length, abilities: inputs.catalog.heroes.length * 4, items: inputs.catalog.items.length, bytes: bytes.length, sha256: contextHash(bytes), clientVersion: inputs.catalog.clientVersion, revision: inputs.catalog.revision };
 }
 async function main() {
@@ -237,7 +234,6 @@ async function main() {
   if (args.includes('--rebuild')) {
     const inputs = await readPinnedContextInputs(); const context = buildContextCatalog(inputs); const body = `${JSON.stringify(context, null, 2)}\n`;
     await fs.writeFile(path.join(ROOT, OUTPUT), body);
-    await fs.writeFile(path.join(ROOT, ABILITY_LABELS_OUTPUT), `${JSON.stringify(buildAbilityLabels(context), null, 2)}\n`);
   }
   const result = await verifyContextCatalog(); console.log(`Verified offline context catalog: ${result.heroes} heroes, ${result.abilities} abilities, ${result.items} items, ${(result.bytes / 1024 / 1024).toFixed(2)} MiB; no network requests.`);
 }

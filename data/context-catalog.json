@@ -1,105 +1,105 @@
 {
   "schemaVersion": 1,
-  "clientVersion": "6864",
-  "revision": "11254827",
-  "catalogSha256": "6c36398c2e01e37f0ed923889c823f99389656bdf1cd5ab335a6c83e5853b7c1",
-  "sourceArchive": "catalog-sources/client-6864-b48f1b7f852c6c35",
+  "clientVersion": "6883",
+  "revision": "11282490",
+  "catalogSha256": "6ce5a31375727b5f6c34f5f20a5e0fbc66841eeec0fe3fff48612aa7829fd863",
+  "sourceArchive": "catalog-sources/client-6883-0042178b8b888d09",
   "sources": [
     {
       "name": "steam-info",
-      "file": "data/catalog-sources/client-6864-b48f1b7f852c6c35/steam-info.json",
-      "sha256": "748d416c224f7041df7c70ee41456d3782c5d48e60089f33f2704b3dc9ede704",
-      "url": "https://api.deadlock-api.com/v1/assets/steam-info?client_version=6864"
+      "file": "data/catalog-sources/client-6883-0042178b8b888d09/steam-info.json",
+      "sha256": "16f421ce08ca23bdf1dc5b876ca5155325c9a2ee5c057ebc897b7de438bbdce7",
+      "url": "https://api.deadlock-api.com/v1/assets/steam-info?client_version=6883"
     },
     {
       "name": "items",
-      "file": "data/catalog-sources/client-6864-b48f1b7f852c6c35/items.json",
-      "sha256": "872fb496749fd7531d03b689967eaa1a689bc0490de4bd41e9d1452abc23a6ce",
-      "url": "https://api.deadlock-api.com/v1/assets/items?language=english&client_version=6864"
+      "file": "data/catalog-sources/client-6883-0042178b8b888d09/items.json",
+      "sha256": "c1d229c624761d21c663ea902e09b1cec1ffd6b2c4f1387dff8155a6dabe0c07",
+      "url": "https://api.deadlock-api.com/v1/assets/items?language=english&client_version=6883"
     },
     {
       "name": "heroes",
-      "file": "data/catalog-sources/client-6864-b48f1b7f852c6c35/heroes.json",
-      "sha256": "77c4745ed95015ccbdcd71d76abcc10207de1b88dc404a1bd42a26b90abf0f64",
-      "url": "https://api.deadlock-api.com/v1/assets/heroes?language=english&client_version=6864"
+      "file": "data/catalog-sources/client-6883-0042178b8b888d09/heroes.json",
+      "sha256": "9d3b4b0f447699810d135dc86e5f7dd06c8f0c2b8fb53c6b17d282513d29ddbd",
+      "url": "https://api.deadlock-api.com/v1/assets/heroes?language=english&client_version=6883"
     },
     {
       "name": "generic-data",
-      "file": "data/catalog-sources/client-6864-b48f1b7f852c6c35/generic-data.json",
-      "sha256": "efed0a75190190f552301d0172266a9131b2f566633027ea433241efe0b1a13e",
-      "url": "https://api.deadlock-api.com/v1/assets/generic-data?language=english&client_version=6864"
+      "file": "data/catalog-sources/client-6883-0042178b8b888d09/generic-data.json",
+      "sha256": "f394c8b74018b862564cfa05dfaeb1309be075be1d1b2edf61ad38a0b6539245",
+      "url": "https://api.deadlock-api.com/v1/assets/generic-data?language=english&client_version=6883"
     },
     {
       "name": "valve-convars.txt",
-      "file": "data/context-sources/steamtracking-554634163b8c55d4e3fde34fe1a277357bcd3d98/convars.txt",
-      "sha256": "9163ebb202d3a757d0c1553eee85e295e32a294011f18f151596760691f695d7",
-      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/554634163b8c55d4e3fde34fe1a277357bcd3d98/DumpSource2/convars.txt"
+      "file": "data/context-sources/steamtracking-2a1c8eab9ccf60b13a602cce3b1299b4880cc586/convars.txt",
+      "sha256": "2b258e0108d02ce04ab9d5a06c90894be7f893f92535d93e76cd6168f659f47e",
+      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/2a1c8eab9ccf60b13a602cce3b1299b4880cc586/DumpSource2/convars.txt"
     },
     {
       "name": "valve-abilities.vdata",
-      "file": "data/context-sources/steamtracking-554634163b8c55d4e3fde34fe1a277357bcd3d98/abilities.vdata",
-      "sha256": "5f1e89f5c7bcc91429a87f429910e3ddbaf3ddf2b56b0f6830ca7c2a3f026ffe",
-      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/554634163b8c55d4e3fde34fe1a277357bcd3d98/game/citadel/pak01_dir/scripts/abilities.vdata"
+      "file": "data/context-sources/steamtracking-2a1c8eab9ccf60b13a602cce3b1299b4880cc586/abilities.vdata",
+      "sha256": "863211fb0e9fefcaca180be2fadce62a1aa0dd2fd3806adc5b4570358fa461a7",
+      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/2a1c8eab9ccf60b13a602cce3b1299b4880cc586/game/citadel/pak01_dir/scripts/abilities.vdata"
     },
     {
       "name": "valve-citadel_hud_ability_upgrade_button.xml",
-      "file": "data/context-sources/steamtracking-554634163b8c55d4e3fde34fe1a277357bcd3d98/citadel_hud_ability_upgrade_button.xml",
+      "file": "data/context-sources/steamtracking-2a1c8eab9ccf60b13a602cce3b1299b4880cc586/citadel_hud_ability_upgrade_button.xml",
       "sha256": "3e33eb188e1e63efe13bac9567c644561b3547897de06ef9dbf359be2fe7fe06",
-      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/554634163b8c55d4e3fde34fe1a277357bcd3d98/game/citadel/pak01_dir/panorama/layout/citadel_hud_ability_upgrade_button.xml"
+      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/2a1c8eab9ccf60b13a602cce3b1299b4880cc586/game/citadel/pak01_dir/panorama/layout/citadel_hud_ability_upgrade_button.xml"
     },
     {
       "name": "valve-citadel_hud_ability_upgrade_pips.xml",
-      "file": "data/context-sources/steamtracking-554634163b8c55d4e3fde34fe1a277357bcd3d98/citadel_hud_ability_upgrade_pips.xml",
+      "file": "data/context-sources/steamtracking-2a1c8eab9ccf60b13a602cce3b1299b4880cc586/citadel_hud_ability_upgrade_pips.xml",
       "sha256": "374c8afa3261a3cdad6f7826f0110bec45a5745862dace86952802ab18a92517",
-      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/554634163b8c55d4e3fde34fe1a277357bcd3d98/game/citadel/pak01_dir/panorama/layout/citadel_hud_ability_upgrade_pips.xml"
+      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/2a1c8eab9ccf60b13a602cce3b1299b4880cc586/game/citadel/pak01_dir/panorama/layout/citadel_hud_ability_upgrade_pips.xml"
     },
     {
       "name": "valve-steam.inf",
-      "file": "data/context-sources/steamtracking-554634163b8c55d4e3fde34fe1a277357bcd3d98/steam.inf",
-      "sha256": "02dc863058bd820da528e998ea71e5d956154ad2ff0b7488d952d7679b48dadb",
-      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/554634163b8c55d4e3fde34fe1a277357bcd3d98/game/citadel/steam.inf"
+      "file": "data/context-sources/steamtracking-2a1c8eab9ccf60b13a602cce3b1299b4880cc586/steam.inf",
+      "sha256": "983617691e93ecf5fdc85c90de0806acfcb070eeca66ca1796d19d8b73179500",
+      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/2a1c8eab9ccf60b13a602cce3b1299b4880cc586/game/citadel/steam.inf"
     },
     {
       "name": "installed-steam.inf",
       "file": "data/context-sources/installed-client-6745-11078118/steam.inf",
       "sha256": "39baf9fa7b984073b870ee7e554b1fcb469abcddc4094b7a262d692fb0aa3969",
-      "url": "valve-resource://6864/steam.inf"
+      "url": "valve-resource://6883/steam.inf"
     },
     {
       "name": "installed-ability_upgrade_check_psd.vtex_c",
       "file": "data/context-sources/installed-client-6745-11078118/raw/ability_upgrade_check_psd.vtex_c",
       "sha256": "c5341049cccc2fe2631b221e9d65564c36d508dc666a4f3c543c3221743a2dc1",
-      "url": "valve-resource://6864/panorama/images/hud/ability_upgrade_check_psd.vtex_c"
+      "url": "valve-resource://6883/panorama/images/hud/ability_upgrade_check_psd.vtex_c"
     },
     {
       "name": "installed-hero_ability_pip_psd.vtex_c",
       "file": "data/context-sources/installed-client-6745-11078118/raw/hero_ability_pip_psd.vtex_c",
       "sha256": "fa3188d229869ea781ebfe14aaa69cc3d5f2c586834a778bafdb68c5312e3767",
-      "url": "valve-resource://6864/panorama/images/hud/hero_ability_pip_psd.vtex_c"
+      "url": "valve-resource://6883/panorama/images/hud/hero_ability_pip_psd.vtex_c"
     },
     {
       "name": "installed-hero_ability_pip_empty_psd.vtex_c",
       "file": "data/context-sources/installed-client-6745-11078118/raw/hero_ability_pip_empty_psd.vtex_c",
       "sha256": "9f320cc3b82e83b41d899129d7506a73efb60f72a3d4bbd95eef3d6b7d3c6605",
-      "url": "valve-resource://6864/panorama/images/hud/hero_ability_pip_empty_psd.vtex_c"
+      "url": "valve-resource://6883/panorama/images/hud/hero_ability_pip_empty_psd.vtex_c"
     },
     {
       "name": "installed-ap_icon.vsvg_c",
       "file": "data/context-sources/installed-client-6745-11078118/raw/ap_icon.vsvg_c",
       "sha256": "908504ad8dddc0fe8657cb4d830b8a95a72083fb68ad702bb833bd8a5c087a4c",
-      "url": "valve-resource://6864/panorama/images/hud/ap_icon.vsvg_c"
+      "url": "valve-resource://6883/panorama/images/hud/ap_icon.vsvg_c"
     },
     {
       "name": "installed-spec_icon_png.vtex_c",
       "file": "data/context-sources/installed-client-6745-11078118/raw/spec_icon_png.vtex_c",
       "sha256": "6c708a320da55fd0d3554274e227f6ea39abd290a16c335d8c902ce2f9492937",
-      "url": "valve-resource://6864/panorama/images/hud/spec_icon_png.vtex_c"
+      "url": "valve-resource://6883/panorama/images/hud/spec_icon_png.vtex_c"
     },
     {
       "name": "installed-citadel_hud_top_bar_player.vxml_c",
       "file": "data/context-sources/installed-client-6745-11078118/raw/citadel_hud_top_bar_player.vxml_c",
       "sha256": "032d3756da12107a81c63c8cf577db42bb47fe1fa8bae31eb4d11eb1ea0badb1",
-      "url": "valve-resource://6864/panorama/layout/citadel_hud_top_bar_player.vxml_c"
+      "url": "valve-resource://6883/panorama/layout/citadel_hud_top_bar_player.vxml_c"
     }
   ],
   "heroes": [
@@ -171,7 +171,7 @@
         },
         {
           "name": "max_health",
-          "value": 800,
+          "value": 735,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -263,7 +263,7 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.1
+          "value": 0.105
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
@@ -271,7 +271,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 49
+          "value": 51
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -334,8 +334,8 @@
       "tags": [
         "crowd-control",
         "healing",
-        "mobility",
-        "spirit"
+        "melee",
+        "mobility"
       ],
       "portraits": [
         {
@@ -393,7 +393,7 @@
         },
         {
           "name": "max_health",
-          "value": 770,
+          "value": 705,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -485,15 +485,15 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.825
+          "value": 0.866
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
-          "value": 0.5
+          "value": 0.525
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 45
+          "value": 47
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -587,7 +587,7 @@
       "startingStats": [
         {
           "name": "max_move_speed",
-          "value": 6.5,
+          "value": 6.4,
           "displayStatName": "EMaxMoveSpeed"
         },
         {
@@ -617,7 +617,7 @@
         },
         {
           "name": "max_health",
-          "value": 780,
+          "value": 715,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -687,7 +687,7 @@
         },
         {
           "name": "bullet_armor_damage_reduction",
-          "value": -7,
+          "value": -4,
           "displayStatName": "EBulletArmorDamageReduction"
         },
         {
@@ -719,7 +719,7 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.41
+          "value": 0.431
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
@@ -727,7 +727,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 45
+          "value": 47
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -766,7 +766,7 @@
         {
           "stat": "ETechArmorDamageReduction",
           "scalingStat": "ETechPower",
-          "scale": 0.05,
+          "scale": 0.02,
           "sourcePointer": "heroes.json#/64/scaling_stats/ETechArmorDamageReduction"
         }
       ],
@@ -854,7 +854,7 @@
         },
         {
           "name": "max_health",
-          "value": 880,
+          "value": 805,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -946,7 +946,7 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.115
+          "value": 0.121
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
@@ -954,7 +954,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 52
+          "value": 55
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -1073,7 +1073,7 @@
         },
         {
           "name": "max_health",
-          "value": 820,
+          "value": 750,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -1165,7 +1165,7 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.127
+          "value": 0.133
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
@@ -1173,7 +1173,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 53
+          "value": 55
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -1236,8 +1236,7 @@
       "tags": [
         "healing",
         "melee",
-        "mobility",
-        "spirit"
+        "mobility"
       ],
       "portraits": [
         {
@@ -1295,7 +1294,7 @@
         },
         {
           "name": "max_health",
-          "value": 730,
+          "value": 670,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -1387,7 +1386,7 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.043
+          "value": 0.045
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
@@ -1395,7 +1394,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 37
+          "value": 39
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -1516,7 +1515,7 @@
         },
         {
           "name": "max_health",
-          "value": 690,
+          "value": 630,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -1608,7 +1607,7 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.82
+          "value": 0.861
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
@@ -1616,7 +1615,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 33
+          "value": 35
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -1736,7 +1735,7 @@
         },
         {
           "name": "max_health",
-          "value": 730,
+          "value": 670,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -1828,15 +1827,15 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.42
+          "value": 0.441
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
-          "value": 1.6
+          "value": 1.68
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 39
+          "value": 41
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -1897,8 +1896,7 @@
       "role": "",
       "playstyle": "",
       "tags": [
-        "melee",
-        "weapon"
+        "melee"
       ],
       "portraits": [
         {
@@ -1956,7 +1954,7 @@
         },
         {
           "name": "max_health",
-          "value": 755,
+          "value": 690,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -2048,7 +2046,7 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.49
+          "value": 0.515
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
@@ -2056,7 +2054,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 41
+          "value": 43
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -2118,7 +2116,6 @@
       "playstyle": "Dynamo keeps himself and his allies healthy while waiting for his moment. Few things can warp a team fight more than a well-coordinated use of Singularity.",
       "tags": [
         "mobility",
-        "spirit",
         "support"
       ],
       "portraits": [
@@ -2177,7 +2174,7 @@
         },
         {
           "name": "max_health",
-          "value": 880,
+          "value": 805,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -2269,7 +2266,7 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.5
+          "value": 0.525
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
@@ -2277,7 +2274,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 61
+          "value": 64
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -2367,7 +2364,7 @@
       "startingStats": [
         {
           "name": "max_move_speed",
-          "value": 6.7,
+          "value": 6.5,
           "displayStatName": "EMaxMoveSpeed"
         },
         {
@@ -2397,7 +2394,7 @@
         },
         {
           "name": "max_health",
-          "value": 730,
+          "value": 670,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -2489,7 +2486,7 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.052
+          "value": 0.055
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
@@ -2497,7 +2494,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 35
+          "value": 37
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -2538,14 +2535,14 @@
         "id": "citadel_weapon_necro_set",
         "numericId": "2834635521",
         "bulletDamage": 3.6,
-        "cycleTime": 0.102,
+        "cycleTime": 0.1075,
         "bullets": 1,
         "burstShotCount": 1,
         "clipSize": 40,
         "reloadDuration": 2.8,
-        "damagePerSecond": 35.294117647058826,
-        "damagePerSecondWithReload": 20.196353436185134,
-        "shotsPerSecond": 9.803921568627452,
+        "damagePerSecond": 33.48837209302326,
+        "damagePerSecondWithReload": 19.591836734693878,
+        "shotsPerSecond": 9.30232558139535,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/696/weapon_info"
       },
@@ -2618,7 +2615,7 @@
         },
         {
           "name": "max_health",
-          "value": 780,
+          "value": 715,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -2710,7 +2707,7 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.85
+          "value": 0.893
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
@@ -2718,7 +2715,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 38
+          "value": 40
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -2850,7 +2847,7 @@
         },
         {
           "name": "max_health",
-          "value": 730,
+          "value": 670,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -2950,7 +2947,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 33
+          "value": 35
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -3077,7 +3074,7 @@
         },
         {
           "name": "max_health",
-          "value": 780,
+          "value": 715,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -3169,7 +3166,7 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 1.144
+          "value": 1.05
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
@@ -3177,7 +3174,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 43
+          "value": 45
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -3221,10 +3218,10 @@
         "cycleTime": 0.4725,
         "bullets": 1,
         "burstShotCount": 1,
-        "clipSize": 10,
+        "clipSize": 8,
         "reloadDuration": 2.75,
         "damagePerSecond": 41.6931216931217,
-        "damagePerSecondWithReload": 25.501618122977348,
+        "damagePerSecondWithReload": 23.244837758112098,
         "shotsPerSecond": 2.1164021164021167,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/67/weapon_info"
@@ -3299,7 +3296,7 @@
         },
         {
           "name": "max_health",
-          "value": 830,
+          "value": 760,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -3391,7 +3388,7 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.088
+          "value": 0.092
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
@@ -3399,7 +3396,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 39
+          "value": 41
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -3521,7 +3518,7 @@
         },
         {
           "name": "max_health",
-          "value": 755,
+          "value": 690,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -3613,7 +3610,7 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.08
+          "value": 0.084
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
@@ -3621,7 +3618,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 45
+          "value": 44
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -3685,7 +3682,6 @@
         "control-resist",
         "crowd-control",
         "healing",
-        "spirit",
         "support"
       ],
       "portraits": [
@@ -3744,7 +3740,7 @@
         },
         {
           "name": "max_health",
-          "value": 880,
+          "value": 805,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -3836,7 +3832,7 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.418
+          "value": 0.439
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
@@ -3844,7 +3840,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 60
+          "value": 63
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -3965,7 +3961,7 @@
         },
         {
           "name": "max_health",
-          "value": 880,
+          "value": 805,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -4057,7 +4053,7 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 1
+          "value": 1.05
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
@@ -4065,7 +4061,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 51
+          "value": 54
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -4127,8 +4123,7 @@
       "playstyle": "Lash gives his enemies little room to breathe, either by flying in from long distances to initiate combat with unsuspecting enemies, or pursuing said enemies when they try to run.",
       "tags": [
         "crowd-control",
-        "mobility",
-        "spirit"
+        "mobility"
       ],
       "portraits": [
         {
@@ -4186,7 +4181,7 @@
         },
         {
           "name": "max_health",
-          "value": 780,
+          "value": 715,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -4283,7 +4278,7 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.31
+          "value": 0.326
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
@@ -4291,7 +4286,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 50
+          "value": 52
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -4414,7 +4409,7 @@
         },
         {
           "name": "max_health",
-          "value": 780,
+          "value": 715,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -4506,7 +4501,7 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.171
+          "value": 0.18
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
@@ -4514,7 +4509,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 52
+          "value": 54
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -4633,7 +4628,7 @@
         },
         {
           "name": "max_health",
-          "value": 660,
+          "value": 605,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -4663,7 +4658,7 @@
         },
         {
           "name": "base_health_regen",
-          "value": 2,
+          "value": 1.5,
           "displayStatName": "EBaseHealthRegen"
         },
         {
@@ -4725,7 +4720,7 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.275
+          "value": 0.289
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
@@ -4733,7 +4728,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 27
+          "value": 29
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -4852,7 +4847,7 @@
         },
         {
           "name": "max_health",
-          "value": 730,
+          "value": 670,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -4944,7 +4939,7 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.3
+          "value": 0.315
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
@@ -4952,7 +4947,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 45
+          "value": 47
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -5075,7 +5070,7 @@
         },
         {
           "name": "max_health",
-          "value": 930,
+          "value": 855,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -5167,7 +5162,7 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.0881
+          "value": 0.0925
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
@@ -5175,7 +5170,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 65
+          "value": 68
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -5219,10 +5214,10 @@
         "cycleTime": 0.189,
         "bullets": 4,
         "burstShotCount": 1,
-        "clipSize": 20,
+        "clipSize": 25,
         "reloadDuration": 2.82,
         "damagePerSecond": 59.682539682539684,
-        "damagePerSecondWithReload": 32.934306569343065,
+        "damagePerSecondWithReload": 36.17703656189865,
         "shotsPerSecond": 5.291005291005291,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/174/weapon_info"
@@ -5238,7 +5233,6 @@
       "tags": [
         "crowd-control",
         "healing",
-        "spirit",
         "support"
       ],
       "portraits": [
@@ -5297,7 +5291,7 @@
         },
         {
           "name": "max_health",
-          "value": 730,
+          "value": 670,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -5389,7 +5383,7 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.37436
+          "value": 0.39308
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
@@ -5397,7 +5391,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 32
+          "value": 34
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -5460,7 +5454,6 @@
       "tags": [
         "crowd-control",
         "healing",
-        "spirit",
         "support",
         "weapon"
       ],
@@ -5520,7 +5513,7 @@
         },
         {
           "name": "max_health",
-          "value": 680,
+          "value": 625,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -5612,7 +5605,7 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.61
+          "value": 0.641
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
@@ -5620,7 +5613,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 31
+          "value": 33
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -5748,7 +5741,7 @@
         },
         {
           "name": "max_health",
-          "value": 730,
+          "value": 670,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -5840,7 +5833,7 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.26
+          "value": 0.273
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
@@ -5848,7 +5841,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 46
+          "value": 48
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -5910,8 +5903,7 @@
       "playstyle": "With a powerful shotgun and a thin frame, Pocket relies on their ability to briefly escape into a mystic suitcase and teleport via a flying cloak in order to survive close encounters.",
       "tags": [
         "crowd-control",
-        "mobility",
-        "spirit"
+        "mobility"
       ],
       "portraits": [
         {
@@ -5969,7 +5961,7 @@
         },
         {
           "name": "max_health",
-          "value": 780,
+          "value": 715,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -6066,7 +6058,7 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.14
+          "value": 0.147
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
@@ -6074,7 +6066,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 36
+          "value": 38
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -6194,7 +6186,7 @@
         },
         {
           "name": "max_health",
-          "value": 800,
+          "value": 735,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -6286,7 +6278,7 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.144
+          "value": 0.151
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
@@ -6294,7 +6286,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 50
+          "value": 52
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -6356,7 +6348,6 @@
       "playstyle": "",
       "tags": [
         "crowd-control",
-        "spirit",
         "spirit-resist",
         "support"
       ],
@@ -6416,7 +6407,7 @@
         },
         {
           "name": "max_health",
-          "value": 680,
+          "value": 625,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -6508,7 +6499,7 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.34
+          "value": 0.357
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
@@ -6516,7 +6507,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 28
+          "value": 30
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -6636,7 +6627,7 @@
         },
         {
           "name": "max_health",
-          "value": 730,
+          "value": 670,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -6728,7 +6719,7 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.24
+          "value": 0.252
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
@@ -6736,7 +6727,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 41
+          "value": 43
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -6856,7 +6847,7 @@
         },
         {
           "name": "max_health",
-          "value": 830,
+          "value": 760,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -6948,15 +6939,15 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.165
+          "value": 0.173
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
-          "value": 0.228
+          "value": 0.239
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 46
+          "value": 48
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -7077,7 +7068,7 @@
         },
         {
           "name": "max_health",
-          "value": 830,
+          "value": 760,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -7169,15 +7160,15 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.117
+          "value": 0.123
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
-          "value": 0.7735
+          "value": 0.8122
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 31
+          "value": 33
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -7296,7 +7287,7 @@
         },
         {
           "name": "max_health",
-          "value": 730,
+          "value": 670,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -7388,15 +7379,15 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.55
+          "value": 0.578
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
-          "value": 0.55
+          "value": 0.578
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 38
+          "value": 40
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -7526,7 +7517,7 @@
         },
         {
           "name": "max_health",
-          "value": 780,
+          "value": 715,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -7618,7 +7609,7 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.4
+          "value": 0.42
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
@@ -7626,7 +7617,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 40
+          "value": 42
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -7753,7 +7744,7 @@
         },
         {
           "name": "max_health",
-          "value": 755,
+          "value": 690,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -7845,7 +7836,7 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 1.25
+          "value": 1.313
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
@@ -7853,7 +7844,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 42
+          "value": 44
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -7974,7 +7965,7 @@
         },
         {
           "name": "max_health",
-          "value": 820,
+          "value": 750,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -8074,7 +8065,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 43
+          "value": 45
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -8208,7 +8199,7 @@
         },
         {
           "name": "max_health",
-          "value": 800,
+          "value": 735,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -8305,7 +8296,7 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.26
+          "value": 0.273
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
@@ -8313,7 +8304,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 34
+          "value": 36
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -8440,7 +8431,7 @@
         },
         {
           "name": "max_health",
-          "value": 755,
+          "value": 690,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -8540,7 +8531,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 28
+          "value": 30
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -8667,7 +8658,7 @@
         },
         {
           "name": "max_health",
-          "value": 710,
+          "value": 650,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -8759,7 +8750,7 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.55
+          "value": 0.578
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
@@ -8767,7 +8758,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 34
+          "value": 36
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -8890,7 +8881,7 @@
         },
         {
           "name": "max_health",
-          "value": 780,
+          "value": 715,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -8940,7 +8931,7 @@
         },
         {
           "name": "crit_damage_received_scale",
-          "value": 1,
+          "value": 0.9,
           "displayStatName": "ECritDamageReceivedScale"
         },
         {
@@ -8982,15 +8973,15 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.36
+          "value": 0.378
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
-          "value": 1.512
+          "value": 1.588
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 45
+          "value": 47
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -9051,8 +9042,7 @@
       "role": "Slither in and assassinate enemies",
       "playstyle": "With a powerful weapon (and deadly venom to match), Vyper can slither into the back of teams and assassinate high-priority targets in a storm of bullets.",
       "tags": [
-        "crowd-control",
-        "weapon"
+        "crowd-control"
       ],
       "portraits": [
         {
@@ -9110,7 +9100,7 @@
         },
         {
           "name": "max_health",
-          "value": 780,
+          "value": 715,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -9202,7 +9192,7 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.178
+          "value": 0.187
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
@@ -9210,7 +9200,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 35
+          "value": 37
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -9339,7 +9329,7 @@
         },
         {
           "name": "max_health",
-          "value": 805,
+          "value": 740,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -9439,7 +9429,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 60
+          "value": 67
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -9543,12 +9533,12 @@
       "startingStats": [
         {
           "name": "max_move_speed",
-          "value": 7.2,
+          "value": 6.8,
           "displayStatName": "EMaxMoveSpeed"
         },
         {
           "name": "sprint_speed",
-          "value": 1.6,
+          "value": 1.2,
           "displayStatName": "ESprintSpeed"
         },
         {
@@ -9573,7 +9563,7 @@
         },
         {
           "name": "max_health",
-          "value": 730,
+          "value": 670,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -9603,7 +9593,7 @@
         },
         {
           "name": "base_health_regen",
-          "value": 2,
+          "value": 1,
           "displayStatName": "EBaseHealthRegen"
         },
         {
@@ -9673,7 +9663,7 @@
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 35
+          "value": 37
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -9743,7 +9733,6 @@
       "tags": [
         "bullet-resist",
         "crowd-control",
-        "spirit",
         "spirit-resist"
       ],
       "portraits": [
@@ -9802,7 +9791,7 @@
         },
         {
           "name": "max_health",
-          "value": 730,
+          "value": 670,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -9894,15 +9883,15 @@
       "standardLevelUpProperties": [
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL",
-          "value": 0.154
+          "value": 0.162
         },
         {
           "name": "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE",
-          "value": 0.7
+          "value": 0.735
         },
         {
           "name": "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL",
-          "value": 45
+          "value": 47
         },
         {
           "name": "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL",
@@ -11661,11 +11650,11 @@
         {
           "name": "AbilityCooldown",
           "label": "Cooldown",
-          "normalValue": "12",
+          "normalValue": "11",
           "streetBrawlValue": null,
-          "effectiveValue": "12",
+          "effectiveValue": "11",
           "modeOverride": false,
-          "numericValue": 12,
+          "numericValue": 11,
           "unit": "seconds",
           "postfix": "s",
           "displayUnits": null,
@@ -12221,7 +12210,7 @@
       "slot": 1,
       "sourceSlot": "signature2",
       "name": "Riposte",
-      "description": "Prepare to deflect the next incoming attack. On a successful deflection, briefly become invulnerable and target an enemy hero to dash towards them, immobilizing and disarming them, preventing them from parrying, and reducing their Melee Resist. Press Ability 2 to select a target. Does not trigger against trooper or neutral damage.",
+      "description": "Prepare to deflect all incoming ability and melee damage. On a successful deflection, briefly become invulnerable and gain the ability to dash to an enemy hero whose attack you deflected. Hitting them deals spirit damage, knocks them back, applies slow and prevents stamina usage. While deflecting, bullets are reflected back at the attacker. Press Ability 2 to counter attack. Reflected bullets do not trigger the counter attack.",
       "summary": "",
       "iconFile": "abilities/ability_fencer_riposte.png",
       "imageUrl": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/fencer/fencer_riposte.png",
@@ -12235,22 +12224,24 @@
       "behaviours": [
         "CITADEL_ABILITY_BEHAVIOR_CHANNELLED",
         "CITADEL_ABILITY_BEHAVIOR_NO_TARGET",
-        "CITADEL_ABILITY_BEHAVIOR_DISPLAYS_DAMAGE_IMPACT"
+        "CITADEL_ABILITY_BEHAVIOR_DISPLAYS_DAMAGE_IMPACT",
+        "CITADEL_ABILITY_BEHAVIOR_CASTABLE_WHILE_BUSY"
       ],
       "importantProperties": [
         "ParryWindow",
-        "StunDuration",
-        "MeleeResistReduction"
+        "Damage",
+        "SlowPercent",
+        "SlowDuration"
       ],
       "properties": [
         {
           "name": "AbilityCooldown",
           "label": "Cooldown",
-          "normalValue": "22",
+          "normalValue": "20",
           "streetBrawlValue": null,
-          "effectiveValue": "22",
+          "effectiveValue": "20",
           "modeOverride": false,
-          "numericValue": 22,
+          "numericValue": 20,
           "unit": "seconds",
           "postfix": "s",
           "displayUnits": null,
@@ -12267,6 +12258,31 @@
           },
           "cssClass": "cooldown",
           "sourcePointer": "items.json#/693/properties/AbilityCooldown"
+        },
+        {
+          "name": "AbilityCastRange",
+          "label": "Cast Range",
+          "normalValue": "35m",
+          "streetBrawlValue": null,
+          "effectiveValue": "35m",
+          "modeOverride": false,
+          "numericValue": 35,
+          "unit": "meters",
+          "postfix": "m",
+          "displayUnits": "EDisplayUnit_Meters",
+          "section": null,
+          "providedPropertyType": null,
+          "usageFlags": [],
+          "conditional": null,
+          "negativeAttribute": false,
+          "requiredUpgradeBits": [],
+          "scale": {
+            "class_name": "scale_function_single_stat",
+            "subclass_name": "AbilityCastRange_scale_function",
+            "specific_stat_scale_type": "ETechRange"
+          },
+          "cssClass": "range",
+          "sourcePointer": "items.json#/693/properties/AbilityCastRange"
         },
         {
           "name": "AbilityUnitTargetLimit",
@@ -12382,31 +12398,6 @@
           "scale": null,
           "cssClass": null,
           "sourcePointer": "items.json#/693/properties/DashSpeed"
-        },
-        {
-          "name": "DashRange",
-          "label": "Dash Range",
-          "normalValue": "35m",
-          "streetBrawlValue": null,
-          "effectiveValue": "35m",
-          "modeOverride": false,
-          "numericValue": 35,
-          "unit": "meters",
-          "postfix": "m",
-          "displayUnits": null,
-          "section": null,
-          "providedPropertyType": null,
-          "usageFlags": [],
-          "conditional": null,
-          "negativeAttribute": false,
-          "requiredUpgradeBits": [],
-          "scale": {
-            "class_name": "scale_function_single_stat",
-            "subclass_name": "DashRange_scale_function",
-            "specific_stat_scale_type": "ETechRange"
-          },
-          "cssClass": "distance",
-          "sourcePointer": "items.json#/693/properties/DashRange"
         },
         {
           "name": "SideMoveSpeed",
@@ -12605,11 +12596,11 @@
         {
           "name": "SlowDuration",
           "label": "Slow Duration",
-          "normalValue": "4",
+          "normalValue": "2",
           "streetBrawlValue": null,
-          "effectiveValue": "4",
+          "effectiveValue": "2",
           "modeOverride": false,
-          "numericValue": 4,
+          "numericValue": 2,
           "unit": "seconds",
           "postfix": "s",
           "displayUnits": null,
@@ -12623,17 +12614,17 @@
             "class_name": "scale_function_tech_duration",
             "subclass_name": "riposte_slow_duration_sf"
           },
-          "cssClass": null,
+          "cssClass": "duration",
           "sourcePointer": "items.json#/693/properties/SlowDuration"
         },
         {
           "name": "SlowPercent",
           "label": "Move Speed",
-          "normalValue": "40",
+          "normalValue": "50",
           "streetBrawlValue": null,
-          "effectiveValue": "40",
+          "effectiveValue": "50",
           "modeOverride": false,
-          "numericValue": 40,
+          "numericValue": 50,
           "unit": "percent",
           "postfix": "%",
           "displayUnits": null,
@@ -12646,7 +12637,7 @@
           "negativeAttribute": false,
           "requiredUpgradeBits": [],
           "scale": null,
-          "cssClass": null,
+          "cssClass": "slow",
           "sourcePointer": "items.json#/693/properties/SlowPercent"
         },
         {
@@ -12675,31 +12666,6 @@
           },
           "cssClass": "healing",
           "sourcePointer": "items.json#/693/properties/AbilityLifestealPercentHero"
-        },
-        {
-          "name": "StunDuration",
-          "label": "Immobilize Duration",
-          "normalValue": "1.5",
-          "streetBrawlValue": null,
-          "effectiveValue": "1.5",
-          "modeOverride": false,
-          "numericValue": 1.5,
-          "unit": "seconds",
-          "postfix": "s",
-          "displayUnits": null,
-          "section": null,
-          "providedPropertyType": null,
-          "usageFlags": [],
-          "conditional": null,
-          "negativeAttribute": false,
-          "requiredUpgradeBits": [],
-          "scale": {
-            "class_name": "scale_function_single_stat",
-            "subclass_name": "StunDuration_scale_function",
-            "specific_stat_scale_type": "ETechDuration"
-          },
-          "cssClass": "duration",
-          "sourcePointer": "items.json#/693/properties/StunDuration"
         },
         {
           "name": "DampingFactor",
@@ -12765,38 +12731,15 @@
           "sourcePointer": "items.json#/693/properties/MoveSpeedMax"
         },
         {
-          "name": "MeleeResistReduction",
-          "label": "Melee Resist",
-          "normalValue": "-25",
+          "name": "Damage",
+          "label": "Damage",
+          "normalValue": "100",
           "streetBrawlValue": null,
-          "effectiveValue": "-25",
+          "effectiveValue": "100",
           "modeOverride": false,
-          "numericValue": -25,
-          "unit": "percent",
-          "postfix": "%",
-          "displayUnits": null,
-          "section": null,
-          "providedPropertyType": "MODIFIER_VALUE_MELEE_RESIST_REDUCTION",
-          "usageFlags": [
-            "ConditionallyApplied"
-          ],
-          "conditional": null,
-          "negativeAttribute": false,
-          "requiredUpgradeBits": [],
-          "scale": null,
-          "cssClass": "bullet_armor_down",
-          "sourcePointer": "items.json#/693/properties/MeleeResistReduction"
-        },
-        {
-          "name": "MeleeResistReductionDuration",
-          "label": "Melee Resist Reduction Duration",
-          "normalValue": "3.0",
-          "streetBrawlValue": null,
-          "effectiveValue": "3.0",
-          "modeOverride": false,
-          "numericValue": 3,
-          "unit": "seconds",
-          "postfix": "s",
+          "numericValue": 100,
+          "unit": "source",
+          "postfix": null,
           "displayUnits": null,
           "section": null,
           "providedPropertyType": null,
@@ -12805,12 +12748,12 @@
           "negativeAttribute": false,
           "requiredUpgradeBits": [],
           "scale": {
-            "class_name": "scale_function_single_stat",
-            "subclass_name": "MeleeResistReductionDuration_scale_function",
-            "specific_stat_scale_type": "ETechDuration"
+            "class_name": "scale_function_tech_damage",
+            "subclass_name": "Damage_scale_function",
+            "stat_scale": 1.5
           },
-          "cssClass": "duration",
-          "sourcePointer": "items.json#/693/properties/MeleeResistReductionDuration"
+          "cssClass": "tech_damage",
+          "sourcePointer": "items.json#/693/properties/Damage"
         },
         {
           "name": "TargetLifesteal",
@@ -12865,11 +12808,11 @@
         {
           "name": "DashGraceWindow",
           "label": null,
-          "normalValue": "1.3",
+          "normalValue": "1.8",
           "streetBrawlValue": null,
-          "effectiveValue": "1.3",
+          "effectiveValue": "1.8",
           "modeOverride": false,
-          "numericValue": 1.3,
+          "numericValue": 1.8,
           "unit": "source",
           "postfix": null,
           "displayUnits": null,
@@ -12892,8 +12835,8 @@
           "properties": [
             {
               "name": "AbilityCooldown",
-              "bonus": "-8",
-              "numericBonus": -8,
+              "bonus": "-9",
+              "numericBonus": -9,
               "unit": "seconds",
               "upgradeType": null,
               "scaleStatFilter": null,
@@ -12904,21 +12847,21 @@
         {
           "index": 1,
           "tier": 2,
-          "description": "-25% Melee Resist and +0.7s Immobilize Duration",
+          "description": "+100 Damage +1.25s Debuff Duration",
           "properties": [
             {
-              "name": "MeleeResistReduction",
-              "bonus": "-25",
-              "numericBonus": -25,
-              "unit": "percent",
+              "name": "Damage",
+              "bonus": "100",
+              "numericBonus": 100,
+              "unit": "source",
               "upgradeType": null,
               "scaleStatFilter": null,
               "sourcePointer": "items.json#/693/upgrades/1/property_upgrades/0"
             },
             {
-              "name": "StunDuration",
-              "bonus": "0.7",
-              "numericBonus": 0.7,
+              "name": "SlowDuration",
+              "bonus": "1.25",
+              "numericBonus": 1.25,
               "unit": "seconds",
               "upgradeType": null,
               "scaleStatFilter": null,
@@ -12954,7 +12897,7 @@
       ],
       "tooltipSections": [
         {
-          "text": "Prepare to deflect the next incoming attack. On a successful deflection, briefly become invulnerable and target an enemy hero to dash towards them, immobilizing and disarming them, preventing them from parrying, and reducing their Melee Resist. Press Ability 2 to select a target. Does not trigger against trooper or neutral damage.",
+          "text": "Prepare to deflect all incoming ability and melee damage. On a successful deflection, briefly become invulnerable and gain the ability to dash to an enemy hero whose attack you deflected. Hitting them deals spirit damage, knocks them back, applies slow and prevents stamina usage. While deflecting, bullets are reflected back at the attacker. Press Ability 2 to counter attack. Reflected bullets do not trigger the counter attack.",
           "requiredPropertyUpgrade": null
         },
         {
@@ -12999,11 +12942,11 @@
         {
           "name": "AbilityCooldown",
           "label": "Cooldown",
-          "normalValue": "26",
+          "normalValue": "30",
           "streetBrawlValue": null,
-          "effectiveValue": "26",
+          "effectiveValue": "30",
           "modeOverride": false,
-          "numericValue": 26,
+          "numericValue": 30,
           "unit": "seconds",
           "postfix": "s",
           "displayUnits": null,
@@ -14671,11 +14614,11 @@
         {
           "name": "AbilityCooldown",
           "label": "Cooldown",
-          "normalValue": 28,
+          "normalValue": 26,
           "streetBrawlValue": null,
-          "effectiveValue": 28,
+          "effectiveValue": 26,
           "modeOverride": false,
-          "numericValue": 28,
+          "numericValue": 26,
           "unit": "seconds",
           "postfix": "s",
           "displayUnits": null,
@@ -14983,11 +14926,11 @@
         {
           "name": "DebuffDuration",
           "label": "Debuff Duration",
-          "normalValue": "16",
-          "streetBrawlValue": "14",
-          "effectiveValue": "14",
+          "normalValue": "10",
+          "streetBrawlValue": "7",
+          "effectiveValue": "7",
           "modeOverride": true,
-          "numericValue": 14,
+          "numericValue": 7,
           "unit": "seconds",
           "postfix": "s",
           "displayUnits": null,
@@ -15126,11 +15069,11 @@
         {
           "name": "MagicDamagePerBullet",
           "label": "Spirit Damage Per Bullet",
-          "normalValue": "8",
+          "normalValue": "18",
           "streetBrawlValue": null,
-          "effectiveValue": "8",
+          "effectiveValue": "18",
           "modeOverride": false,
-          "numericValue": 8,
+          "numericValue": 18,
           "unit": "source",
           "postfix": null,
           "displayUnits": null,
@@ -15143,7 +15086,7 @@
           "scale": {
             "class_name": "scale_function_tech_damage",
             "subclass_name": "DPS_scale_function",
-            "stat_scale": 0.26
+            "stat_scale": 0.3
           },
           "cssClass": "tech_damage",
           "sourcePointer": "items.json#/742/properties/MagicDamagePerBullet"
@@ -15169,7 +15112,7 @@
         {
           "index": 1,
           "tier": 2,
-          "description": "-12s Cooldown +8s Debuff Duration",
+          "description": "-12s Cooldown +6s Debuff Duration",
           "properties": [
             {
               "name": "AbilityCooldown",
@@ -15182,8 +15125,8 @@
             },
             {
               "name": "DebuffDuration",
-              "bonus": "8",
-              "numericBonus": 8,
+              "bonus": "6",
+              "numericBonus": 6,
               "unit": "seconds",
               "upgradeType": null,
               "scaleStatFilter": null,
@@ -15257,11 +15200,11 @@
         {
           "name": "AbilityCooldown",
           "label": "Cooldown",
-          "normalValue": "32",
+          "normalValue": "30",
           "streetBrawlValue": null,
-          "effectiveValue": "32",
+          "effectiveValue": "30",
           "modeOverride": false,
-          "numericValue": 32,
+          "numericValue": 30,
           "unit": "seconds",
           "postfix": "s",
           "displayUnits": null,
@@ -15487,7 +15430,7 @@
             "class_name": "scale_function_tech_damage",
             "subclass_name": "HeavyMeleeSpiritDamage_scale_function",
             "specific_stat_scale_type": "ETechPower",
-            "stat_scale": 0.6
+            "stat_scale": 0.9
           },
           "cssClass": "tech_damage",
           "sourcePointer": "items.json#/743/properties/HeavyMeleeSpiritDamage"
@@ -16146,7 +16089,8 @@
         "CITADEL_ABILITY_BEHAVIOR_PROJECTILE_FIRED_AS_BULLET",
         "CITADEL_ABILITY_BEHAVIOR_COOLDOWN_ON_CHANNEL_END",
         "CITADEL_ABILITY_BEHAVIOR_DONT_INTERRUPT_SLIDE_ON_CAST",
-        "CITADEL_ABILITY_BEHAVIOR_HOLDS_AT_MAX_CHANNEL"
+        "CITADEL_ABILITY_BEHAVIOR_HOLDS_AT_MAX_CHANNEL",
+        "CITADEL_ABILITY_BEHAVIOR_CAN_CAST_ON_ZIPLINE"
       ],
       "importantProperties": [
         "CombatBarrier",
@@ -16847,11 +16791,11 @@
         {
           "name": "TimeToMaxStacks",
           "label": "Time To Max Stacks",
-          "normalValue": "3.5",
+          "normalValue": "4",
           "streetBrawlValue": null,
-          "effectiveValue": "3.5",
+          "effectiveValue": "4",
           "modeOverride": false,
-          "numericValue": 3.5,
+          "numericValue": 4,
           "unit": "seconds",
           "postfix": "s",
           "displayUnits": null,
@@ -16893,11 +16837,11 @@
         {
           "name": "AbilityCastRange",
           "label": "Cast Range",
-          "normalValue": "18m",
+          "normalValue": "20m",
           "streetBrawlValue": null,
-          "effectiveValue": "18m",
+          "effectiveValue": "20m",
           "modeOverride": false,
-          "numericValue": 18,
+          "numericValue": 20,
           "unit": "meters",
           "postfix": "m",
           "displayUnits": "EDisplayUnit_Meters",
@@ -17077,11 +17021,11 @@
         {
           "name": "BarrageMaxDamage",
           "label": "Max Damage",
-          "normalValue": "450",
+          "normalValue": "650",
           "streetBrawlValue": null,
-          "effectiveValue": "450",
+          "effectiveValue": "650",
           "modeOverride": false,
-          "numericValue": 450,
+          "numericValue": 650,
           "unit": "source",
           "postfix": null,
           "displayUnits": null,
@@ -17234,7 +17178,7 @@
         {
           "index": 0,
           "tier": 1,
-          "description": "+4m Cast Range +32% Max Slow",
+          "description": "+5m Cast Range +32% Max Slow",
           "properties": [
             {
               "name": "MaxSlow",
@@ -17247,8 +17191,8 @@
             },
             {
               "name": "AbilityCastRange",
-              "bonus": "4m",
-              "numericBonus": 4,
+              "bonus": "5m",
+              "numericBonus": 5,
               "unit": "meters",
               "upgradeType": null,
               "scaleStatFilter": null,
@@ -23366,12 +23310,12 @@
         {
           "index": 2,
           "tier": 3,
-          "description": "+90 Damage & On Hero Hit: 50% Cooldown Refund",
+          "description": "+100 Damage & On Hero Hit: 60% Cooldown Refund",
           "properties": [
             {
               "name": "CooldownRefundPercent",
-              "bonus": "50",
-              "numericBonus": 50,
+              "bonus": "60",
+              "numericBonus": 60,
               "unit": "percent",
               "upgradeType": null,
               "scaleStatFilter": null,
@@ -23379,8 +23323,8 @@
             },
             {
               "name": "ImpactDamage",
-              "bonus": "90",
-              "numericBonus": 90,
+              "bonus": "100",
+              "numericBonus": 100,
               "unit": "source",
               "upgradeType": null,
               "scaleStatFilter": null,
@@ -26099,7 +26043,8 @@
         "CITADEL_ABILITY_BEHAVIOR_PROJECTILE_PASS_THROUGH_WORLD",
         "CITADEL_ABILITY_BEHAVIOR_SHOW_CAST_RANGE_AS_SAT_SPHERE_WHILE_CASTING",
         "CITADEL_ABILITY_BEHAVIOR_DONT_INTERRUPT_SLIDE_ON_CAST",
-        "CITADEL_ABILITY_BEHAVIOR_REFUND_HALF_COOLDOWN_ON_CHANNEL_INTERRUPT"
+        "CITADEL_ABILITY_BEHAVIOR_REFUND_HALF_COOLDOWN_ON_CHANNEL_INTERRUPT",
+        "CITADEL_ABILITY_BEHAVIOR_COUNTS_AS_ABILITY_USE"
       ],
       "importantProperties": [
         "Damage",
@@ -26111,11 +26056,11 @@
         {
           "name": "AbilityCooldown",
           "label": "Cooldown",
-          "normalValue": 25,
+          "normalValue": 26,
           "streetBrawlValue": null,
-          "effectiveValue": 25,
+          "effectiveValue": 26,
           "modeOverride": false,
-          "numericValue": 25,
+          "numericValue": 26,
           "unit": "seconds",
           "postfix": "s",
           "displayUnits": null,
@@ -26245,7 +26190,7 @@
             "class_name": "scale_function_tech_damage",
             "subclass_name": "Damage_scale_function",
             "specific_stat_scale_type": "ETechPower",
-            "stat_scale": 0.681
+            "stat_scale": 0.62
           },
           "cssClass": "tech_damage",
           "sourcePointer": "items.json#/763/properties/Damage"
@@ -26602,7 +26547,8 @@
         "CITADEL_ABILITY_BEHAVIOR_CANNOT_CANCEL_DURING_CHANNEL",
         "CITADEL_ABILITY_BEHAVIOR_DISPLAYS_DAMAGE_IMPACT",
         "CITADEL_ABILITY_BEHAVIOR_MOVEMENT",
-        "CITADEL_ABILITY_BEHAVIOR_CAN_SET_QUICK_CAST"
+        "CITADEL_ABILITY_BEHAVIOR_CAN_SET_QUICK_CAST",
+        "CITADEL_ABILITY_BEHAVIOR_FLYING"
       ],
       "importantProperties": [
         "AbilityCooldown",
@@ -27084,11 +27030,11 @@
         {
           "name": "Radius",
           "label": "Radius",
-          "normalValue": "8.0m",
+          "normalValue": "6.5m",
           "streetBrawlValue": null,
-          "effectiveValue": "8.0m",
+          "effectiveValue": "6.5m",
           "modeOverride": false,
-          "numericValue": 8,
+          "numericValue": 6.5,
           "unit": "meters",
           "postfix": "m",
           "displayUnits": null,
@@ -27245,8 +27191,8 @@
         "CITADEL_ABILITY_BEHAVIOR_DISPLAYS_DAMAGE_IMPACT",
         "CITADEL_ABILITY_BEHAVIOR_DONT_AIM_FACING_ENEMY",
         "CITADEL_ABILITY_BEHAVIOR_REQUIRE_ABILITY_BUTTON_TO_CANCEL",
-        "CITADEL_ABILITY_BEHAVIOR_DO_NOT_ALLOW_SPAM_PROC",
-        "CITADEL_ABILITY_BEHAVIOR_DO_NOT_CANCEL_ON_PARRY"
+        "CITADEL_ABILITY_BEHAVIOR_DO_NOT_CANCEL_ON_PARRY",
+        "CITADEL_ABILITY_BEHAVIOR_COUNTS_AS_ABILITY_USE"
       ],
       "importantProperties": [
         "DPS",
@@ -35726,7 +35672,8 @@
         "CITADEL_ABILITY_BEHAVIOR_NO_TARGET",
         "CITADEL_ABILITY_BEHAVIOR_ALLOW_ALT_CAST",
         "CITADEL_ABILITY_BEHAVIOR_MOVEMENT",
-        "CITADEL_ABILITY_BEHAVIOR_DEACTIVATE_CROUCH_TOGGLE_ON_CAST"
+        "CITADEL_ABILITY_BEHAVIOR_DEACTIVATE_CROUCH_TOGGLE_ON_CAST",
+        "CITADEL_ABILITY_BEHAVIOR_FLYING"
       ],
       "importantProperties": [
         "BulletSplitShot",
@@ -40477,7 +40424,7 @@
           "scale": {
             "class_name": "scale_function_tech_damage",
             "subclass_name": "Damage_scale_function",
-            "stat_scale": 1.116,
+            "stat_scale": 0.9,
             "street_brawl_stat_scale": 2.5
           },
           "cssClass": "bullet_damage",
@@ -41637,11 +41584,11 @@
         {
           "name": "GrowthPerMeter",
           "label": null,
-          "normalValue": "0.5m",
+          "normalValue": "0.475m",
           "streetBrawlValue": null,
-          "effectiveValue": "0.5m",
+          "effectiveValue": "0.475m",
           "modeOverride": false,
-          "numericValue": 0.5,
+          "numericValue": 0.475,
           "unit": "meters",
           "postfix": null,
           "displayUnits": null,
@@ -41658,11 +41605,11 @@
         {
           "name": "InitialWidth",
           "label": null,
-          "normalValue": "1m",
+          "normalValue": "1.5m",
           "streetBrawlValue": null,
-          "effectiveValue": "1m",
+          "effectiveValue": "1.5m",
           "modeOverride": false,
-          "numericValue": 1,
+          "numericValue": 1.5,
           "unit": "meters",
           "postfix": null,
           "displayUnits": null,
@@ -44430,9 +44377,9 @@
           "description": null,
           "properties": [
             {
-              "name": "AbilityCooldown",
-              "bonus": "-25",
-              "numericBonus": -25,
+              "name": "StunDuration",
+              "bonus": "0.75",
+              "numericBonus": 0.75,
               "unit": "seconds",
               "upgradeType": null,
               "scaleStatFilter": null,
@@ -44443,12 +44390,12 @@
         {
           "index": 2,
           "tier": 3,
-          "description": "+0.75s Stun Duration and increased Damage spirit scaling",
+          "description": "-25s Cooldown and increased Damage spirit scaling",
           "properties": [
             {
-              "name": "StunDuration",
-              "bonus": "0.75",
-              "numericBonus": 0.75,
+              "name": "AbilityCooldown",
+              "bonus": "-25",
+              "numericBonus": -25,
               "unit": "seconds",
               "upgradeType": null,
               "scaleStatFilter": null,
@@ -44456,8 +44403,8 @@
             },
             {
               "name": "Damage",
-              "bonus": "1.5",
-              "numericBonus": 1.5,
+              "bonus": "1.2",
+              "numericBonus": 1.2,
               "unit": "source",
               "upgradeType": "EAddToScale",
               "scaleStatFilter": "ETechPower",
@@ -44499,7 +44446,8 @@
         "CITADEL_ABILITY_BEHAVIOR_MOVEMENT",
         "CITADEL_ABILITY_BEHAVIOR_REQUIRE_ABILITY_BUTTON_TO_CANCEL",
         "CITADEL_ABILITY_BEHAVIOR_CAN_SET_QUICK_CAST",
-        "CITADEL_ABILITY_BEHAVIOR_DEACTIVATE_CROUCH_TOGGLE_ON_CAST"
+        "CITADEL_ABILITY_BEHAVIOR_DEACTIVATE_CROUCH_TOGGLE_ON_CAST",
+        "CITADEL_ABILITY_BEHAVIOR_FLYING"
       ],
       "importantProperties": [
         "ExplodeDamage",
@@ -45050,31 +44998,6 @@
         {
           "index": 0,
           "tier": 1,
-          "description": "On Fly End : 300 Barrier to Ivy and ally that scales with Spirit",
-          "properties": [
-            {
-              "name": "AirDropBulletShield",
-              "bonus": "300",
-              "numericBonus": 300,
-              "unit": "source",
-              "upgradeType": null,
-              "scaleStatFilter": null,
-              "sourcePointer": "items.json#/230/upgrades/0/property_upgrades/0"
-            },
-            {
-              "name": "AirDropBulletShield",
-              "bonus": "0.7",
-              "numericBonus": 0.7,
-              "unit": "source",
-              "upgradeType": "EAddToScale",
-              "scaleStatFilter": "ETechPower",
-              "sourcePointer": "items.json#/230/upgrades/0/property_upgrades/1"
-            }
-          ]
-        },
-        {
-          "index": 1,
-          "tier": 2,
           "description": "+32% Slow for 3s on enemies hit",
           "properties": [
             {
@@ -45084,7 +45007,7 @@
               "unit": "percent",
               "upgradeType": null,
               "scaleStatFilter": null,
-              "sourcePointer": "items.json#/230/upgrades/1/property_upgrades/0"
+              "sourcePointer": "items.json#/230/upgrades/0/property_upgrades/0"
             },
             {
               "name": "DebuffDuration",
@@ -45093,6 +45016,31 @@
               "unit": "seconds",
               "upgradeType": null,
               "scaleStatFilter": null,
+              "sourcePointer": "items.json#/230/upgrades/0/property_upgrades/1"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "tier": 2,
+          "description": "On Fly End : 300 Barrier to Ivy and ally that scales with Spirit",
+          "properties": [
+            {
+              "name": "AirDropBulletShield",
+              "bonus": "300",
+              "numericBonus": 300,
+              "unit": "source",
+              "upgradeType": null,
+              "scaleStatFilter": null,
+              "sourcePointer": "items.json#/230/upgrades/1/property_upgrades/0"
+            },
+            {
+              "name": "AirDropBulletShield",
+              "bonus": "0.7",
+              "numericBonus": 0.7,
+              "unit": "source",
+              "upgradeType": "EAddToScale",
+              "scaleStatFilter": "ETechPower",
               "sourcePointer": "items.json#/230/upgrades/1/property_upgrades/1"
             }
           ]
@@ -46309,12 +46257,12 @@
         {
           "index": 2,
           "tier": 3,
-          "description": "+35% Spirit and +20 Spirit for Kelvin while on Ice Path",
+          "description": "+30% Spirit and +20 Spirit for Kelvin while on Ice Path",
           "properties": [
             {
               "name": "BonusSpiritPct",
-              "bonus": "35",
-              "numericBonus": 35,
+              "bonus": "30",
+              "numericBonus": 30,
               "unit": "source",
               "upgradeType": null,
               "scaleStatFilter": null,
@@ -46372,11 +46320,11 @@
         {
           "name": "AbilityCooldown",
           "label": "Cooldown",
-          "normalValue": 28,
+          "normalValue": 29,
           "streetBrawlValue": null,
-          "effectiveValue": 28,
+          "effectiveValue": 29,
           "modeOverride": false,
-          "numericValue": 28,
+          "numericValue": 29,
           "unit": "seconds",
           "postfix": "s",
           "displayUnits": null,
@@ -46529,7 +46477,7 @@
             "class_name": "scale_function_tech_damage",
             "subclass_name": "DPS_scale_function",
             "specific_stat_scale_type": "ETechPower",
-            "stat_scale": 0.38
+            "stat_scale": 0.32
           },
           "cssClass": "tech_damage",
           "sourcePointer": "items.json#/157/properties/DPS"
@@ -46715,11 +46663,11 @@
         {
           "name": "MaxSlowTime",
           "label": "Time To Max Debuff",
-          "normalValue": "2.0",
+          "normalValue": "2.5",
           "streetBrawlValue": null,
-          "effectiveValue": "2.0",
+          "effectiveValue": "2.5",
           "modeOverride": false,
-          "numericValue": 2,
+          "numericValue": 2.5,
           "unit": "seconds",
           "postfix": "s",
           "displayUnits": null,
@@ -46926,8 +46874,8 @@
             },
             {
               "name": "DPS",
-              "bonus": "0.6",
-              "numericBonus": 0.6,
+              "bonus": "0.5",
+              "numericBonus": 0.5,
               "unit": "source",
               "upgradeType": "EAddToScale",
               "scaleStatFilter": "ETechPower",
@@ -47596,11 +47544,11 @@
         {
           "name": "SelfDamagePct",
           "label": "Health Cost",
-          "normalValue": "30",
+          "normalValue": "50",
           "streetBrawlValue": null,
-          "effectiveValue": "30",
+          "effectiveValue": "50",
           "modeOverride": false,
-          "numericValue": 30,
+          "numericValue": 50,
           "unit": "percent",
           "postfix": "%",
           "displayUnits": null,
@@ -47617,11 +47565,11 @@
         {
           "name": "Damage",
           "label": "Damage",
-          "normalValue": 90,
+          "normalValue": 85,
           "streetBrawlValue": null,
-          "effectiveValue": 90,
+          "effectiveValue": 85,
           "modeOverride": false,
-          "numericValue": 90,
+          "numericValue": 85,
           "unit": "source",
           "postfix": null,
           "displayUnits": null,
@@ -47635,7 +47583,7 @@
             "class_name": "scale_function_tech_damage",
             "subclass_name": "Damage_scale_function",
             "specific_stat_scale_type": "ETechPower",
-            "stat_scale": 1.35
+            "stat_scale": 1.3
           },
           "cssClass": "tech_damage",
           "sourcePointer": "items.json#/124/properties/Damage"
@@ -47668,11 +47616,11 @@
         {
           "name": "ArmingDuration",
           "label": "Arming Duration",
-          "normalValue": "0.65",
+          "normalValue": "0.8",
           "streetBrawlValue": null,
-          "effectiveValue": "0.65",
+          "effectiveValue": "0.8",
           "modeOverride": false,
-          "numericValue": 0.65,
+          "numericValue": 0.8,
           "unit": "seconds",
           "postfix": "s",
           "displayUnits": null,
@@ -47816,12 +47764,12 @@
         {
           "index": 1,
           "tier": 2,
-          "description": "+2m Radius and +50.0 Damage.",
+          "description": "+2m Radius and +45.0 Damage.",
           "properties": [
             {
               "name": "Damage",
-              "bonus": 50,
-              "numericBonus": 50,
+              "bonus": 45,
+              "numericBonus": 45,
               "unit": "source",
               "upgradeType": null,
               "scaleStatFilter": null,
@@ -54088,7 +54036,7 @@
           "negativeAttribute": false,
           "requiredUpgradeBits": [],
           "scale": {
-            "class_name": "scale_function_tech_damage",
+            "class_name": "scale_function_healing_spirit_scale",
             "subclass_name": "herohealsf",
             "stat_scale": 0.3
           },
@@ -54670,7 +54618,7 @@
         {
           "index": 2,
           "tier": 3,
-          "description": "+1 Recast +4m Range",
+          "description": "+1 Recast +3m Range",
           "properties": [
             {
               "name": "MaxRecasts",
@@ -54683,8 +54631,8 @@
             },
             {
               "name": "AbilityCastRange",
-              "bonus": "4m",
-              "numericBonus": 4,
+              "bonus": "3m",
+              "numericBonus": 3,
               "unit": "meters",
               "upgradeType": null,
               "scaleStatFilter": null,
@@ -54908,7 +54856,7 @@
           "scale": {
             "class_name": "scale_function_tech_damage",
             "subclass_name": "lovebites_bonusdamage_sf",
-            "stat_scale": 1.85
+            "stat_scale": 1.5
           },
           "cssClass": "tech_damage",
           "sourcePointer": "items.json#/318/properties/BonusDamage"
@@ -55138,7 +55086,7 @@
         {
           "index": 1,
           "tier": 2,
-          "description": "+3.0 Spirit Damage per Bullet & +45.0 Bonus Damage",
+          "description": "+3.0 Spirit Damage per Bullet & +45.0 Bonus Damage with increased Spirit scaling",
           "properties": [
             {
               "name": "MagicDamagePerBullet",
@@ -55157,6 +55105,15 @@
               "upgradeType": null,
               "scaleStatFilter": null,
               "sourcePointer": "items.json#/318/upgrades/1/property_upgrades/1"
+            },
+            {
+              "name": "BonusDamage",
+              "bonus": "0.35",
+              "numericBonus": 0.35,
+              "unit": "source",
+              "upgradeType": "EAddToScale",
+              "scaleStatFilter": "ETechPower",
+              "sourcePointer": "items.json#/318/upgrades/1/property_upgrades/2"
             }
           ]
         },
@@ -57586,7 +57543,7 @@
       "slot": 3,
       "sourceSlot": "signature4",
       "name": "Traveler",
-      "description": "Target a location on the minimap. After a brief wait, teleport to that location. Taking damage or being Stunned, Immobilized, put to Sleep or Movement Silenced during the wait period causes the teleport to be interrupted. After teleporting, gain a Barrier.",
+      "description": "Target a location on the minimap. After a brief wait, teleport to that location. Taking damage or being Stunned, Immobilized, put to Sleep or Movement Silenced during the wait period causes the teleport to be interrupted. After teleporting, gain a Barrier. to target your base's healing area.",
       "summary": "Teleport to an ally or enemy hero",
       "iconFile": "abilities/mirage_teleport.png",
       "imageUrl": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/mirage/mirage_teleport.png",
@@ -57601,7 +57558,8 @@
         "CITADEL_ABILITY_BEHAVIOR_CAN_CAST_ON_ZIPLINE",
         "CITADEL_ABILITY_BEHAVIOR_CASTABLE_WHILE_BUSY",
         "CITADEL_ABILITY_BEHAVIOR_REQUIRE_ABILITY_BUTTON_TO_CANCEL",
-        "CITADEL_ABILITY_BEHAVIOR_CAN_CANCEL_DURING_CAST_DELAY"
+        "CITADEL_ABILITY_BEHAVIOR_CAN_CANCEL_DURING_CAST_DELAY",
+        "CITADEL_ABILITY_BEHAVIOR_ALLOW_ALT_CAST"
       ],
       "importantProperties": [
         "TeleportCompletedTime",
@@ -57956,7 +57914,7 @@
       ],
       "tooltipSections": [
         {
-          "text": "Target a location on the minimap. After a brief wait, teleport to that location. Taking damage or being Stunned, Immobilized, put to Sleep or Movement Silenced during the wait period causes the teleport to be interrupted. After teleporting, gain a Barrier.",
+          "text": "Target a location on the minimap. After a brief wait, teleport to that location. Taking damage or being Stunned, Immobilized, put to Sleep or Movement Silenced during the wait period causes the teleport to be interrupted. After teleporting, gain a Barrier. to target your base's healing area.",
           "requiredPropertyUpgrade": null
         }
       ],
@@ -61077,7 +61035,8 @@
         "CITADEL_ABILITY_BEHAVIOR_NO_TARGET",
         "CITADEL_ABILITY_BEHAVIOR_DISPLAYS_DAMAGE_IMPACT",
         "CITADEL_ABILITY_BEHAVIOR_DONT_INTERRUPT_SLIDE_ON_CAST",
-        "CITADEL_ABILITY_BEHAVIOR_DO_NOT_ALLOW_SPAM_PROC"
+        "CITADEL_ABILITY_BEHAVIOR_DO_NOT_ALLOW_SPAM_PROC",
+        "CITADEL_ABILITY_BEHAVIOR_DOES_NOT_COUNT_AS_ABILITY_USE"
       ],
       "importantProperties": [
         "HealRegen"
@@ -66495,7 +66454,7 @@
             "class_name": "scale_function_kinetic_carbine_damage",
             "subclass_name": "MaxBonusBulletDamage_scale_function",
             "specific_stat_scale_type": "EWeaponPower",
-            "stat_scale": 125
+            "stat_scale": 110
           },
           "cssClass": "tech_damage",
           "sourcePointer": "items.json#/104/properties/MaxBonusBulletDamage"
@@ -66827,7 +66786,7 @@
         {
           "index": 2,
           "tier": 3,
-          "description": "+2s Charge Hold Duration and +55% Damage Scaling",
+          "description": "+2s Charge Hold Duration and +40% Damage Scaling",
           "properties": [
             {
               "name": "SpeedBoostDuration",
@@ -66840,8 +66799,8 @@
             },
             {
               "name": "MaxBonusBulletDamage",
-              "bonus": "55",
-              "numericBonus": 55,
+              "bonus": "40",
+              "numericBonus": 40,
               "unit": "source",
               "upgradeType": "EAddToScale",
               "scaleStatFilter": "EWeaponPower",
@@ -70457,12 +70416,12 @@
         {
           "index": 1,
           "tier": 2,
-          "description": "-8s Cooldown +15% Bullet Return Chance",
+          "description": "-8s Cooldown +20% Bullet Return Chance",
           "properties": [
             {
               "name": "ReturnFireChance",
-              "bonus": "15",
-              "numericBonus": 15,
+              "bonus": "20",
+              "numericBonus": 20,
               "unit": "percent",
               "upgradeType": null,
               "scaleStatFilter": null,
@@ -70757,11 +70716,11 @@
         {
           "name": "BonusMoveSpeed",
           "label": "Move Speed",
-          "normalValue": "4m",
+          "normalValue": "5m",
           "streetBrawlValue": null,
-          "effectiveValue": "4m",
+          "effectiveValue": "5m",
           "modeOverride": false,
-          "numericValue": 4,
+          "numericValue": 5,
           "unit": "meters-per-second",
           "postfix": "m",
           "displayUnits": "EDisplayUnit_MetersPerSecond",
@@ -75900,13 +75859,13 @@
         {
           "index": 1,
           "tier": 2,
-          "description": "-4% Spirit Resist +2m Dash Range",
+          "description": "+50 Impact Damage +2m Dash Range",
           "properties": [
             {
-              "name": "TechArmorDamageReduction",
-              "bonus": "-4",
-              "numericBonus": -4,
-              "unit": "percent",
+              "name": "ImpactDamage",
+              "bonus": "50",
+              "numericBonus": 50,
+              "unit": "source",
               "upgradeType": null,
               "scaleStatFilter": null,
               "sourcePointer": "items.json#/208/upgrades/1/property_upgrades/0"
@@ -75925,13 +75884,13 @@
         {
           "index": 2,
           "tier": 3,
-          "description": "+50 Impact Damage -2s Cooldown per Hero hit.",
+          "description": "-4% Spirit Resist -2s Cooldown per Hero hit.",
           "properties": [
             {
-              "name": "ImpactDamage",
-              "bonus": "50",
-              "numericBonus": 50,
-              "unit": "source",
+              "name": "TechArmorDamageReduction",
+              "bonus": "-4",
+              "numericBonus": -4,
+              "unit": "percent",
               "upgradeType": null,
               "scaleStatFilter": null,
               "sourcePointer": "items.json#/208/upgrades/2/property_upgrades/0"
@@ -76914,12 +76873,12 @@
         {
           "index": 2,
           "tier": 3,
-          "description": "+10% Enemy Health Threshold",
+          "description": "+8% Enemy Health Threshold",
           "properties": [
             {
               "name": "EnemyHealthPercent",
-              "bonus": "10",
-              "numericBonus": 10,
+              "bonus": "8",
+              "numericBonus": 8,
               "unit": "percent",
               "upgradeType": null,
               "scaleStatFilter": null,
@@ -86350,8 +86309,7 @@
             "specific_stat_scale_type": "ELevelUpBoons",
             "scaling_stats": [
               "ELevelUpBoons",
-              "EWeaponDamageScale",
-              "EDamageScale"
+              "EWeaponDamageScale"
             ],
             "stat_scale": 1.6
           },
@@ -86686,11 +86644,11 @@
         {
           "name": "AbilityCooldown",
           "label": "Cooldown",
-          "normalValue": "23",
+          "normalValue": "20",
           "streetBrawlValue": null,
-          "effectiveValue": "23",
+          "effectiveValue": "20",
           "modeOverride": false,
-          "numericValue": 23,
+          "numericValue": 20,
           "unit": "seconds",
           "postfix": "s",
           "displayUnits": null,
@@ -87710,7 +87668,8 @@
         "CITADEL_ABILITY_BEHAVIOR_DISPLAYS_DAMAGE_IMPACT",
         "CITADEL_ABILITY_BEHAVIOR_CANNOT_CANCEL_DURING_CHANNEL",
         "CITADEL_ABILITY_BEHAVIOR_DONT_INTERRUPT_SLIDE_ON_CAST",
-        "CITADEL_ABILITY_BEHAVIOR_REFUND_HALF_COOLDOWN_ON_CHANNEL_INTERRUPT"
+        "CITADEL_ABILITY_BEHAVIOR_REFUND_HALF_COOLDOWN_ON_CHANNEL_INTERRUPT",
+        "CITADEL_ABILITY_BEHAVIOR_COUNTS_AS_ABILITY_USE"
       ],
       "importantProperties": [
         "Damage",
@@ -88054,8 +88013,7 @@
             "specific_stat_scale_type": "ELevelUpBoons",
             "scaling_stats": [
               "ELevelUpBoons",
-              "EWeaponDamageScale",
-              "EDamageScale"
+              "EWeaponDamageScale"
             ],
             "stat_scale": 3.6
           },
@@ -90639,7 +90597,8 @@
         "CITADEL_ABILITY_BEHAVIOR_NO_TARGET",
         "CITADEL_ABILITY_BEHAVIOR_MOVEMENT",
         "CITADEL_ABILITY_BEHAVIOR_REQUIRE_ABILITY_BUTTON_TO_CANCEL",
-        "CITADEL_ABILITY_BEHAVIOR_DEACTIVATE_CROUCH_TOGGLE_ON_CAST"
+        "CITADEL_ABILITY_BEHAVIOR_DEACTIVATE_CROUCH_TOGGLE_ON_CAST",
+        "CITADEL_ABILITY_BEHAVIOR_FLYING"
       ],
       "importantProperties": [
         "MagicDamagePerBullet",
@@ -92503,12 +92462,12 @@
         {
           "index": 2,
           "tier": 3,
-          "description": "+1s Cooldown Reduction Per Hit Improve scaling",
+          "description": "+45% Bullet Damage +1s Cooldown Reduction Per Hit Increased Spirit Damage Scaling",
           "properties": [
             {
               "name": "BulletDamageMultiplier",
-              "bonus": "30",
-              "numericBonus": 30,
+              "bonus": "45",
+              "numericBonus": 45,
               "unit": "percent",
               "upgradeType": null,
               "scaleStatFilter": null,
@@ -99313,7 +99272,7 @@
         {
           "index": 0,
           "tier": 1,
-          "description": null,
+          "description": "+20% Move Speed and +50 Barrier",
           "properties": [
             {
               "name": "MoveSpeedBonusPct",
@@ -99323,6 +99282,15 @@
               "upgradeType": null,
               "scaleStatFilter": null,
               "sourcePointer": "items.json#/241/upgrades/0/property_upgrades/0"
+            },
+            {
+              "name": "CombatBarrier",
+              "bonus": "50",
+              "numericBonus": 50,
+              "unit": "source",
+              "upgradeType": null,
+              "scaleStatFilter": null,
+              "sourcePointer": "items.json#/241/upgrades/0/property_upgrades/1"
             }
           ]
         },
@@ -100009,11 +99977,11 @@
         {
           "name": "HealthStealPctHero",
           "label": "Hero Lifesteal",
-          "normalValue": "75",
-          "streetBrawlValue": "48.75",
-          "effectiveValue": "48.75",
+          "normalValue": "90",
+          "streetBrawlValue": "58.5",
+          "effectiveValue": "58.5",
           "modeOverride": true,
-          "numericValue": 48.75,
+          "numericValue": 58.5,
           "unit": "percent",
           "postfix": "%",
           "displayUnits": null,
@@ -100034,11 +100002,11 @@
         {
           "name": "HealthStealPct",
           "label": "Non-Hero Lifesteal",
-          "normalValue": "10",
-          "streetBrawlValue": "7.5",
-          "effectiveValue": "7.5",
+          "normalValue": "15",
+          "streetBrawlValue": "11.25",
+          "effectiveValue": "11.25",
           "modeOverride": true,
-          "numericValue": 7.5,
+          "numericValue": 11.25,
           "unit": "percent",
           "postfix": "%",
           "displayUnits": null,
@@ -100682,11 +100650,11 @@
         {
           "name": "CardResourceGenPctScale",
           "label": "Card Summon Rate",
-          "normalValue": "85",
+          "normalValue": "68",
           "streetBrawlValue": null,
-          "effectiveValue": "85",
+          "effectiveValue": "68",
           "modeOverride": false,
-          "numericValue": 85,
+          "numericValue": 68,
           "unit": "percent",
           "postfix": "%",
           "displayUnits": null,
@@ -101725,8 +101693,8 @@
           "properties": [
             {
               "name": "MagicDamagePerBullet",
-              "bonus": "0.045",
-              "numericBonus": 0.045,
+              "bonus": "0.03",
+              "numericBonus": 0.03,
               "unit": "source",
               "upgradeType": "EAddToScale",
               "scaleStatFilter": null,
@@ -108384,11 +108352,11 @@
         {
           "name": "DamagePerChain",
           "label": "Shock Damage",
-          "normalValue": "43",
+          "normalValue": "37",
           "streetBrawlValue": null,
-          "effectiveValue": "43",
+          "effectiveValue": "37",
           "modeOverride": false,
-          "numericValue": 43,
+          "numericValue": 37,
           "unit": "source",
           "postfix": null,
           "displayUnits": null,
@@ -108410,11 +108378,11 @@
         {
           "name": "BonusPerChain",
           "label": "Damage on Jump",
-          "normalValue": "43",
+          "normalValue": "37",
           "streetBrawlValue": null,
-          "effectiveValue": "43",
+          "effectiveValue": "37",
           "modeOverride": false,
-          "numericValue": 43,
+          "numericValue": 37,
           "unit": "source",
           "postfix": null,
           "displayUnits": null,
@@ -109071,11 +109039,11 @@
         {
           "name": "AbilityCooldown",
           "label": "Cooldown",
-          "normalValue": 90,
+          "normalValue": 105,
           "streetBrawlValue": null,
-          "effectiveValue": 90,
+          "effectiveValue": 105,
           "modeOverride": false,
-          "numericValue": 90,
+          "numericValue": 105,
           "unit": "seconds",
           "postfix": "s",
           "displayUnits": null,
@@ -109409,7 +109377,7 @@
       "tags": [
         "control-resist"
       ],
-      "description": "Block the next debuff that would apply movement lock, Stun, Chained, Immobilize, or Sleep and become Unstoppable. Also gain a Barrier and bonus move speed",
+      "description": "Block the next debuff that would apply movement lock, Stun, Chained, Immobilize, Sleep, or Fear and become Unstoppable. Also gain a Barrier and bonus move speed",
       "iconFile": "icons/upgrade_cloak_of_opportunity.png",
       "active": false,
       "properties": [
@@ -109640,7 +109608,7 @@
       "tooltipSections": [
         {
           "kind": "passive",
-          "text": "Block the next debuff that would apply movement lock, Stun, Chained, Immobilize, or Sleep and become Unstoppable. Also gain a Barrier and bonus move speed"
+          "text": "Block the next debuff that would apply movement lock, Stun, Chained, Immobilize, Sleep, or Fear and become Unstoppable. Also gain a Barrier and bonus move speed"
         }
       ],
       "corruptedProperties": [],
@@ -113901,11 +113869,11 @@
         {
           "name": "AbilityCooldown",
           "label": "Cooldown",
-          "normalValue": 45,
+          "normalValue": 52,
           "streetBrawlValue": null,
-          "effectiveValue": 45,
+          "effectiveValue": 52,
           "modeOverride": false,
-          "numericValue": 45,
+          "numericValue": 52,
           "unit": "seconds",
           "postfix": "s",
           "displayUnits": null,
@@ -117571,7 +117539,7 @@
             "class_name": "scale_function_single_stat",
             "subclass_name": "SecondaryDamage_scale_function",
             "specific_stat_scale_type": "ELevelUpBoons",
-            "stat_scale": 1.24
+            "stat_scale": 1.12
           },
           "cssClass": "bullet_damage",
           "sourcePointer": "items.json#/649/properties/ProcBaseAttackDamagePercentAltFire"
@@ -123842,7 +123810,7 @@
           "scale": {
             "class_name": "scale_function_healing_spirit_scale",
             "subclass_name": "TotalHealthRegen_scale_function",
-            "stat_scale": 1.1
+            "stat_scale": 1.25
           },
           "cssClass": "healing",
           "sourcePointer": "items.json#/567/properties/TotalHealthRegen"
@@ -143002,11 +142970,11 @@
         {
           "name": "BonusAttackRangePercent",
           "label": "Weapon Fall-off Range",
-          "normalValue": "20",
+          "normalValue": "18",
           "streetBrawlValue": null,
-          "effectiveValue": "20",
+          "effectiveValue": "18",
           "modeOverride": false,
-          "numericValue": 20,
+          "numericValue": 18,
           "unit": "percent",
           "postfix": "%",
           "displayUnits": null,
@@ -146024,11 +145992,11 @@
         {
           "name": "DebuffDuration",
           "label": "Debuff Duration",
-          "normalValue": "8",
+          "normalValue": "7",
           "streetBrawlValue": null,
-          "effectiveValue": "8",
+          "effectiveValue": "7",
           "modeOverride": false,
-          "numericValue": 8,
+          "numericValue": 7,
           "unit": "seconds",
           "postfix": "s",
           "displayUnits": null,

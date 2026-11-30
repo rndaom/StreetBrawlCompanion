@@ -173,9 +173,8 @@ function prepareBuild(catalog: Catalog, context: ScreenMatchContext, now: number
     if (!usable(player.teamObservation) || !usable(player.heroObservation) || player.heroId === null || player.team === null) continue;
     const knownHero = SOURCE_HEROES.get(player.heroId);
     if (!knownHero) continue;
-    // ScreenTeam is explicitly relative (0 allied, 1 opposing), not an inferred
-    // server team number or a requirement to identify all eight players.
-    const scope = player.team === 0 ? 'ally' : 'enemy';
+    const localTeam = context.localTeam ?? 0;
+    const scope = player.team === localTeam ? 'ally' : 'enemy';
     const playerItems = readItems(player.inventory, context, now, scope, limitations, player.seat);
     if (player.inventoryCompleteness !== 'complete' || !usable(player.inventoryObservation, true)) limitations.push(`${knownHero.name}'s ${scope} loadout is partial or stale; unshown gear is unknown.`);
     const stats = collectStats(playerItems);

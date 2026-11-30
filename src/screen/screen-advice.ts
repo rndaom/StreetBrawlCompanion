@@ -1,7 +1,7 @@
 import type { Catalog, CatalogHero, CatalogItem } from '../shared/types';
 import type { ScreenAdvice, ScreenMatchContext, ScreenOffer } from '../shared/screen-reading';
 import { evaluateContextOffers } from './context-advice';
-import { bestOfThree, draftPool, enhancedOfferRate, enhancedPoints, poolMean, poolPercentile, rerollPlan, streetBrawlFit, WIN_RATE_WEIGHT,
+import { bestOfThree, draftPool, enhancedOfferRate, enhancedPoints, grouped, poolMean, poolPercentile, rerollPlan, streetBrawlFit, WIN_RATE_WEIGHT,
   type BestOfThree, type PoolCard } from './street-brawl-fit';
 import { CHOICE_TIERS, draftTierOf } from '../shared/draft-tiers';
 import { streetBrawlData } from './street-brawl-data';
@@ -9,16 +9,32 @@ import { imbueTarget } from './imbue-advice';
 import { absorbedComponents } from './item-bundles';
 import { CLOSE_CALL_MARGIN, holdShownPick, type ShownPick } from './pick-hold';
 
+export interface TeamBuildSummary {
+  weaponItems: number;
+  spiritItems: number;
+  vitalityItems: number;
+  avgBulletResist?: number | null;
+  avgSpiritResist?: number | null;
+}
+
 export interface ScreenOfferContext {
   heroId: string | null; round: number | null; rerolls: number | null;
   /** Which of the round's three choices is on screen ("Choice N of 3"), 1-3; the reroll expires after choice 3. */
   choice?: number | null;
   /** Enemy heroes identified in this match; their Street Brawl counter data is applied. */
   enemyHeroIds?: readonly string[];
+  /** Allied heroes identified in this match (excluding yourself). */
+  allyHeroIds?: readonly string[];
   /** Items read in your own inventory this match. */
   ownedItemIds?: readonly string[];
-  /** Items read on the enemy team's scoreboard rows this match. */
+  /** Items read on the enemy team's scoreboard rows or purchase feed this match. */
   enemyItemIds?: readonly string[];
+  /** Items read on your teammates' builds this match. */
+  allyItemIds?: readonly string[];
+  /** Aggregate category counts & live resists observed for the enemy team (fallback when individual item IDs are hidden). */
+  enemyBuildSummary?: TeamBuildSummary | null;
+  /** Aggregate category counts observed for your teammates (excluding yourself). */
+  allyBuildSummary?: TeamBuildSummary | null;
   matchContext?: ScreenMatchContext;
   now?: number;
   /** The cards and pick already shown for this draft: the pick stays unless another card clearly beats it (pick-hold.ts). */
@@ -46,11 +62,11 @@ interface OfferComparison { offer: ScreenOffer; main: ItemProfile | null; profil
 const READ_QUALITY_MINIMUM = 0.85;
 /** The game lets a player carry four active items, so a preference of four is no limit. */
 const ACTIVE_ITEM_SLOTS = 4;
-const PINNED_CLIENT = '6864';
-const PINNED_REVISION = '11254827';
+const PINNED_CLIENT = '6883';
+const PINNED_REVISION = '11282490';
 /**
- * Extracted from the saved client-6864 Valve-asset snapshot (items SHA-256
- * 872fb496749fd7531d03b689967eaa1a689bc0490de4bd41e9d1452abc23a6ce).
+ * Extracted from the saved client-6883 Valve-asset snapshot (items SHA-256
+ * c1d229c624761d21c663ea902e09b1cec1ffd6b2c4f1387dff8155a6dabe0c07).
  * Only positive own innate allowlisted properties, without upgrade requirements,
  * negative attributes, or conditional flags are retained. Fixed amounts also
  * exclude scaling functions. Explicit Street Brawl values override normal ones.
@@ -514,23 +530,91 @@ function quantityNames(names: string[]): string {
   return [...counts].map(([name, count]) => count > 1 ? `${count}× ${name}` : name).join(', ');
 }
 function roundPoints(points: number): number { return Math.round(points * 100) / 100; }
+const BULLET_SHRED_IDS = new Set([
+  'upgrade_aprounds', 'upgrade_bullet_armor_reduction_aura', 'upgrade_banshee_slugs',
+  'upgrade_bullet_resist_shredder', 'upgrade_headshot_booster2', 'upgrade_hollow_point_rounds',
+  'upgrade_thermal_detonator', 'upgrade_greater_withering_whip', 'upgrade_withering_whip',
+]);
+const SPIRIT_SHRED_IDS = new Set([
+  'upgrade_escalating_exposure', 'upgrade_magic_vulnerability', 'upgrade_banshee_slugs',
+  'upgrade_spellslinger_headshots', 'upgrade_tech_defense_shredders', 'upgrade_focus_lens',
+  'upgrade_spirit_sap', 'upgrade_spirit_snatch', 'upgrade_acolytes_glove',
+]);
+
 /**
- * What the enemies actually bought: stacked healing makes anti-heal worth more, and a team
- * leaning on spirit (or weapon) items makes the matching resist worth more.
+ * What everyone in the match actually built: enemy healing boosts anti-heal (tempered when
+ * allies already carry anti-heal), heavy enemy spirit/weapon builds boost matching resists,
+ * high enemy live resists boost shred/pierce, and ally damage skew boosts team-wide shred.
  */
 function buildFit(item: CatalogItem, context: ScreenOfferContext, items: Map<string, CatalogItem>): { points: number; reasons: string[] } {
   const reasons: string[] = []; let points = 0;
   const tags = new Set(item.tags.map(normalize));
   const enemy = (context.enemyItemIds ?? []).map(id => items.get(id)).filter((entry): entry is CatalogItem => !!entry);
+  const allies = (context.allyItemIds ?? []).map(id => items.get(id)).filter((entry): entry is CatalogItem => !!entry);
+  const enemySummary = context.enemyBuildSummary ?? null;
+  const allySummary = context.allyBuildSummary ?? null;
+
+  let enemySpirit = 0;
+  let enemyWeapon = 0;
+  let enemyCount = 0;
   if (enemy.length >= 3) {
     const enemyTags = enemy.map(entry => new Set(entry.tags.map(normalize)));
     const healing = enemyTags.filter(set => set.has('healing') || set.has('bullet-lifesteal') || set.has('spirit-lifesteal')).length;
-    const spirit = enemy.filter(entry => entry.category === 'spirit').length;
-    const weapon = enemy.filter(entry => entry.category === 'weapon').length;
-    if (tags.has('anti-heal') && healing >= 3) { points += 1.5; reasons.push(`Enemies carry ${healing} healing or lifesteal items; this cuts their healing.`); }
-    if (tags.has('spirit-resist') && spirit >= 4 && spirit >= weapon * 1.5) { points += 1; reasons.push(`Enemies lean on spirit damage (${spirit} spirit items).`); }
-    if (tags.has('bullet-resist') && weapon >= 4 && weapon >= spirit * 1.5) { points += 1; reasons.push(`Enemies lean on gun damage (${weapon} weapon items).`); }
+    enemySpirit = enemy.filter(entry => entry.category === 'spirit').length;
+    enemyWeapon = enemy.filter(entry => entry.category === 'weapon').length;
+    enemyCount = enemy.length;
+    if (tags.has('anti-heal') && healing >= 3) {
+      points += 1.5;
+      reasons.push(`Enemies carry ${healing} healing or lifesteal items; this cuts their healing.`);
+    }
+  } else if (enemySummary) {
+    enemySpirit = Math.max(0, enemySummary.spiritItems || 0);
+    enemyWeapon = Math.max(0, enemySummary.weaponItems || 0);
+    enemyCount = enemyWeapon + enemySpirit + Math.max(0, enemySummary.vitalityItems || 0);
   }
+
+  if (enemyCount >= 3) {
+    if (tags.has('spirit-resist') && enemySpirit >= 4 && enemySpirit >= enemyWeapon * 1.5) {
+      points += 1;
+      reasons.push(`Enemies lean on spirit damage (${enemySpirit} spirit items).`);
+    }
+    if (tags.has('bullet-resist') && enemyWeapon >= 4 && enemyWeapon >= enemySpirit * 1.5) {
+      points += 1;
+      reasons.push(`Enemies lean on gun damage (${enemyWeapon} weapon items).`);
+    }
+  }
+
+  // Live enemy resist readings from top-bar stat panels: reward armor/spirit shred when foes stack resists.
+  const avgBulletRes = enemySummary?.avgBulletResist ?? null;
+  const avgSpiritRes = enemySummary?.avgSpiritResist ?? null;
+  if (avgBulletRes !== null && Number.isFinite(avgBulletRes) && avgBulletRes >= 30 && BULLET_SHRED_IDS.has(item.id)) {
+    points += 0.75;
+    reasons.push(`Enemies average ${Math.round(avgBulletRes)}% bullet resist; this shreds their armor.`);
+  }
+  if (avgSpiritRes !== null && Number.isFinite(avgSpiritRes) && avgSpiritRes >= 30 && SPIRIT_SHRED_IDS.has(item.id)) {
+    points += 0.75;
+    reasons.push(`Enemies average ${Math.round(avgSpiritRes)}% spirit resist; this cuts through it.`);
+  }
+
+  // Allied item awareness: avoid stacking redundant anti-heal and boost team-wide resist shred.
+  if (allies.length >= 2 && tags.has('anti-heal')) {
+    const allyAntiHeal = allies.filter(entry => entry.tags.some(tag => normalize(tag) === 'anti-heal')).length;
+    if (allyAntiHeal >= 2) {
+      points -= 0.6;
+      reasons.push(`Your team already carries ${allyAntiHeal} anti-heal items.`);
+    }
+  }
+  const allyWeapon = allies.length >= 3 ? allies.filter(entry => entry.category === 'weapon').length : Math.max(0, allySummary?.weaponItems || 0);
+  const allySpirit = allies.length >= 3 ? allies.filter(entry => entry.category === 'spirit').length : Math.max(0, allySummary?.spiritItems || 0);
+  if (allyWeapon >= 4 && allyWeapon >= allySpirit * 1.5 && BULLET_SHRED_IDS.has(item.id)) {
+    points += 0.45;
+    reasons.push(`Amplifies your team's gun damage (${allyWeapon} ally weapon items).`);
+  }
+  if (allySpirit >= 4 && allySpirit >= allyWeapon * 1.5 && SPIRIT_SHRED_IDS.has(item.id)) {
+    points += 0.45;
+    reasons.push(`Amplifies your team's spirit damage (${allySpirit} ally spirit items).`);
+  }
+
   return { points, reasons };
 }
 /** Base value of one free bonus item, on top of its tier. */
@@ -703,7 +787,7 @@ function enhancedLine(itemId: string, points: number): string {
   const stat = streetBrawlData().enhanced?.items[itemId];
   if (!stat || stat.matches < 500) return 'Enhanced: carries bonus stats on top of the base item.';
   const change = Math.round(points / WIN_RATE_WEIGHT * 1000) / 10;
-  return `Enhanced: wins ${Math.round(stat.winRate * 100)}% of ${stat.matches.toLocaleString('en-US')} games${Math.abs(change) >= 0.5 ? ` (${change > 0 ? '+' : ''}${change} over the plain item)` : ''}.`;
+  return `Enhanced: wins ${Math.round(stat.winRate * 100)}% of ${grouped(stat.matches)} games${Math.abs(change) >= 0.5 ? ` (${change > 0 ? '+' : ''}${change} over the plain item)` : ''}.`;
 }
 /** Lines that only qualify a comparison; real read problems are carried by `caveat` instead. */
 const FILLER_REASON = /^(?:Comparison of known base mechanics|A repeat may upgrade|Read bonuses:|Base mechanics only|Bonus details not read|Comes with |General-purpose pick)/;

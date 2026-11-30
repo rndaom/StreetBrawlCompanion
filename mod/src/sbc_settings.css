@@ -1,0 +1,466 @@
+/* Street Brawl Companion: Escape settings drawer in Deadlock's occult-noir poster language.
+   Loaded dynamically via BLoadLayout into #SbcSettingsHost (zero conflict with CompLock HUD++).
+   Palette: warm-black ink (#0E100C / #161813 / #1D1F19), aged-ivory cream (#FFEFD7),
+   oxidized brass (#D4B475 / #C49B55 / #8C6F3E), soul-emerald (#62E59B / #4DC280) for "on" states only.
+   Type: oracle for the title, block for tracked labels, sans for descriptions. */
+
+#SbcSettingsHost {
+  width: 100%;
+  height: 100%;
+  ignore-parent-flow: true;
+  visibility: collapse;
+  z-index: 120;
+}
+#SbcSettingsHost.SbcOpen {
+  visibility: visible;
+}
+
+/* Click-outside scrim: smoked on the left where the drawer sits, clearing toward the Friends list */
+#SbcBackdrop {
+  width: 100%;
+  height: 100%;
+  ignore-parent-flow: true;
+  background-color: gradient( linear, 0% 0%, 100% 0%, from( #0E100CE6 ), color-stop( 0.38, #0E100CA8 ), to( #0E100C33 ) );
+  opacity: 0;
+  transition-property: opacity;
+  transition-duration: 0.2s;
+  transition-timing-function: ease-out;
+}
+.SbcOpen #SbcBackdrop {
+  opacity: 1;
+}
+
+/* ---- Drawer: outer antique-brass frame ---- */
+#SbcSettingsPanel {
+  width: 440px;
+  height: fit-children;
+  max-height: 780px;
+  horizontal-align: left;
+  vertical-align: top;
+  margin: 124px 0px 0px 32px;
+  padding: 4px;
+  flow-children: down;
+  overflow: noclip;
+  background-color: gradient( linear, 0% 0%, 0% 100%, from( #1D1F19FA ), to( #0E100CFA ) );
+  border: 1px solid #C49B5599;
+  border-radius: 2px;
+  box-shadow: #000000D0 0px 20px 52px 0px;
+  opacity: 0;
+  transform: translateX( -22px );
+  transition-property: opacity, transform;
+  transition-duration: 0.22s;
+  transition-timing-function: ease-out;
+}
+#SbcSettingsPanel.SbcOpen {
+  opacity: 1;
+  transform: translateX( 0px );
+}
+#SbcSettingsPanel.SbcAnimReduced {
+  transition-duration: 0.1s;
+}
+#SbcSettingsPanel.SbcAnimOff, .SbcAnimOff .SbcToggle, .SbcAnimOff .SbcToggleThumb {
+  transition-duration: 0s;
+}
+
+/* Inner hairline rule, inset from the brass frame like a printed border */
+#SbcSettingsInner {
+  width: 100%;
+  height: fit-children;
+  flow-children: down;
+  border: 1px solid #D4B47526;
+  border-radius: 1px;
+}
+
+/* Art-deco corner brackets on the outer frame */
+.SbcCorner {
+  width: 14px;
+  height: 14px;
+  ignore-parent-flow: true;
+}
+.SbcCornerTL { horizontal-align: left; vertical-align: top; margin: -5px 0px 0px -5px; border-top: 2px solid #D4B475; border-left: 2px solid #D4B475; }
+.SbcCornerTR { horizontal-align: right; vertical-align: top; margin: -5px -5px 0px 0px; border-top: 2px solid #D4B475; border-right: 2px solid #D4B475; }
+.SbcCornerBL { horizontal-align: left; vertical-align: bottom; margin: 0px 0px -5px -5px; border-bottom: 2px solid #D4B475; border-left: 2px solid #D4B475; }
+.SbcCornerBR { horizontal-align: right; vertical-align: bottom; margin: 0px -5px -5px 0px; border-bottom: 2px solid #D4B475; border-right: 2px solid #D4B475; }
+
+/* ---- Header: tracked kicker over an oracle title, then a deco rule ---- */
+#SbcSettingsHead {
+  width: 100%;
+  flow-children: down;
+  padding: 16px 16px 0px 22px;
+}
+#SbcSettingsTitleRow {
+  width: 100%;
+  flow-children: right;
+}
+#SbcSettingsTitles {
+  width: fill-parent-flow( 1.0 );
+  flow-children: down;
+  vertical-align: center;
+}
+#SbcSettingsSubtitle {
+  font-family: block;
+  font-size: 13px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #C49B55;
+}
+#SbcSettingsTitle {
+  margin-top: -1px;
+  font-family: oracle;
+  font-weight: bold;
+  font-size: 36px;
+  letter-spacing: 1px;
+  line-height: 100%;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #FFEFD7;
+  text-shadow: 0px 2px 6px 2.0 #0E100C;
+}
+#SbcSettingsClose {
+  width: 30px;
+  height: 30px;
+  vertical-align: top;
+  margin-top: 2px;
+  border-radius: 2px;
+  border: 1px solid #D4B47547;
+  background-color: #0E100C99;
+  background-image: url("s2r://panorama/images/icons/icon_x.vsvg");
+  background-size: 12px 12px;
+  background-position: center;
+  background-repeat: no-repeat;
+  wash-color: #D4B475;
+  transition-property: wash-color, background-color, border-color, pre-transform-scale2d;
+  transition-duration: 0.1s;
+  transition-timing-function: ease-out;
+}
+#SbcSettingsClose:hover {
+  wash-color: #FFEFD7;
+  border-color: #D4B475;
+  background-color: #D4B4751F;
+  sound: soundMainMenuHover;
+}
+#SbcSettingsClose:active {
+  pre-transform-scale2d: 0.9;
+  sound: soundMainMenuActivate;
+}
+
+/* Deco divider: brass hairlines meeting at an emerald diamond */
+#SbcSettingsRule {
+  width: 100%;
+  height: 12px;
+  flow-children: right;
+  margin: 12px 6px 0px 0px;
+}
+.SbcRuleLine {
+  width: fill-parent-flow( 1.0 );
+  height: 1px;
+  vertical-align: center;
+}
+#SbcRuleLineL {
+  background-color: gradient( linear, 0% 0%, 100% 0%, from( #D4B47533 ), to( #D4B475AA ) );
+}
+#SbcRuleLineR {
+  background-color: gradient( linear, 0% 0%, 100% 0%, from( #D4B475AA ), to( #D4B47500 ) );
+}
+#SbcRuleGem {
+  width: 7px;
+  height: 7px;
+  margin: 0px 8px;
+  vertical-align: center;
+  background-color: #62E59B;
+  border: 1px solid #D4B475;
+  transform: rotateZ( 45deg );
+  box-shadow: #62E59B66 0px 0px 8px 0px;
+}
+
+/* ---- Editorial tab bar: tracked block labels with a brass underline on the active tab ---- */
+#SbcSettingsTabs {
+  width: 100%;
+  flow-children: right;
+  padding: 4px 18px 0px 18px;
+  border-bottom: 1px solid #D4B47526;
+}
+.SbcTabBtn {
+  width: fill-parent-flow( 1.0 );
+  height: 38px;
+  border-bottom: 2px solid #D4B47500;
+  background-color: #D4B47500;
+  transition-property: background-color, border-color;
+  transition-duration: 0.12s;
+  transition-timing-function: ease-out;
+}
+.SbcTabBtn:hover {
+  background-color: gradient( linear, 0% 0%, 0% 100%, from( #D4B47500 ), to( #D4B47514 ) );
+  sound: soundMainMenuHover;
+}
+.SbcTabBtn:active {
+  sound: soundMainMenuActivate;
+}
+.SbcTabLabel {
+  horizontal-align: center;
+  vertical-align: center;
+  margin-top: 2px;
+  font-family: block;
+  font-size: 16px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #FFEFD773;
+  transition-property: color;
+  transition-duration: 0.12s;
+}
+.SbcTabBtn:hover .SbcTabLabel {
+  color: #FFEFD7C4;
+}
+.SbcTabBtn.SbcSelected {
+  border-bottom: 2px solid #D4B475;
+  background-color: gradient( linear, 0% 0%, 0% 100%, from( #D4B47500 ), to( #D4B4751C ) );
+}
+.SbcTabBtn.SbcSelected .SbcTabLabel {
+  color: #FFEFD7;
+}
+
+/* ---- Scrollable body ---- */
+#SbcSettingsBodies {
+  width: 100%;
+  max-height: 540px;
+  overflow: squish scroll;
+  padding: 6px 22px 10px 22px;
+  flow-children: down;
+}
+.SbcTabBody {
+  width: 100%;
+  flow-children: down;
+  visibility: collapse;
+}
+.SbcTabBody.SbcTabActive {
+  visibility: visible;
+}
+
+.SbcSetRow {
+  width: 100%;
+  flow-children: down;
+  padding: 12px 0px 13px 0px;
+  border-bottom: 1px solid #D4B47517;
+  transition-property: opacity;
+  transition-duration: 0.14s;
+}
+/* Master switch sits on its own brass-tinted plate */
+.SbcSetRow.SbcMasterRow {
+  margin: 8px 0px 4px 0px;
+  padding: 12px 12px 12px 14px;
+  border: 1px solid #D4B47533;
+  border-left: 2px solid #D4B475;
+  border-radius: 2px;
+  background-color: gradient( linear, 0% 0%, 100% 0%, from( #D4B4751A ), to( #D4B47505 ) );
+}
+.SbcMasterOff .SbcChildRow {
+  opacity: 0.36;
+}
+.SbcSetRowHead {
+  width: 100%;
+  flow-children: right;
+}
+.SbcSetRowText {
+  width: fill-parent-flow( 1.0 );
+  flow-children: down;
+  margin-right: 14px;
+  vertical-align: center;
+}
+.SbcSetRowTitle {
+  font-family: sans;
+  font-weight: bold;
+  font-size: 15px;
+  letter-spacing: 0.2px;
+  color: #FFEFD7;
+}
+.SbcSetRowDesc {
+  font-family: sans;
+  font-size: 12px;
+  line-height: 130%;
+  color: #FFEFD785;
+  margin-top: 3px;
+}
+
+/* ---- Brass-and-emerald latch switch with printed ON / OFF state ---- */
+.SbcToggle {
+  width: 64px;
+  height: 26px;
+  vertical-align: center;
+  border-radius: 2px;
+  background-color: #0E100C;
+  border: 1px solid #8C6F3E;
+  box-shadow: #00000080 0px 1px 3px 0px;
+  transition-property: background-color, border-color, box-shadow;
+  transition-duration: 0.14s;
+}
+.SbcToggle:hover {
+  border-color: #D4B475;
+  sound: soundMainMenuHover;
+}
+.SbcToggle:active {
+  sound: soundMainMenuActivate;
+}
+.SbcToggleThumb {
+  width: 22px;
+  height: 18px;
+  margin: 3px;
+  horizontal-align: left;
+  vertical-align: center;
+  border-radius: 1px;
+  background-color: gradient( linear, 0% 0%, 0% 100%, from( #A88A52 ), to( #6E5630 ) );
+  border-top: 1px solid #D4B475;
+  transform: translateX( 0px );
+  transition-property: transform, background-color;
+  transition-duration: 0.14s;
+  transition-timing-function: ease-out;
+}
+.SbcToggleState {
+  vertical-align: center;
+  margin-top: 1px;
+  font-family: block;
+  font-size: 11px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition-property: opacity;
+  transition-duration: 0.14s;
+}
+.SbcToggleOffText {
+  horizontal-align: right;
+  margin-right: 7px;
+  color: #FFEFD773;
+  opacity: 1;
+}
+.SbcToggleOnText {
+  horizontal-align: left;
+  margin-left: 9px;
+  color: #62E59B;
+  opacity: 0;
+}
+.SbcToggle.SbcOn {
+  background-color: #10241A;
+  border-color: #4DC280;
+  box-shadow: #62E59B40 0px 0px 10px 0px;
+}
+.SbcToggle.SbcOn:hover {
+  border-color: #62E59B;
+}
+.SbcToggle.SbcOn .SbcToggleThumb {
+  transform: translateX( 34px );
+  background-color: gradient( linear, 0% 0%, 0% 100%, from( #7EF0B2 ), to( #3FA86C ) );
+  border-top: 1px solid #C8FFE0;
+}
+.SbcToggle.SbcOn .SbcToggleOffText { opacity: 0; }
+.SbcToggle.SbcOn .SbcToggleOnText { opacity: 1; }
+
+/* ---- Flat editorial segmented selector: hairline-divided cells, brass fill when chosen ---- */
+.SbcSegment {
+  width: 100%;
+  flow-children: right;
+  margin-top: 10px;
+  padding: 1px 1px 1px 0px;
+  border-radius: 2px;
+  background-color: #D4B47538;
+}
+.SbcSegBtn {
+  width: fill-parent-flow( 1.0 );
+  height: 28px;
+  margin-left: 1px;
+  background-color: #12140F;
+  transition-property: background-color;
+  transition-duration: 0.1s;
+}
+.SbcSegBtn:hover {
+  background-color: #23251D;
+  sound: soundMainMenuHover;
+}
+.SbcSegBtn:active {
+  sound: soundMainMenuActivate;
+}
+.SbcSegLabel {
+  horizontal-align: center;
+  vertical-align: center;
+  margin-top: 1px;
+  font-family: block;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #FFEFD78C;
+}
+.SbcSegBtn:hover .SbcSegLabel {
+  color: #FFEFD7;
+}
+.SbcSegBtn.SbcSelected {
+  background-color: gradient( linear, 0% 0%, 0% 100%, from( #E2C68C ), to( #C49B55 ) );
+}
+.SbcSegBtn.SbcSelected .SbcSegLabel {
+  color: #0E100C;
+}
+
+/* ---- Footer: status with a small diamond, sharp outlined reset ---- */
+#SbcSettingsFoot {
+  width: 100%;
+  flow-children: right;
+  padding: 12px 16px 13px 22px;
+  border-top: 1px solid #D4B47526;
+  background-color: #0E100C80;
+}
+#SbcSettingsStatusGem {
+  width: 6px;
+  height: 6px;
+  margin-right: 10px;
+  vertical-align: center;
+  background-color: #4DC280;
+  transform: rotateZ( 45deg );
+}
+#SbcSettingsFoot.SbcStatusWarn #SbcSettingsStatusGem {
+  background-color: #FFB13D;
+}
+#SbcSettingsStatus {
+  width: fill-parent-flow( 1.0 );
+  vertical-align: center;
+  font-family: block;
+  font-size: 11px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: shrink;
+  color: #FFEFD780;
+}
+#SbcSettingsStatus.SbcStatusWarn {
+  color: #FFB13D;
+}
+#SbcSettingsReset {
+  width: fit-children;
+  height: fit-children;
+  margin-left: 10px;
+  padding: 5px 11px 4px 11px;
+  border-radius: 2px;
+  background-color: #0E100C00;
+  border: 1px solid #D4B47559;
+  transition-property: background-color, border-color;
+  transition-duration: 0.1s;
+}
+#SbcSettingsReset:hover {
+  background-color: #D4B4751F;
+  border-color: #D4B475;
+  sound: soundMainMenuHover;
+}
+#SbcSettingsReset:active {
+  background-color: #D4B47533;
+  sound: soundMainMenuActivate;
+}
+#SbcSettingsResetLabel {
+  font-family: block;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #D4B475;
+}
+#SbcSettingsReset:hover #SbcSettingsResetLabel {
+  color: #FFEFD7;
+}
