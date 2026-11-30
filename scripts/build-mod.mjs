@@ -139,19 +139,31 @@ export function settingsLayoutAst() {
       P('Panel', null, 'SbcOverlayRoot', [
         P('Panel', 'SbcBackdrop', null, [], { hittest: 'true' }),
         P('Panel', 'SbcSettingsPanel', null, [
-          P('Panel', 'SbcSettingsHead', null, [
-            P('Panel', 'SbcSettingsTitles', null, [
-              L('SbcSettingsTitle', null, 'STREET BRAWL'),
-              L('SbcSettingsSubtitle', null, 'COMPANION'),
-            ]),
-            P('Button', 'SbcSettingsClose', null, [], { hittest: 'true' }),
+          P('Panel', 'SbcSettingsInner', null, [
+            P('Panel', 'SbcSettingsHead', null, [
+              P('Panel', 'SbcSettingsTitleRow', null, [
+                P('Panel', 'SbcSettingsTitles', null, [
+                  L('SbcSettingsSubtitle', null, 'Companion · Settings'),
+                  L('SbcSettingsTitle', null, 'STREET BRAWL'),
+                ]),
+                P('Button', 'SbcSettingsClose', null, [], { hittest: 'true' }),
+              ], { hittest: 'true' }),
+              P('Panel', 'SbcSettingsRule', null, [
+                P('Panel', 'SbcRuleLineL', 'SbcRuleLine'), P('Panel', 'SbcRuleGem'), P('Panel', 'SbcRuleLineR', 'SbcRuleLine'),
+              ]),
+            ], { hittest: 'true' }),
+            P('Panel', 'SbcSettingsTabs', null, [], { hittest: 'true' }),
+            P('Panel', 'SbcSettingsBodies', null, [], { hittest: 'true' }),
+            P('Panel', 'SbcSettingsFoot', null, [
+              P('Panel', 'SbcSettingsStatusGem'),
+              L('SbcSettingsStatus', null, 'Ready'),
+              P('Button', 'SbcSettingsReset', null, [L('SbcSettingsResetLabel', null, 'Reset defaults')], { hittest: 'true' }),
+            ], { hittest: 'true' }),
           ], { hittest: 'true' }),
-          P('Panel', 'SbcSettingsTabs', null, [], { hittest: 'true' }),
-          P('Panel', 'SbcSettingsBodies', null, [], { hittest: 'true' }),
-          P('Panel', 'SbcSettingsFoot', null, [
-            L('SbcSettingsStatus', null, 'Ready'),
-            P('Button', 'SbcSettingsReset', null, [L('SbcSettingsResetLabel', null, 'Reset')], { hittest: 'true' }),
-          ], { hittest: 'true' }),
+          P('Panel', null, 'SbcCorner SbcCornerTL'),
+          P('Panel', null, 'SbcCorner SbcCornerTR'),
+          P('Panel', null, 'SbcCorner SbcCornerBL'),
+          P('Panel', null, 'SbcCorner SbcCornerBR'),
         ], { hittest: 'true' }),
       ], { hittest: 'false' }),
     ],
@@ -170,7 +182,7 @@ export function apNudgeLayoutAst() {
         ],
       },
       P('Panel', null, 'SbcApRoot', [
-        P('Panel', 'SbcApNudge', null, [L('SbcApNudgeText', null, '')], { hittestchildren: 'false' }),
+        P('Panel', 'SbcApNudge', null, [P('Panel', 'SbcApNudgeGem'), L('SbcApNudgeText', null, '')], { hittestchildren: 'false' }),
       ], { hittest: 'false', hittestchildren: 'false' }),
     ],
   };

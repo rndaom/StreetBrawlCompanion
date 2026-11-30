@@ -525,6 +525,7 @@
         flag(b, "SbcUpgradeCanAfford", isTarget && next.canAfford);
         flag(b, "SbcUpgradeSave", isTarget && ap !== null && ap > 0 && !next.canAfford);
         flag(b, "SbcAnimOff", s.animations === "off");
+        flag(b, "SbcAnimReduced", s.animations === "reduced");
         for (var t = 1; t <= 3; t++) {
           var pill = find(b, "AbilityUnlock" + t);
           var isTier = isTarget && t === next.tier;
