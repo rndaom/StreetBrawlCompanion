@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "clientVersion": 6883,
+  "sources": [
+    {
+      "name": "openapi",
+      "url": "https://api.deadlock-api.com/openapi.json",
+      "retrievedAt": "2026-11-29T23:38:49.258Z",
+      "bytes": 539743,
+      "sha256": "2e40946980a4c083015adc59274f7e74e4b0bef1d0835e171dbb3908035fd742",
+      "cacheAgeSeconds": null,
+      "lastModified": null,
+      "cacheControl": null,
+      "owner": "Community Deadlock API parsing Valve assets; not an official Valve API"
+    },
+    {
+      "name": "steam-info",
+      "url": "https://api.deadlock-api.com/v1/assets/steam-info?client_version=6883",
+      "retrievedAt": "2026-11-29T23:38:49.463Z",
+      "bytes": 253,
+      "sha256": "16f421ce08ca23bdf1dc5b876ca5155325c9a2ee5c057ebc897b7de438bbdce7",
+      "cacheAgeSeconds": null,
+      "lastModified": null,
+      "cacheControl": "public, max-age=3600, stale-while-revalidate=7200, stale-if-error=172800",
+      "owner": "Community Deadlock API parsing Valve assets; not an official Valve API"
+    },
+    {
+      "name": "items",
+      "url": "https://api.deadlock-api.com/v1/assets/items?language=english&client_version=6883",
+      "retrievedAt": "2026-11-29T23:38:49.700Z",
+      "bytes": 6468853,
+      "sha256": "c1d229c624761d21c663ea902e09b1cec1ffd6b2c4f1387dff8155a6dabe0c07",
+      "cacheAgeSeconds": null,
+      "lastModified": null,
+      "cacheControl": "public, max-age=3600, stale-while-revalidate=7200, stale-if-error=172800",
+      "owner": "Community Deadlock API parsing Valve assets; not an official Valve API"
+    },
+    {
+      "name": "heroes",
+      "url": "https://api.deadlock-api.com/v1/assets/heroes?language=english&client_version=6883",
+      "retrievedAt": "2026-11-29T23:38:49.543Z",
+      "bytes": 1245705,
+      "sha256": "9d3b4b0f447699810d135dc86e5f7dd06c8f0c2b8fb53c6b17d282513d29ddbd",
+      "cacheAgeSeconds": 5138,
+      "lastModified": null,
+      "cacheControl": "public, max-age=3600, stale-while-revalidate=7200, stale-if-error=172800",
+      "owner": "Community Deadlock API parsing Valve assets; not an official Valve API"
+    },
+    {
+      "name": "generic-data",
+      "url": "https://api.deadlock-api.com/v1/assets/generic-data?language=english&client_version=6883",
+      "retrievedAt": "2026-11-29T23:38:49.684Z",
+      "bytes": 25246,
+      "sha256": "f394c8b74018b862564cfa05dfaeb1309be075be1d1b2edf61ad38a0b6539245",
+      "cacheAgeSeconds": null,
+      "lastModified": null,
+      "cacheControl": "public, max-age=3600, stale-while-revalidate=7200, stale-if-error=172800",
+      "owner": "Community Deadlock API parsing Valve assets; not an official Valve API"
+    }
+  ]
+}

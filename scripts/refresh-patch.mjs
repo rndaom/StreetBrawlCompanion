@@ -151,18 +151,9 @@ async function main() {
   }
   await node('scripts/sync-catalog.mjs', '--client-version', clientVersion, '--from-dir', `data/catalog-sources/${archive}`);
   await node('scripts/sync-context-catalog.mjs', '--rebuild');
-  await node('scripts/sync-reader-icons.mjs', '--refresh');
-  await node('scripts/sync-context-icons.mjs', '--refresh');
   await node('scripts/sync-street-brawl-data.mjs');
   console.log('\n> repin item base facts');
   await repinBaseFacts(clientVersion, archive);
-
-  // build-native.mjs builds the reader when needed and prepares the descriptors (on Linux only when the icons changed).
-  try {
-    await node('scripts/build-native.mjs');
-  } catch (error) {
-    console.warn(`\nReader descriptors were not rebuilt (${error.message}). Run node scripts/build-native.mjs.`);
-  }
 
   const after = await heroNames();
   const added = [...after].filter(([id]) => !before.has(id)).map(([, name]) => name);
@@ -172,7 +163,7 @@ async function main() {
   const brawl = JSON.parse(await fs.readFile(path.join(root, 'data/street-brawl-data.json'), 'utf8'));
   console.log(`Street Brawl statistics: games since ${brawl.window?.since?.slice(0, 10) ?? 'unknown'}. After a major item or balance patch,`
     + ' move STREET_BRAWL_PATCH_START in src/screen/street-brawl-fetch.ts to its date and rerun node scripts/sync-street-brawl-data.mjs.');
-  console.log('Next: node node_modules/vitest/vitest.mjs run, then npm run package:dir (with the companion closed).');
+  console.log('Next: npm test && npm run mod:install');
 }
 
 main().catch(error => { console.error(`\nRefresh stopped: ${error.message}`); process.exitCode = 1; });
