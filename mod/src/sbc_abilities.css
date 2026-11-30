@@ -1,0 +1,124 @@
+/* Street Brawl Companion: native Tab ability upgrade highlights and unspent AP reminder.
+   Included on unconflicted citadel_hud_ability_button, citadel_hud_ability_upgrade_pips,
+   hud_ability_icon, and sbc_ap_nudge (zero conflict with CompLock HUD++). */
+
+/* ---- Floating "NEXT · N AP" / "SAVE · +N AP" tag over the recommended ability column on Tab ---- */
+#SbcAbilityMark {
+  visibility: collapse;
+  ignore-parent-flow: true;
+  horizontal-align: center;
+  vertical-align: top;
+  margin-top: -30px;
+  padding: 2px 10px 3px 10px;
+  border-radius: 12px;
+  background-color: #10130DF0;
+  border: 2px solid #FFEFD7AA;
+  box-shadow: #10130DCC 0px 3px 10px 0px;
+  z-index: 60;
+}
+#SbcAbilityMark.SbcVisible {
+  visibility: visible;
+}
+#SbcAbilityMark.SbcAfford {
+  background-color: #69E799;
+  border: 2px solid #10130D;
+  box-shadow: #69E79999 0px 0px 14px 0px;
+}
+#SbcAbilityMark.SbcSave {
+  background-color: #10130DF0;
+  border: 2px solid #FFB13D;
+}
+#SbcAbilityMarkText {
+  font-family: oracle;
+  font-weight: bold;
+  font-size: 16px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #FFEFD7;
+}
+#SbcAbilityMark.SbcAfford #SbcAbilityMarkText {
+  color: #10130D;
+}
+#SbcAbilityMark.SbcSave #SbcAbilityMarkText {
+  color: #FFB13D;
+}
+
+/* ---- Highlight the recommended ability column when Tab is held ---- */
+CitadelHudAbilityButton.SbcUpgradeNext,
+CitadelAbilityIcon.SbcUpgradeNext {
+  overflow: noclip;
+}
+CitadelHudAbilityButton.SbcUpgradeCanAfford {
+  box-shadow: #69E79966 0px 0px 18px 0px;
+}
+CitadelHudAbilityButton.SbcUpgradeSave {
+  box-shadow: #FFB13D44 0px 0px 14px 0px;
+}
+
+/* ---- Ring & glow the exact #AbilityUnlock1..3 tier pill to click next ---- */
+.abilityUpgradeContainer.SbcTierNext {
+  border: 3px solid #69E799;
+  box-shadow: #69E799BB 0px 0px 16px 0px;
+  animation-name: SbcTierPulse;
+  animation-duration: 1.1s;
+  animation-iteration-count: infinite;
+}
+.SbcAnimOff .abilityUpgradeContainer.SbcTierNext {
+  animation-name: none;
+}
+.abilityUpgradeContainer.SbcTierSave {
+  border: 2px solid #FFB13D;
+  box-shadow: #FFB13D66 0px 0px 10px 0px;
+}
+
+/* ---- Compact unspent-AP reminder above #APContainer (outside drafts & Tab) ---- */
+#SbcApNudgeHost {
+  ignore-parent-flow: true;
+  horizontal-align: center;
+  vertical-align: bottom;
+  margin-bottom: 168px;
+  visibility: collapse;
+  z-index: 40;
+}
+#SbcApNudgeHost.SbcShow {
+  visibility: visible;
+}
+#SbcApNudge {
+  padding: 5px 16px 5px 16px;
+  border-radius: 16px;
+  background-color: #10130DE6;
+  border: 2px solid #FFEFD766;
+  box-shadow: #10130DBB 0px 4px 14px 0px;
+  opacity: 0;
+  transform: translateY( 6px );
+  transition-property: opacity, transform;
+  transition-duration: 0.16s;
+  transition-timing-function: ease-out;
+}
+#SbcApNudge.SbcShow {
+  opacity: 1;
+  transform: translateY( 0px );
+}
+#SbcApNudge.SbcAfford {
+  border-color: #69E799;
+  box-shadow: #69E79966 0px 0px 16px 0px;
+}
+#SbcApNudgeText {
+  font-family: block;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #FFEFD7;
+  text-shadow: 0px 1px 3px 2.0 #10130D;
+}
+#SbcApNudge.SbcAfford #SbcApNudgeText {
+  color: #A8FFC9;
+}
+
+@keyframes 'SbcTierPulse' {
+  0% { brightness: 1.0; }
+  50% { brightness: 1.45; }
+  100% { brightness: 1.0; }
+}

@@ -1,0 +1,325 @@
+/* Street Brawl Companion: Deadlock occult-noir Escape settings drawer.
+   Loaded dynamically via BLoadLayout into #SbcSettingsHost (zero conflict with CompLock HUD++).
+   Palette matches Deadlock + CompLock HUD++: charcoal card (#0B0B09EB), warm cream type (#FFEFD7),
+   mint green accent (#5FE69E / #69E799), quiet dividers (#FFEFD714), native sounds and fonts. */
+
+#SbcSettingsHost {
+  width: 100%;
+  height: 100%;
+  ignore-parent-flow: true;
+  visibility: collapse;
+  z-index: 120;
+}
+#SbcSettingsHost.SbcOpen {
+  visibility: visible;
+}
+
+/* Click-outside scrim */
+#SbcBackdrop {
+  width: 100%;
+  height: 100%;
+  ignore-parent-flow: true;
+  background-color: #06070580;
+  opacity: 0;
+  transition-property: opacity;
+  transition-duration: 0.16s;
+  transition-timing-function: ease-out;
+}
+.SbcOpen #SbcBackdrop {
+  opacity: 1;
+}
+
+/* Main left-docked settings card (clear of Deadlock logo above and Friends list on the right) */
+#SbcSettingsPanel {
+  width: 432px;
+  max-height: 760px;
+  horizontal-align: left;
+  vertical-align: top;
+  margin: 124px 0px 0px 32px;
+  flow-children: down;
+  background-color: #0B0B09F0;
+  border: 1px solid #FFEFD71C;
+  border-radius: 8px;
+  box-shadow: #000000BB 0px 14px 44px 0px;
+  opacity: 0;
+  transform: translateX( -16px );
+  transition-property: opacity, transform;
+  transition-duration: 0.18s;
+  transition-timing-function: ease-out;
+}
+#SbcSettingsPanel.SbcOpen {
+  opacity: 1;
+  transform: translateX( 0px );
+}
+
+/* Header */
+#SbcSettingsHead {
+  width: 100%;
+  flow-children: right;
+  padding: 16px 16px 13px 20px;
+  border-bottom: 1px solid #FFEFD714;
+}
+#SbcSettingsTitles {
+  width: fill-parent-flow( 1.0 );
+  flow-children: right;
+  vertical-align: center;
+}
+#SbcSettingsTitle {
+  font-family: block;
+  font-size: 26px;
+  letter-spacing: 2px;
+  color: #FFEFD7;
+  vertical-align: center;
+}
+#SbcSettingsSubtitle {
+  font-family: sans;
+  font-weight: bold;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  color: #5FE69ECC;
+  text-transform: uppercase;
+  vertical-align: center;
+  margin-left: 10px;
+  margin-top: 3px;
+}
+#SbcSettingsClose {
+  width: 32px;
+  height: 32px;
+  vertical-align: center;
+  border-radius: 6px;
+  background-color: #FFEFD70A;
+  background-image: url("s2r://panorama/images/icons/icon_x.vsvg");
+  background-size: 13px 13px;
+  background-position: center;
+  background-repeat: no-repeat;
+  wash-color: #FFEFD7AA;
+  transition-property: wash-color, background-color, pre-transform-scale2d;
+  transition-duration: 0.08s;
+  transition-timing-function: ease-out;
+}
+#SbcSettingsClose:hover {
+  wash-color: #FFEFD7;
+  background-color: #FFEFD716;
+  sound: soundMainMenuHover;
+}
+#SbcSettingsClose:active {
+  wash-color: #FFEFD7;
+  background-color: #FFEFD722;
+  pre-transform-scale2d: 0.88;
+  sound: soundMainMenuActivate;
+}
+
+/* Segmented navigation tabs */
+#SbcSettingsTabs {
+  width: 100%;
+  flow-children: right;
+  padding: 10px 16px 10px 16px;
+  border-bottom: 1px solid #FFEFD714;
+}
+.SbcTabBtn {
+  width: fill-parent-flow( 1.0 );
+  height: 32px;
+  margin: 0px 3px;
+  border-radius: 5px;
+  background-color: #FFEFD708;
+  border: 1px solid #FFEFD700;
+  transition-property: background-color, border-color;
+  transition-duration: 0.1s;
+}
+.SbcTabBtn:hover {
+  background-color: #FFEFD714;
+  sound: soundMainMenuHover;
+}
+.SbcTabBtn:active {
+  sound: soundMainMenuActivate;
+}
+.SbcTabLabel {
+  horizontal-align: center;
+  vertical-align: center;
+  font-family: sans;
+  font-weight: semi-bold;
+  font-size: 13px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #FFEFD799;
+}
+.SbcTabBtn.SbcSelected {
+  background-color: #5FE69E20;
+  border: 1px solid #5FE69E66;
+}
+.SbcTabBtn.SbcSelected .SbcTabLabel {
+  color: #5FE69E;
+}
+
+/* Scrollable body */
+#SbcSettingsBodies {
+  width: 100%;
+  max-height: 540px;
+  overflow: squish scroll;
+  padding: 6px 20px 12px 20px;
+  flow-children: down;
+}
+.SbcTabBody {
+  width: 100%;
+  flow-children: down;
+  visibility: collapse;
+}
+.SbcTabBody.SbcTabActive {
+  visibility: visible;
+}
+
+.SbcSetRow {
+  width: 100%;
+  flow-children: down;
+  padding: 11px 0px;
+  border-bottom: 1px solid #FFEFD70E;
+}
+.SbcMasterOff .SbcChildRow {
+  opacity: 0.38;
+}
+.SbcSetRowHead {
+  width: 100%;
+  flow-children: right;
+}
+.SbcSetRowText {
+  width: fill-parent-flow( 1.0 );
+  flow-children: down;
+  margin-right: 12px;
+}
+.SbcSetRowTitle {
+  font-family: sans;
+  font-weight: semi-bold;
+  font-size: 15px;
+  color: #FFEFD7EE;
+}
+.SbcSetRowDesc {
+  font-family: sans;
+  font-size: 12px;
+  color: #FFEFD78A;
+  margin-top: 2px;
+}
+
+/* Clean pill toggle */
+.SbcToggle {
+  width: 42px;
+  height: 22px;
+  vertical-align: center;
+  border-radius: 11px;
+  background-color: #FFEFD71E;
+  border: 1px solid #FFEFD724;
+  transition-property: background-color, border-color;
+  transition-duration: 0.12s;
+}
+.SbcToggle:hover {
+  background-color: #FFEFD72C;
+  sound: soundMainMenuHover;
+}
+.SbcToggle:active {
+  sound: soundMainMenuActivate;
+}
+.SbcToggleThumb {
+  width: 16px;
+  height: 16px;
+  margin: 2px;
+  border-radius: 8px;
+  background-color: #FFEFD7CC;
+  transform: translateX( 0px );
+  transition-property: transform, background-color;
+  transition-duration: 0.12s;
+  transition-timing-function: ease-out;
+}
+.SbcToggle.SbcOn {
+  background-color: #5FE69E;
+  border-color: #5FE69E;
+}
+.SbcToggle.SbcOn:hover {
+  background-color: #86F2BA;
+  border-color: #86F2BA;
+}
+.SbcToggle.SbcOn .SbcToggleThumb {
+  transform: translateX( 20px );
+  background-color: #10130D;
+}
+
+/* Segmented option pills */
+.SbcSegment {
+  width: 100%;
+  flow-children: right;
+  margin-top: 8px;
+  padding: 2px;
+  border-radius: 6px;
+  background-color: #FFEFD70A;
+  border: 1px solid #FFEFD714;
+}
+.SbcSegBtn {
+  width: fill-parent-flow( 1.0 );
+  height: 27px;
+  border-radius: 4px;
+  margin: 0px 1px;
+  background-color: #FFEFD700;
+  transition-property: background-color;
+  transition-duration: 0.08s;
+}
+.SbcSegBtn:hover {
+  background-color: #FFEFD714;
+  sound: soundMainMenuHover;
+}
+.SbcSegBtn:active {
+  sound: soundMainMenuActivate;
+}
+.SbcSegLabel {
+  horizontal-align: center;
+  vertical-align: center;
+  font-family: sans;
+  font-weight: semi-bold;
+  font-size: 12px;
+  color: #FFEFD799;
+}
+.SbcSegBtn.SbcSelected {
+  background-color: #5FE69E;
+}
+.SbcSegBtn.SbcSelected .SbcSegLabel {
+  color: #10130D;
+}
+
+/* Footer */
+#SbcSettingsFoot {
+  width: 100%;
+  flow-children: right;
+  padding: 11px 16px 12px 20px;
+  border-top: 1px solid #FFEFD714;
+}
+#SbcSettingsStatus {
+  width: fill-parent-flow( 1.0 );
+  vertical-align: center;
+  font-family: sans;
+  font-size: 12px;
+  color: #FFEFD799;
+}
+#SbcSettingsStatus.SbcStatusWarn {
+  color: #FFB13DCC;
+}
+#SbcSettingsReset {
+  padding: 5px 12px;
+  border-radius: 5px;
+  background-color: #FFEFD70A;
+  border: 1px solid #FFEFD724;
+  transition-property: background-color, border-color;
+  transition-duration: 0.08s;
+}
+#SbcSettingsReset:hover {
+  background-color: #FFEFD718;
+  border-color: #FFEFD744;
+  sound: soundMainMenuHover;
+}
+#SbcSettingsReset:active {
+  sound: soundMainMenuActivate;
+}
+#SbcSettingsResetLabel {
+  font-family: sans;
+  font-weight: semi-bold;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #FFEFD7CC;
+}
