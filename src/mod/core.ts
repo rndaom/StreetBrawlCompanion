@@ -62,10 +62,15 @@ export interface ModAbility {
   /** For tiers 1-3: the step (1-12) at which the suggested order takes it. */
   steps: number[];
 }
+export interface ModAbilityStep {
+  slot: number; name: string; tier: number; cost: number;
+}
 export interface ModAbilityNext {
   slot: number; name: string; tier: number; cost: number; reason: string;
   /** Subsequent recommended ability names after this upgrade. */
   then: string[];
+  /** All immediately affordable planned steps in order when you have enough AP for multiple upgrades. */
+  spendNow: ModAbilityStep[];
   /** True when live AP is known and >= cost. */
   canAfford: boolean;
   /** How many more AP are needed (0 if affordable or AP unread). */
@@ -93,8 +98,12 @@ export interface ModCardAdvice {
 export interface ModAdvice {
   /** Zero-based position of the card to take, or null when no card could be judged. */
   pick: number | null;
+  /** True when the best card only narrowly leads the runner-up ("Lean"). */
+  closeCall: boolean;
   title: string; reasons: string[]; caveat: string | null; imbue: string | null;
   reroll: boolean; rerollReason: string;
+  /** Top unoffered high-value items in this draft's tier worth rolling toward. */
+  rerollTargets: string[];
   cards: ModCardAdvice[];
   hero: string | null; enemies: string[]; allies: string[];
   owned: string[]; enemyItems: string[]; allyItems: string[];
@@ -206,6 +215,24 @@ export function absorbedNames(cardName: string, ownedNames: readonly string[]): 
   return absorbedComponents(card.id, ownedIds).map(id => ITEMS_BY_ID.get(id)?.name).filter((n): n is string => !!n);
 }
 
+const ABILITY_TIER_COSTS = [1, 2, 5] as const;
+
+/** Fallback upgrade path for a brand-new hero with no Street Brawl ability-order statistics yet. */
+function fallbackAbilityPath(mine: { name: string }[], ranks: number[]): number[] {
+  const cur = [...ranks];
+  const path: number[] = [];
+  // Prefer cheaper tiers (1 -> 2 -> 5 AP) across all 4 slots so new heroes always get sensible Tab/AP guidance.
+  for (let tier = 0; tier < 3; tier++) {
+    for (let slot = 0; slot < mine.length; slot++) {
+      while (cur[slot]! <= tier) {
+        cur[slot]!++;
+        path.push(slot);
+      }
+    }
+  }
+  return path;
+}
+
 /** The suggested upgrade order for the rest of the match, from the levels you have (or from none). */
 export function abilityAdvice(
   heroIdOrNumber: string | number | null,
@@ -222,16 +249,41 @@ export function abilityAdvice(
   const ranks = read ? input as number[] : [0, 0, 0, 0];
   const done = ranks.reduce((sum, rank) => sum + rank, 0);
   const plan = abilityPlan(heroId, ranks);
+  const path = plan?.path ?? (done < 12 ? fallbackAbilityPath(mine, ranks) : []);
   const steps = mine.map(() => [0, 0, 0]);
   const reached = [...ranks];
-  (plan?.path ?? []).forEach((slot, index) => { const tier = reached[slot]!++; if (tier < 3) steps[slot]![tier] = done + index + 1; });
+  path.forEach((slot, index) => { const tier = reached[slot]!++; if (tier < 3) steps[slot]![tier] = done + index + 1; });
   const ap = whole(abilityPoints);
-  const next: ModAbilityNext | null = plan ? {
-    slot: plan.slot, name: plan.ability, tier: plan.tier, cost: plan.cost, reason: plan.reason,
-    then: plan.then,
-    canAfford: ap !== null && ap >= plan.cost,
-    needMoreAp: ap !== null && ap < plan.cost ? plan.cost - ap : 0,
-  } : null;
+  let next: ModAbilityNext | null = null;
+  if (path.length > 0) {
+    const firstSlot = plan ? plan.slot : path[0]!;
+    const firstTier = plan ? plan.tier : ranks[firstSlot]! + 1;
+    const firstCost = plan ? plan.cost : ABILITY_TIER_COSTS[firstTier - 1]!;
+    const firstName = plan ? plan.ability : mine[firstSlot]!.name;
+    const firstReason = plan ? plan.reason : 'Fallback order (no Street Brawl ability stats for this hero yet).';
+    // Build the full immediately affordable spend chain when holding multiple AP (e.g. 6 AP -> T1, T2, T2).
+    const spendNow: ModAbilityStep[] = [];
+    if (ap !== null && ap > 0) {
+      let rem = ap;
+      const sim = [...ranks];
+      for (const slot of path) {
+        const t = sim[slot]! + 1;
+        if (t > 3) continue;
+        const cost = ABILITY_TIER_COSTS[t - 1]!;
+        if (cost > rem) break;
+        rem -= cost;
+        sim[slot] = t;
+        spendNow.push({ slot, name: mine[slot]!.name, tier: t, cost });
+      }
+    }
+    const thenNames = plan ? plan.then : path.slice(1, 3).map(slot => mine[slot]!.name);
+    next = {
+      slot: firstSlot, name: firstName, tier: firstTier, cost: firstCost, reason: firstReason,
+      then: thenNames, spendNow,
+      canAfford: ap !== null && ap >= firstCost,
+      needMoreAp: ap !== null && ap < firstCost ? firstCost - ap : 0,
+    };
+  }
   return {
     abilities: mine.map((ability, slot) => ({ name: ability.name, icon: gameIcon(ability.imageUrl, 'hud/'), rank: ranks[slot]!, steps: steps[slot]! })),
     ranksRead: read, done, abilityPoints: ap, next,
@@ -326,9 +378,11 @@ export function advise(input: ModInput): ModAdvice {
   const ranked = new Map((advice?.ranked ?? []).map(entry => [entry.position, entry]));
   return {
     pick: advice?.preferredPosition ?? null,
+    closeCall: advice?.closeCall === true,
     title: advice?.title ?? 'No card could be judged',
     reasons: advice?.reasons ?? [], caveat: advice?.caveat ?? null, imbue: advice?.imbue ?? null,
     reroll: advice?.rerollSuggested === true, rerollReason: advice?.rerollReason ?? '',
+    rerollTargets: advice?.rerollTargets ?? [],
     cards: cards.map(({ card, position, item }) => {
       const entry = ranked.get(position);
       return {

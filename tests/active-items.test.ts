@@ -31,7 +31,7 @@ describe('the active-item limit', () => {
   });
 
   it('with the default (4) or no setting nothing changes, however many active items are owned', () => {
-    const plain = evaluate(mixed());
+    const plain = evaluate(mixed(), { ownedItemIds: OWNED_ACTIVE });
     for (const maxActiveItems of [undefined, 4]) {
       const advice = evaluate(mixed(), { ownedItemIds: OWNED_ACTIVE, maxActiveItems });
       expect(advice.preferredPosition).toBe(0);

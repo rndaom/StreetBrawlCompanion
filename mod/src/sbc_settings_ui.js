@@ -195,6 +195,7 @@ var SbcSettingsMenu = (function () {
     if (ok(existing)) { try { existing.DeleteAsync(0); } catch (e) {} }
 
     host = make("Panel", menu, "SbcSettingsHost", "");
+    try { host.hittest = false; } catch (e) {}
     try {
       host.BLoadLayout("file://{resources}/layout/sbc_settings.xml", false, false);
     } catch (e) {

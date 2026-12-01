@@ -5,7 +5,7 @@ import { CONTEXT_CATALOG } from '../shared/context-catalog';
  * numbers (Street Brawl values where they differ). A rule of thumb per item effect, not
  * measured imbue win rates.
  */
-type Effect = 'cooldown' | 'cooldown-damage' | 'duration' | 'echo' | 'charge-up' | 'range' | 'range-damage' | 'charges' | 'power';
+type Effect = 'cooldown' | 'cooldown-damage' | 'duration' | 'echo' | 'charge-up' | 'range' | 'range-damage' | 'charges' | 'power' | 'reverb';
 const IMBUE_ITEMS: Record<string, Effect> = {
   upgrade_magic_tempo: 'cooldown', // Compress Cooldown
   upgrade_shivas_bracelet: 'cooldown-damage', // Frostbite Charm
@@ -17,6 +17,7 @@ const IMBUE_ITEMS: Record<string, Effect> = {
   upgrade_bulletshredimbue: 'range-damage', // Ballistic Enchantment
   upgrade_omnicharge_pendant: 'charges', // Omnicharge Signet (non-ultimate)
   upgrade_magic_storm: 'power', // Surge of Power
+  upgrade_mystic_reverb: 'reverb', // Mystic Reverb
 };
 
 interface AbilityStats { name: string; ultimate: boolean; cooldown: number; duration: number; range: number; charges: number; damage: boolean; spirit: boolean }
@@ -90,6 +91,14 @@ export function imbueTarget(itemId: string, heroId: string | null): { ability: s
       const picked = pickFrom(normal, ability => (ability.charges > 0 ? 100 : 0) + (ability.damage ? 10 : 0) - ability.cooldown / 10);
       target = picked.target;
       reason = target.charges > 0 ? 'already uses charges, so it gains extra ones' : 'a damaging ability you can then cast more often'; break;
+    }
+    case 'reverb': {
+      const spiritDmg = active.filter(ability => ability.damage && ability.spirit);
+      const anyDmg = active.filter(ability => ability.damage);
+      const picked = pickFrom(spiritDmg.length ? spiritDmg : anyDmg, ability => (ability.spirit ? 10 : 0) - ability.cooldown / 10);
+      target = picked.target;
+      reason = picked.matched ? 'spirit-damage ability so the delayed AoE reverb & lifesteal hit hardest' : `most frequent active ability (${target.cooldown}s cooldown)`;
+      break;
     }
     default: {
       const picked = pickFrom(active.filter(ability => ability.damage && ability.spirit), ability => -ability.cooldown);

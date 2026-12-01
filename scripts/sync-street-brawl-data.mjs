@@ -1,18 +1,22 @@
 // Refreshes the bundled data/street-brawl-data.json from the public deadlock-api (no key needed).
 // Run after a Deadlock patch: `node scripts/sync-street-brawl-data.mjs`.
-// The installed app also refreshes its own copy in the background once a day (electron/main.ts).
 import fs from 'node:fs/promises';
 import { build } from 'esbuild';
 
-const bundle = await build({ entryPoints: ['src/screen/street-brawl-fetch.ts'], bundle: true, write: false, platform: 'node', format: 'esm' });
-const { fetchStreetBrawlData } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
+const fetchBundle = await build({ entryPoints: ['src/screen/street-brawl-fetch.ts'], bundle: true, write: false, platform: 'node', format: 'esm' });
+const { fetchStreetBrawlData } = await import(`data:text/javascript;base64,${Buffer.from(fetchBundle.outputFiles[0].text).toString('base64')}`);
+const dataBundle = await build({ entryPoints: ['src/screen/street-brawl-data.ts'], bundle: true, write: false, platform: 'node', format: 'esm' });
+const { isStreetBrawlData } = await import(`data:text/javascript;base64,${Buffer.from(dataBundle.outputFiles[0].text).toString('base64')}`);
 const contextCatalog = JSON.parse(await fs.readFile(new URL('../data/context-catalog.json', import.meta.url), 'utf8'));
 const slots = new Map(contextCatalog.abilities.map(ability => [String(ability.numericId), ability.slot]));
 const target = new URL('../data/street-brawl-data.json', import.meta.url);
 const previous = await fs.readFile(target, 'utf8').then(JSON.parse, () => ({}));
 const output = await fetchStreetBrawlData(slots);
+if (!isStreetBrawlData(output) || Object.keys(output.heroes).length < 20 || Object.keys(output.items).length < 100) {
+  throw new Error('Refusing to overwrite street-brawl-data.json with incomplete or invalid API payload.');
+}
 // Enhanced splits and item pairs are heavy queries the API often answers with a 504: keep the previous copy
-// rather than ship data without them (the app does the same, keepEarlierExtras in street-brawl-data.ts).
+// rather than ship data without them (same guard as keepEarlierExtras in street-brawl-data.ts).
 const kept = ['enhanced', 'itemPairs'].filter(key => output[key] === undefined && previous[key] !== undefined);
 for (const key of kept) output[key] = previous[key];
 if (kept.length) console.log(`Kept the previous ${kept.join(' and ')} (request failed); rerun later for fresh ones.`);

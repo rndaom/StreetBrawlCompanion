@@ -170,7 +170,7 @@ describe('mod pick advice', () => {
     expect(allyOverlap.cards[0]!.reasons.join(' ')).toMatch(/already carries 2 anti-heal/i);
   });
 
-  it('reports live AP affordability in abilityAdvice for Tab upgrade guidance', () => {
+  it('reports live AP affordability and multi-step spendNow chain in abilityAdvice', () => {
     resetMatch();
     const plan = abilityAdvice(Number(heroNumber('Bebop')), [1, 0, 2, 0], 1)!;
     expect(plan.abilityPoints).toBe(1);
@@ -178,6 +178,56 @@ describe('mod pick advice', () => {
     expect(plan.next!.canAfford).toBe(plan.next!.cost <= 1);
     expect(plan.next!.needMoreAp).toBe(Math.max(0, plan.next!.cost - 1));
     expect(Array.isArray(plan.next!.then)).toBe(true);
+    expect(Array.isArray(plan.next!.spendNow)).toBe(true);
+
+    const multi = abilityAdvice(Number(heroNumber('Bebop')), [0, 0, 0, 0], 6)!;
+    expect(multi.next!.spendNow.length).toBeGreaterThanOrEqual(2);
+    const totalCost = multi.next!.spendNow.reduce((sum, step) => sum + step.cost, 0);
+    expect(totalCost).toBeLessThanOrEqual(6);
+  });
+
+  it('allows upgrading an already-owned active item at the active-item cap', () => {
+    resetMatch();
+    const res = advise({
+      ...draft,
+      ownedItemIds: [],
+      ownedItemNames: ['Cold Front'],
+      maxActiveItems: 1,
+      cards: [{ name: 'Arctic Blast' }, { name: 'Extra Regen' }, { name: 'Monster Rounds' }],
+      holdPick: false,
+    });
+    // Arctic Blast absorbs Cold Front (already an active), so it does not add a second active slot.
+    expect(res.reasons.join(' ')).not.toMatch(/Arctic Blast is passed over/i);
+  });
+
+  it('merges top-bar BuildSummary with partial feed items, recognizes Plated Armor / Crushing Fists / Tankbuster / Mystic Reverb, and excludes wearer-only Armor Piercer from ally shred', () => {
+    resetMatch();
+    // 3 feed items (all vitality/healing) + full enemyBuildSummary showing 6 weapon items -> Plated Armor still gets heavy-gun defense credit!
+    const gunHeavy = advise({
+      ...draft,
+      ownedItemIds: [],
+      enemyItemNames: ['Extra Health', 'Healing Rite', 'Extra Regen'],
+      enemyBuildSummary: { weaponItems: 6, spiritItems: 1, vitalityItems: 3, avgBulletResist: 35, avgSpiritResist: 35 },
+      cards: [{ name: 'Plated Armor' }, { name: 'Crushing Fists' }, { name: 'Tankbuster' }],
+      holdPick: false,
+    });
+    expect(gunHeavy.cards[0]!.reasons.join(' ')).toMatch(/gun damage/i);
+    expect(gunHeavy.cards[1]!.reasons.join(' ')).toMatch(/bullet resist/i);
+    expect(gunHeavy.cards[2]!.reasons.join(' ')).toMatch(/spirit resist/i);
+
+    // Armor Piercer pierces for wearer only, not teammates; Hunter's Aura shreds for the whole team.
+    const allyGun = advise({
+      ...draft,
+      ownedItemIds: [],
+      allyBuildSummary: { weaponItems: 6, spiritItems: 1, vitalityItems: 2, avgBulletResist: 10, avgSpiritResist: 10 },
+      cards: [{ name: 'Armor Piercer' }, { name: "Hunter's Aura" }, { name: 'Mystic Reverb' }],
+      holdPick: false,
+    });
+    expect(allyGun.cards[0]!.reasons.join(' ')).not.toMatch(/Amplifies your team's gun damage/i);
+    expect(allyGun.cards[1]!.reasons.join(' ')).toMatch(/Amplifies your team's gun damage/i);
+    expect(allyGun.cards[2]!.reasons.join(' ')).toMatch(/Imbue it on /i);
+    expect(Array.isArray(allyGun.rerollTargets)).toBe(true);
+    expect(typeof allyGun.closeCall).toBe('boolean');
   });
 
   it('normalizes mod settings leniently without throwing', () => {

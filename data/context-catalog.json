@@ -1,105 +1,105 @@
 {
   "schemaVersion": 1,
-  "clientVersion": "6883",
-  "revision": "11282490",
-  "catalogSha256": "6ce5a31375727b5f6c34f5f20a5e0fbc66841eeec0fe3fff48612aa7829fd863",
-  "sourceArchive": "catalog-sources/client-6883-0042178b8b888d09",
+  "clientVersion": "6894",
+  "revision": "11292275",
+  "catalogSha256": "e3c79e8dfb64e42e7149ab27aac511ae348cecb63df71f0b6728012e860e097b",
+  "sourceArchive": "catalog-sources/client-6894-87b44a6dcd743d95",
   "sources": [
     {
       "name": "steam-info",
-      "file": "data/catalog-sources/client-6883-0042178b8b888d09/steam-info.json",
-      "sha256": "16f421ce08ca23bdf1dc5b876ca5155325c9a2ee5c057ebc897b7de438bbdce7",
-      "url": "https://api.deadlock-api.com/v1/assets/steam-info?client_version=6883"
+      "file": "data/catalog-sources/client-6894-87b44a6dcd743d95/steam-info.json",
+      "sha256": "9bfd042c94d1df4b8dc5433d5c524fc0a587397eedbb801a3fa43787f9abe9d3",
+      "url": "https://api.deadlock-api.com/v1/assets/steam-info?client_version=6894"
     },
     {
       "name": "items",
-      "file": "data/catalog-sources/client-6883-0042178b8b888d09/items.json",
-      "sha256": "c1d229c624761d21c663ea902e09b1cec1ffd6b2c4f1387dff8155a6dabe0c07",
-      "url": "https://api.deadlock-api.com/v1/assets/items?language=english&client_version=6883"
+      "file": "data/catalog-sources/client-6894-87b44a6dcd743d95/items.json",
+      "sha256": "540bd86c4d6e3f184ceeb1f60e10d884814076cc8bd5a8ed696d23ac7e26bb44",
+      "url": "https://api.deadlock-api.com/v1/assets/items?language=english&client_version=6894"
     },
     {
       "name": "heroes",
-      "file": "data/catalog-sources/client-6883-0042178b8b888d09/heroes.json",
-      "sha256": "9d3b4b0f447699810d135dc86e5f7dd06c8f0c2b8fb53c6b17d282513d29ddbd",
-      "url": "https://api.deadlock-api.com/v1/assets/heroes?language=english&client_version=6883"
+      "file": "data/catalog-sources/client-6894-87b44a6dcd743d95/heroes.json",
+      "sha256": "2ec3f88488cdd06eaf16b2ccc82a56e7d5cb3b97ab83f80e85632482b1db62cb",
+      "url": "https://api.deadlock-api.com/v1/assets/heroes?language=english&client_version=6894"
     },
     {
       "name": "generic-data",
-      "file": "data/catalog-sources/client-6883-0042178b8b888d09/generic-data.json",
-      "sha256": "f394c8b74018b862564cfa05dfaeb1309be075be1d1b2edf61ad38a0b6539245",
-      "url": "https://api.deadlock-api.com/v1/assets/generic-data?language=english&client_version=6883"
+      "file": "data/catalog-sources/client-6894-87b44a6dcd743d95/generic-data.json",
+      "sha256": "d4e094b2c232beb834de4cdecac9c6a870c87d930092ac5584f73f58b1ff7dc9",
+      "url": "https://api.deadlock-api.com/v1/assets/generic-data?language=english&client_version=6894"
     },
     {
       "name": "valve-convars.txt",
-      "file": "data/context-sources/steamtracking-2a1c8eab9ccf60b13a602cce3b1299b4880cc586/convars.txt",
-      "sha256": "2b258e0108d02ce04ab9d5a06c90894be7f893f92535d93e76cd6168f659f47e",
-      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/2a1c8eab9ccf60b13a602cce3b1299b4880cc586/DumpSource2/convars.txt"
+      "file": "data/context-sources/steamtracking-8de0b7c31084164b89ad4b3fbdc533145e224abb/convars.txt",
+      "sha256": "40717d6063c266a3ddd7de2f00ba607e4e6c7baec10708494119bc936d9dcde9",
+      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/8de0b7c31084164b89ad4b3fbdc533145e224abb/DumpSource2/convars.txt"
     },
     {
       "name": "valve-abilities.vdata",
-      "file": "data/context-sources/steamtracking-2a1c8eab9ccf60b13a602cce3b1299b4880cc586/abilities.vdata",
-      "sha256": "863211fb0e9fefcaca180be2fadce62a1aa0dd2fd3806adc5b4570358fa461a7",
-      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/2a1c8eab9ccf60b13a602cce3b1299b4880cc586/game/citadel/pak01_dir/scripts/abilities.vdata"
+      "file": "data/context-sources/steamtracking-8de0b7c31084164b89ad4b3fbdc533145e224abb/abilities.vdata",
+      "sha256": "86873cef8d0e4f0e4b1a990e3c103c21578f0c79f7e4aa046bb0abafff7a4615",
+      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/8de0b7c31084164b89ad4b3fbdc533145e224abb/game/citadel/pak01_dir/scripts/abilities.vdata"
     },
     {
       "name": "valve-citadel_hud_ability_upgrade_button.xml",
-      "file": "data/context-sources/steamtracking-2a1c8eab9ccf60b13a602cce3b1299b4880cc586/citadel_hud_ability_upgrade_button.xml",
+      "file": "data/context-sources/steamtracking-8de0b7c31084164b89ad4b3fbdc533145e224abb/citadel_hud_ability_upgrade_button.xml",
       "sha256": "3e33eb188e1e63efe13bac9567c644561b3547897de06ef9dbf359be2fe7fe06",
-      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/2a1c8eab9ccf60b13a602cce3b1299b4880cc586/game/citadel/pak01_dir/panorama/layout/citadel_hud_ability_upgrade_button.xml"
+      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/8de0b7c31084164b89ad4b3fbdc533145e224abb/game/citadel/pak01_dir/panorama/layout/citadel_hud_ability_upgrade_button.xml"
     },
     {
       "name": "valve-citadel_hud_ability_upgrade_pips.xml",
-      "file": "data/context-sources/steamtracking-2a1c8eab9ccf60b13a602cce3b1299b4880cc586/citadel_hud_ability_upgrade_pips.xml",
+      "file": "data/context-sources/steamtracking-8de0b7c31084164b89ad4b3fbdc533145e224abb/citadel_hud_ability_upgrade_pips.xml",
       "sha256": "374c8afa3261a3cdad6f7826f0110bec45a5745862dace86952802ab18a92517",
-      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/2a1c8eab9ccf60b13a602cce3b1299b4880cc586/game/citadel/pak01_dir/panorama/layout/citadel_hud_ability_upgrade_pips.xml"
+      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/8de0b7c31084164b89ad4b3fbdc533145e224abb/game/citadel/pak01_dir/panorama/layout/citadel_hud_ability_upgrade_pips.xml"
     },
     {
       "name": "valve-steam.inf",
-      "file": "data/context-sources/steamtracking-2a1c8eab9ccf60b13a602cce3b1299b4880cc586/steam.inf",
-      "sha256": "983617691e93ecf5fdc85c90de0806acfcb070eeca66ca1796d19d8b73179500",
-      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/2a1c8eab9ccf60b13a602cce3b1299b4880cc586/game/citadel/steam.inf"
+      "file": "data/context-sources/steamtracking-8de0b7c31084164b89ad4b3fbdc533145e224abb/steam.inf",
+      "sha256": "ab38f0ff585999e675d80c97945df7e3ebc4c9fe8ad9ab531ce6280353324689",
+      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/8de0b7c31084164b89ad4b3fbdc533145e224abb/game/citadel/steam.inf"
     },
     {
       "name": "installed-steam.inf",
       "file": "data/context-sources/installed-client-6745-11078118/steam.inf",
       "sha256": "39baf9fa7b984073b870ee7e554b1fcb469abcddc4094b7a262d692fb0aa3969",
-      "url": "valve-resource://6883/steam.inf"
+      "url": "valve-resource://6894/steam.inf"
     },
     {
       "name": "installed-ability_upgrade_check_psd.vtex_c",
       "file": "data/context-sources/installed-client-6745-11078118/raw/ability_upgrade_check_psd.vtex_c",
       "sha256": "c5341049cccc2fe2631b221e9d65564c36d508dc666a4f3c543c3221743a2dc1",
-      "url": "valve-resource://6883/panorama/images/hud/ability_upgrade_check_psd.vtex_c"
+      "url": "valve-resource://6894/panorama/images/hud/ability_upgrade_check_psd.vtex_c"
     },
     {
       "name": "installed-hero_ability_pip_psd.vtex_c",
       "file": "data/context-sources/installed-client-6745-11078118/raw/hero_ability_pip_psd.vtex_c",
       "sha256": "fa3188d229869ea781ebfe14aaa69cc3d5f2c586834a778bafdb68c5312e3767",
-      "url": "valve-resource://6883/panorama/images/hud/hero_ability_pip_psd.vtex_c"
+      "url": "valve-resource://6894/panorama/images/hud/hero_ability_pip_psd.vtex_c"
     },
     {
       "name": "installed-hero_ability_pip_empty_psd.vtex_c",
       "file": "data/context-sources/installed-client-6745-11078118/raw/hero_ability_pip_empty_psd.vtex_c",
       "sha256": "9f320cc3b82e83b41d899129d7506a73efb60f72a3d4bbd95eef3d6b7d3c6605",
-      "url": "valve-resource://6883/panorama/images/hud/hero_ability_pip_empty_psd.vtex_c"
+      "url": "valve-resource://6894/panorama/images/hud/hero_ability_pip_empty_psd.vtex_c"
     },
     {
       "name": "installed-ap_icon.vsvg_c",
       "file": "data/context-sources/installed-client-6745-11078118/raw/ap_icon.vsvg_c",
       "sha256": "908504ad8dddc0fe8657cb4d830b8a95a72083fb68ad702bb833bd8a5c087a4c",
-      "url": "valve-resource://6883/panorama/images/hud/ap_icon.vsvg_c"
+      "url": "valve-resource://6894/panorama/images/hud/ap_icon.vsvg_c"
     },
     {
       "name": "installed-spec_icon_png.vtex_c",
       "file": "data/context-sources/installed-client-6745-11078118/raw/spec_icon_png.vtex_c",
       "sha256": "6c708a320da55fd0d3554274e227f6ea39abd290a16c335d8c902ce2f9492937",
-      "url": "valve-resource://6883/panorama/images/hud/spec_icon_png.vtex_c"
+      "url": "valve-resource://6894/panorama/images/hud/spec_icon_png.vtex_c"
     },
     {
       "name": "installed-citadel_hud_top_bar_player.vxml_c",
       "file": "data/context-sources/installed-client-6745-11078118/raw/citadel_hud_top_bar_player.vxml_c",
       "sha256": "032d3756da12107a81c63c8cf577db42bb47fe1fa8bae31eb4d11eb1ea0badb1",
-      "url": "valve-resource://6883/panorama/layout/citadel_hud_top_bar_player.vxml_c"
+      "url": "valve-resource://6894/panorama/layout/citadel_hud_top_bar_player.vxml_c"
     }
   ],
   "heroes": [
@@ -171,7 +171,7 @@
         },
         {
           "name": "max_health",
-          "value": 735,
+          "value": 760,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -393,7 +393,7 @@
         },
         {
           "name": "max_health",
-          "value": 705,
+          "value": 730,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -533,14 +533,14 @@
       "weapon": {
         "id": "citadel_weapon_fencer_set",
         "numericId": "1769657144",
-        "bulletDamage": 18.5,
+        "bulletDamage": 19.24,
         "cycleTime": 0.38,
         "bullets": 1,
         "burstShotCount": 1,
         "clipSize": 15,
         "reloadDuration": 2.5,
-        "damagePerSecond": 48.684210526315795,
-        "damagePerSecondWithReload": 32.84023668639053,
+        "damagePerSecond": 50.63157894736842,
+        "damagePerSecondWithReload": 34.15384615384615,
         "shotsPerSecond": 2.6315789473684212,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/688/weapon_info"
@@ -617,7 +617,7 @@
         },
         {
           "name": "max_health",
-          "value": 715,
+          "value": 740,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -774,14 +774,14 @@
       "weapon": {
         "id": "citadel_weapon_baba_set",
         "numericId": "2919934227",
-        "bulletDamage": 8.8,
+        "bulletDamage": 9.15,
         "cycleTime": 0.31,
         "bullets": 3,
         "burstShotCount": 1,
         "clipSize": 15,
         "reloadDuration": 2.5,
-        "damagePerSecond": 85.16129032258065,
-        "damagePerSecondWithReload": 53.513513513513516,
+        "damagePerSecond": 88.5483870967742,
+        "damagePerSecondWithReload": 55.64189189189189,
         "shotsPerSecond": 3.2258064516129035,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/739/weapon_info"
@@ -854,7 +854,7 @@
         },
         {
           "name": "max_health",
-          "value": 805,
+          "value": 830,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -994,14 +994,14 @@
       "weapon": {
         "id": "citadel_weapon_bebop_set",
         "numericId": "3764085067",
-        "bulletDamage": 4.98,
+        "bulletDamage": 5.18,
         "cycleTime": 0.084,
         "bullets": 1,
         "burstShotCount": 1,
         "clipSize": 66,
         "reloadDuration": 2.35,
-        "damagePerSecond": 59.285714285714285,
-        "damagePerSecondWithReload": 40.358546168958746,
+        "damagePerSecond": 61.66666666666666,
+        "damagePerSecondWithReload": 41.979371316306484,
         "shotsPerSecond": 11.904761904761903,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/79/weapon_info"
@@ -1073,7 +1073,7 @@
         },
         {
           "name": "max_health",
-          "value": 750,
+          "value": 775,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -1213,14 +1213,14 @@
       "weapon": {
         "id": "citadel_weapon_punkgoat_set",
         "numericId": "3395613043",
-        "bulletDamage": 6.3,
+        "bulletDamage": 6.55,
         "cycleTime": 0.085,
         "bullets": 1,
         "burstShotCount": 1,
         "clipSize": 30,
         "reloadDuration": 2.9,
-        "damagePerSecond": 74.11764705882352,
-        "damagePerSecondWithReload": 33.1578947368421,
+        "damagePerSecond": 77.05882352941175,
+        "damagePerSecondWithReload": 34.47368421052631,
         "shotsPerSecond": 11.76470588235294,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/391/weapon_info"
@@ -1294,7 +1294,7 @@
         },
         {
           "name": "max_health",
-          "value": 670,
+          "value": 695,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -1434,14 +1434,14 @@
       "weapon": {
         "id": "citadel_weapon_nano_set",
         "numericId": "3108987282",
-        "bulletDamage": 1.84,
+        "bulletDamage": 1.91,
         "cycleTime": 0.21,
         "bullets": 9,
         "burstShotCount": 1,
         "clipSize": 12,
         "reloadDuration": 2.6,
-        "damagePerSecond": 78.85714285714286,
-        "damagePerSecondWithReload": 37.005586592178766,
+        "damagePerSecond": 81.85714285714285,
+        "damagePerSecondWithReload": 38.41340782122904,
         "shotsPerSecond": 4.761904761904762,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/182/weapon_info"
@@ -1515,7 +1515,7 @@
         },
         {
           "name": "max_health",
-          "value": 630,
+          "value": 655,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -1655,14 +1655,14 @@
       "weapon": {
         "id": "citadel_weapon_unicorn_set",
         "numericId": "3744272782",
-        "bulletDamage": 18,
+        "bulletDamage": 18.72,
         "cycleTime": 0.58,
         "bullets": 1,
         "burstShotCount": 1,
         "clipSize": 8,
         "reloadDuration": 2,
-        "damagePerSecond": 31.03448275862069,
-        "damagePerSecondWithReload": 20.899854862119014,
+        "damagePerSecond": 32.275862068965516,
+        "damagePerSecondWithReload": 21.735849056603772,
         "shotsPerSecond": 1.7241379310344829,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/724/weapon_info"
@@ -1735,7 +1735,7 @@
         },
         {
           "name": "max_health",
-          "value": 670,
+          "value": 695,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -1875,14 +1875,14 @@
       "weapon": {
         "id": "ability_deadpack_primary_weapon_charge",
         "numericId": "1366425122",
-        "bulletDamage": 15,
+        "bulletDamage": 15.6,
         "cycleTime": 0.25,
         "bullets": 1,
         "burstShotCount": 1,
         "clipSize": 14,
         "reloadDuration": 3.2,
-        "damagePerSecond": 60,
-        "damagePerSecondWithReload": 30.215827338129493,
+        "damagePerSecond": 62.4,
+        "damagePerSecondWithReload": 31.424460431654673,
         "shotsPerSecond": 4,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/760/weapon_info"
@@ -1954,7 +1954,7 @@
         },
         {
           "name": "max_health",
-          "value": 690,
+          "value": 715,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -2094,14 +2094,14 @@
       "weapon": {
         "id": "citadel_weapon_drifter_set",
         "numericId": "160782216",
-        "bulletDamage": 20.1,
+        "bulletDamage": 20.9,
         "cycleTime": 0.441,
         "bullets": 3,
         "burstShotCount": 1,
         "clipSize": 12,
         "reloadDuration": 2.444,
-        "damagePerSecond": 136.73469387755105,
-        "damagePerSecondWithReload": 90.60856498873028,
+        "damagePerSecond": 142.1768707482993,
+        "damagePerSecondWithReload": 94.21487603305785,
         "shotsPerSecond": 2.2675736961451247,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/398/weapon_info"
@@ -2174,7 +2174,7 @@
         },
         {
           "name": "max_health",
-          "value": 805,
+          "value": 830,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -2314,14 +2314,14 @@
       "weapon": {
         "id": "citadel_weapon_sumo_set",
         "numericId": "602440127",
-        "bulletDamage": 12.6,
+        "bulletDamage": 13.1,
         "cycleTime": 0.2625,
         "bullets": 1,
         "burstShotCount": 1,
         "clipSize": 20,
         "reloadDuration": 2.35,
-        "damagePerSecond": 47.99999999999999,
-        "damagePerSecondWithReload": 32.10191082802548,
+        "damagePerSecond": 49.9047619047619,
+        "damagePerSecondWithReload": 33.375796178343954,
         "shotsPerSecond": 3.8095238095238093,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/106/weapon_info"
@@ -2394,7 +2394,7 @@
         },
         {
           "name": "max_health",
-          "value": 670,
+          "value": 695,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -2534,14 +2534,14 @@
       "weapon": {
         "id": "citadel_weapon_necro_set",
         "numericId": "2834635521",
-        "bulletDamage": 3.6,
+        "bulletDamage": 3.74,
         "cycleTime": 0.1075,
         "bullets": 1,
         "burstShotCount": 1,
         "clipSize": 40,
         "reloadDuration": 2.8,
-        "damagePerSecond": 33.48837209302326,
-        "damagePerSecondWithReload": 19.591836734693878,
+        "damagePerSecond": 34.79069767441861,
+        "damagePerSecondWithReload": 20.35374149659864,
         "shotsPerSecond": 9.30232558139535,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/696/weapon_info"
@@ -2615,7 +2615,7 @@
         },
         {
           "name": "max_health",
-          "value": 715,
+          "value": 740,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -2768,14 +2768,14 @@
       "weapon": {
         "id": "citadel_weapon_archer_set",
         "numericId": "2402901451",
-        "bulletDamage": 23.51,
+        "bulletDamage": 24.45,
         "cycleTime": 0.6,
         "bullets": 1,
         "burstShotCount": 1,
         "clipSize": 17,
         "reloadDuration": 2.35,
-        "damagePerSecond": 39.18333333333334,
-        "damagePerSecondWithReload": 31.224218750000002,
+        "damagePerSecond": 40.75,
+        "damagePerSecondWithReload": 32.47265625,
         "shotsPerSecond": 1.6666666666666667,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/198/weapon_info"
@@ -2847,7 +2847,7 @@
         },
         {
           "name": "max_health",
-          "value": 670,
+          "value": 695,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -3074,7 +3074,7 @@
         },
         {
           "name": "max_health",
-          "value": 715,
+          "value": 740,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -3296,7 +3296,7 @@
         },
         {
           "name": "max_health",
-          "value": 760,
+          "value": 785,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -3436,14 +3436,14 @@
       "weapon": {
         "id": "citadel_weapon_inferno_set",
         "numericId": "556186193",
-        "bulletDamage": 5.5,
+        "bulletDamage": 5.72,
         "cycleTime": 0.105,
         "bullets": 1,
         "burstShotCount": 1,
         "clipSize": 27,
         "reloadDuration": 2.25,
-        "damagePerSecond": 52.38095238095238,
-        "damagePerSecondWithReload": 27.835051546391753,
+        "damagePerSecond": 54.476190476190474,
+        "damagePerSecondWithReload": 28.948453608247423,
         "shotsPerSecond": 9.523809523809524,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/149/weapon_info"
@@ -3518,7 +3518,7 @@
         },
         {
           "name": "max_health",
-          "value": 690,
+          "value": 715,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -3658,14 +3658,14 @@
       "weapon": {
         "id": "citadel_weapon_tengu_set",
         "numericId": "1961353863",
-        "bulletDamage": 4.45,
+        "bulletDamage": 4.63,
         "cycleTime": 0.0735,
         "bullets": 1,
         "burstShotCount": 1,
         "clipSize": 33,
         "reloadDuration": 2.444,
-        "damagePerSecond": 60.544217687074834,
-        "damagePerSecondWithReload": 28.684441840023442,
+        "damagePerSecond": 62.993197278911566,
+        "damagePerSecondWithReload": 29.844711397597422,
         "shotsPerSecond": 13.60544217687075,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/224/weapon_info"
@@ -3710,7 +3710,7 @@
       "startingStats": [
         {
           "name": "max_move_speed",
-          "value": 6.7,
+          "value": 6.5,
           "displayStatName": "EMaxMoveSpeed"
         },
         {
@@ -3740,7 +3740,7 @@
         },
         {
           "name": "max_health",
-          "value": 805,
+          "value": 830,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -3961,7 +3961,7 @@
         },
         {
           "name": "max_health",
-          "value": 805,
+          "value": 830,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -4181,7 +4181,7 @@
         },
         {
           "name": "max_health",
-          "value": 715,
+          "value": 740,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -4326,14 +4326,14 @@
       "weapon": {
         "id": "citadel_weapon_lash_set",
         "numericId": "2896288811",
-        "bulletDamage": 8.46,
+        "bulletDamage": 8.8,
         "cycleTime": 0.2625,
         "bullets": 1,
         "burstShotCount": 3,
         "clipSize": 29,
         "reloadDuration": 2.35,
-        "damagePerSecond": 49.32944606413995,
-        "damagePerSecondWithReload": 33.54159546107048,
+        "damagePerSecond": 51.311953352769684,
+        "damagePerSecondWithReload": 34.88960284366669,
         "shotsPerSecond": 5.830903790087464,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/162/weapon_info"
@@ -4409,7 +4409,7 @@
         },
         {
           "name": "max_health",
-          "value": 715,
+          "value": 740,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -4549,14 +4549,14 @@
       "weapon": {
         "id": "citadel_weapon_engineer_set",
         "numericId": "1975078202",
-        "bulletDamage": 6.08,
+        "bulletDamage": 6.32,
         "cycleTime": 0.21,
         "bullets": 1,
         "burstShotCount": 1,
         "clipSize": 66,
         "reloadDuration": 3.29,
-        "damagePerSecond": 28.952380952380953,
-        "damagePerSecondWithReload": 23.062068965517245,
+        "damagePerSecond": 30.095238095238095,
+        "damagePerSecondWithReload": 23.972413793103453,
         "shotsPerSecond": 4.761904761904762,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/113/weapon_info"
@@ -4628,7 +4628,7 @@
         },
         {
           "name": "max_health",
-          "value": 605,
+          "value": 630,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -4768,14 +4768,14 @@
       "weapon": {
         "id": "citadel_weapon_vampirebat_set",
         "numericId": "2502155040",
-        "bulletDamage": 7.31,
+        "bulletDamage": 7.6,
         "cycleTime": 0.252,
         "bullets": 1,
         "burstShotCount": 1,
         "clipSize": 12,
         "reloadDuration": 1.7,
-        "damagePerSecond": 29.007936507936506,
-        "damagePerSecondWithReload": 17.6357056694813,
+        "damagePerSecond": 30.158730158730158,
+        "damagePerSecondWithReload": 18.33534378769602,
         "shotsPerSecond": 3.9682539682539684,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/315/weapon_info"
@@ -4847,7 +4847,7 @@
         },
         {
           "name": "max_health",
-          "value": 670,
+          "value": 695,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -4987,14 +4987,14 @@
       "weapon": {
         "id": "citadel_weapon_mirage_set",
         "numericId": "2942562744",
-        "bulletDamage": 14.8,
+        "bulletDamage": 15.39,
         "cycleTime": 0.3675,
         "bullets": 1,
         "burstShotCount": 1,
         "clipSize": 16,
         "reloadDuration": 2.6,
-        "damagePerSecond": 40.27210884353742,
-        "damagePerSecondWithReload": 27.124856815578465,
+        "damagePerSecond": 41.87755102040816,
+        "damagePerSecondWithReload": 28.20618556701031,
         "shotsPerSecond": 2.7210884353741496,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/168/weapon_info"
@@ -5070,7 +5070,7 @@
         },
         {
           "name": "max_health",
-          "value": 855,
+          "value": 880,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -5210,14 +5210,14 @@
       "weapon": {
         "id": "citadel_weapon_digger_set",
         "numericId": "1895060499",
-        "bulletDamage": 2.82,
+        "bulletDamage": 2.93,
         "cycleTime": 0.189,
         "bullets": 4,
         "burstShotCount": 1,
         "clipSize": 25,
         "reloadDuration": 2.82,
-        "damagePerSecond": 59.682539682539684,
-        "damagePerSecondWithReload": 36.17703656189865,
+        "damagePerSecond": 62.01058201058201,
+        "damagePerSecondWithReload": 37.588197562540095,
         "shotsPerSecond": 5.291005291005291,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/174/weapon_info"
@@ -5291,7 +5291,7 @@
         },
         {
           "name": "max_health",
-          "value": 670,
+          "value": 695,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -5431,14 +5431,14 @@
       "weapon": {
         "id": "citadel_weapon_nurse_set",
         "numericId": "4180982524",
-        "bulletDamage": 14.442,
+        "bulletDamage": 15.02,
         "cycleTime": 0.38,
         "bullets": 1,
         "burstShotCount": 1,
         "clipSize": 11,
         "reloadDuration": 1.9,
-        "damagePerSecond": 38.00526315789474,
-        "damagePerSecondWithReload": 25.096682464454975,
+        "damagePerSecond": 39.526315789473685,
+        "damagePerSecondWithReload": 26.101105845181674,
         "shotsPerSecond": 2.6315789473684212,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/766/weapon_info"
@@ -5513,7 +5513,7 @@
         },
         {
           "name": "max_health",
-          "value": 625,
+          "value": 650,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -5660,14 +5660,14 @@
       "weapon": {
         "id": "citadel_weapon_bookworm_set2",
         "numericId": "4260448939",
-        "bulletDamage": 32,
+        "bulletDamage": 33.28,
         "cycleTime": 0.5,
         "bullets": 1,
         "burstShotCount": 1,
         "clipSize": 14,
         "reloadDuration": 2.5,
-        "damagePerSecond": 64,
-        "damagePerSecondWithReload": 45.94871794871795,
+        "damagePerSecond": 66.56,
+        "damagePerSecondWithReload": 47.78666666666667,
         "shotsPerSecond": 2,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/382/weapon_info"
@@ -5741,7 +5741,7 @@
         },
         {
           "name": "max_health",
-          "value": 670,
+          "value": 695,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -5881,14 +5881,14 @@
       "weapon": {
         "id": "citadel_weapon_chrono_set",
         "numericId": "2390964381",
-        "bulletDamage": 6.8,
+        "bulletDamage": 7.07,
         "cycleTime": 0.294,
         "bullets": 1,
         "burstShotCount": 5,
         "clipSize": 40,
         "reloadDuration": 2.585,
-        "damagePerSecond": 51.398337112622826,
-        "damagePerSecondWithReload": 33.77413546905073,
+        "damagePerSecond": 53.43915343915344,
+        "damagePerSecondWithReload": 35.115167318557155,
         "shotsPerSecond": 7.558578987150416,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/100/weapon_info"
@@ -5961,7 +5961,7 @@
         },
         {
           "name": "max_health",
-          "value": 715,
+          "value": 740,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -6106,14 +6106,14 @@
       "weapon": {
         "id": "citadel_weapon_synth_set",
         "numericId": "3383556212",
-        "bulletDamage": 4.28,
+        "bulletDamage": 4.45,
         "cycleTime": 0.525,
         "bullets": 7,
         "burstShotCount": 1,
         "clipSize": 11,
         "reloadDuration": 2.82,
-        "damagePerSecond": 57.06666666666666,
-        "damagePerSecondWithReload": 37.25946862634257,
+        "damagePerSecond": 59.33333333333333,
+        "damagePerSecondWithReload": 38.739400791407576,
         "shotsPerSecond": 1.9047619047619047,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/218/weapon_info"
@@ -6186,7 +6186,7 @@
         },
         {
           "name": "max_health",
-          "value": 735,
+          "value": 760,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -6407,7 +6407,7 @@
         },
         {
           "name": "max_health",
-          "value": 625,
+          "value": 650,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -6547,14 +6547,14 @@
       "weapon": {
         "id": "ability_familiar_primary_weapon_bubblegun",
         "numericId": "1961336982",
-        "bulletDamage": 16,
+        "bulletDamage": 16.64,
         "cycleTime": 0.26,
         "bullets": 1,
         "burstShotCount": 1,
         "clipSize": 13,
         "reloadDuration": 2,
-        "damagePerSecond": 61.53846153846153,
-        "damagePerSecondWithReload": 36.9449378330373,
+        "damagePerSecond": 64,
+        "damagePerSecondWithReload": 38.42273534635879,
         "shotsPerSecond": 3.846153846153846,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/681/weapon_info"
@@ -6627,7 +6627,7 @@
         },
         {
           "name": "max_health",
-          "value": 670,
+          "value": 695,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -6767,14 +6767,14 @@
       "weapon": {
         "id": "citadel_weapon_gigawatt_set",
         "numericId": "2695625322",
-        "bulletDamage": 10.8,
+        "bulletDamage": 11.23,
         "cycleTime": 0.2625,
         "bullets": 1,
         "burstShotCount": 3,
         "clipSize": 29,
         "reloadDuration": 2.35,
-        "damagePerSecond": 62.973760932944614,
-        "damagePerSecondWithReload": 42.81905803540912,
+        "damagePerSecond": 65.48104956268223,
+        "damagePerSecondWithReload": 44.52389090163374,
         "shotsPerSecond": 5.830903790087464,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/129/weapon_info"
@@ -6847,7 +6847,7 @@
         },
         {
           "name": "max_health",
-          "value": 760,
+          "value": 785,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -6987,14 +6987,14 @@
       "weapon": {
         "id": "citadel_weapon_shiv_set",
         "numericId": "3121968594",
-        "bulletDamage": 4.8,
+        "bulletDamage": 4.99,
         "cycleTime": 0.55125,
         "bullets": 6,
         "burstShotCount": 1,
         "clipSize": 10,
         "reloadDuration": 2.8,
-        "damagePerSecond": 52.24489795918367,
-        "damagePerSecondWithReload": 33.63503649635036,
+        "damagePerSecond": 54.31292517006803,
+        "damagePerSecondWithReload": 34.96642335766423,
         "shotsPerSecond": 1.8140589569160996,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/204/weapon_info"
@@ -7068,7 +7068,7 @@
         },
         {
           "name": "max_health",
-          "value": 760,
+          "value": 785,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -7208,14 +7208,14 @@
       "weapon": {
         "id": "citadel_weapon_werewolf_rifle",
         "numericId": "3922245490",
-        "bulletDamage": 5.1,
+        "bulletDamage": 5.3,
         "cycleTime": 0.85,
         "bullets": 7,
         "burstShotCount": 1,
         "clipSize": 7,
         "reloadDuration": 0.3,
-        "damagePerSecond": 42,
-        "damagePerSecondWithReload": 38.44615384615384,
+        "damagePerSecond": 43.64705882352941,
+        "damagePerSecondWithReload": 39.95384615384615,
         "shotsPerSecond": 1.1764705882352942,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/709/weapon_info"
@@ -7287,7 +7287,7 @@
         },
         {
           "name": "max_health",
-          "value": 670,
+          "value": 695,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -7434,14 +7434,14 @@
       "weapon": {
         "id": "citadel_weapon_magician_set",
         "numericId": "2014234803",
-        "bulletDamage": 16.5,
+        "bulletDamage": 17.16,
         "cycleTime": 0.525,
         "bullets": 1,
         "burstShotCount": 2,
         "clipSize": 16,
         "reloadDuration": 2.5,
-        "damagePerSecond": 44.89795918367347,
-        "damagePerSecondWithReload": 30.967741935483875,
+        "damagePerSecond": 46.69387755102041,
+        "damagePerSecondWithReload": 32.20645161290323,
         "shotsPerSecond": 2.7210884353741496,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/282/weapon_info"
@@ -7517,7 +7517,7 @@
         },
         {
           "name": "max_health",
-          "value": 715,
+          "value": 740,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -7664,14 +7664,14 @@
       "weapon": {
         "id": "citadel_weapon_chessmaster_shotgun",
         "numericId": "963532193",
-        "bulletDamage": 25,
+        "bulletDamage": 26,
         "cycleTime": 0.5,
         "bullets": 1,
         "burstShotCount": 1,
         "clipSize": 8,
         "reloadDuration": 3,
-        "damagePerSecond": 50,
-        "damagePerSecondWithReload": 27.586206896551722,
+        "damagePerSecond": 52,
+        "damagePerSecondWithReload": 28.689655172413794,
         "shotsPerSecond": 2,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/747/weapon_info"
@@ -7744,7 +7744,7 @@
         },
         {
           "name": "max_health",
-          "value": 690,
+          "value": 715,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -7884,14 +7884,14 @@
       "weapon": {
         "id": "citadel_weapon_doorman_set",
         "numericId": "3409956698",
-        "bulletDamage": 24,
+        "bulletDamage": 24.96,
         "cycleTime": 0.63,
         "bullets": 1,
         "burstShotCount": 1,
         "clipSize": 8,
         "reloadDuration": 2.4,
-        "damagePerSecond": 38.095238095238095,
-        "damagePerSecondWithReload": 24.967490247074124,
+        "damagePerSecond": 39.61904761904762,
+        "damagePerSecondWithReload": 25.96618985695709,
         "shotsPerSecond": 1.5873015873015872,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/383/weapon_info"
@@ -7965,7 +7965,7 @@
         },
         {
           "name": "max_health",
-          "value": 750,
+          "value": 775,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -8199,7 +8199,7 @@
         },
         {
           "name": "max_health",
-          "value": 735,
+          "value": 760,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -8351,14 +8351,14 @@
       "weapon": {
         "id": "citadel_weapon_frank_set2",
         "numericId": "2079380905",
-        "bulletDamage": 12,
+        "bulletDamage": 12.48,
         "cycleTime": 0.198,
         "bullets": 1,
         "burstShotCount": 1,
         "clipSize": 24,
         "reloadDuration": 2.4,
-        "damagePerSecond": 60.6060606060606,
-        "damagePerSecondWithReload": 38.90840313428802,
+        "damagePerSecond": 63.03030303030303,
+        "damagePerSecondWithReload": 40.464739259659545,
         "shotsPerSecond": 5.05050505050505,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/370/weapon_info"
@@ -8431,7 +8431,7 @@
         },
         {
           "name": "max_health",
-          "value": 690,
+          "value": 715,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -8658,7 +8658,7 @@
         },
         {
           "name": "max_health",
-          "value": 650,
+          "value": 675,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -8798,14 +8798,14 @@
       "weapon": {
         "id": "citadel_weapon_artist_set",
         "numericId": "2482363834",
-        "bulletDamage": 30,
+        "bulletDamage": 31.2,
         "cycleTime": 0.65,
         "bullets": 1,
         "burstShotCount": 1,
         "clipSize": 15,
         "reloadDuration": 2.7,
-        "damagePerSecond": 46.153846153846146,
-        "damagePerSecondWithReload": 35.43307086614173,
+        "damagePerSecond": 47.99999999999999,
+        "damagePerSecondWithReload": 36.85039370078741,
         "shotsPerSecond": 1.5384615384615383,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/730/weapon_info"
@@ -8881,7 +8881,7 @@
         },
         {
           "name": "max_health",
-          "value": 715,
+          "value": 740,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -9021,14 +9021,14 @@
       "weapon": {
         "id": "citadel_weapon_viscous_set",
         "numericId": "3413773852",
-        "bulletDamage": 10.34,
+        "bulletDamage": 10.75,
         "cycleTime": 0.21,
         "bullets": 1,
         "burstShotCount": 1,
         "clipSize": 20,
         "reloadDuration": 2.5,
-        "damagePerSecond": 49.238095238095234,
-        "damagePerSecondWithReload": 29.755395683453237,
+        "damagePerSecond": 51.19047619047619,
+        "damagePerSecondWithReload": 30.93525179856115,
         "shotsPerSecond": 4.761904761904762,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/231/weapon_info"
@@ -9100,7 +9100,7 @@
         },
         {
           "name": "max_health",
-          "value": 715,
+          "value": 740,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -9329,7 +9329,7 @@
         },
         {
           "name": "max_health",
-          "value": 740,
+          "value": 765,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -9364,7 +9364,7 @@
         },
         {
           "name": "stamina_regen_per_second",
-          "value": 0.222222,
+          "value": 0.190476,
           "displayStatName": "EStaminaRegenPerSecond"
         },
         {
@@ -9563,7 +9563,7 @@
         },
         {
           "name": "max_health",
-          "value": 670,
+          "value": 695,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -9791,7 +9791,7 @@
         },
         {
           "name": "max_health",
-          "value": 670,
+          "value": 695,
           "displayStatName": "EMaxHealth"
         },
         {
@@ -9938,14 +9938,14 @@
       "weapon": {
         "id": "citadel_weapon_yamato_set",
         "numericId": "440716503",
-        "bulletDamage": 5.31,
+        "bulletDamage": 5.52,
         "cycleTime": 0.42,
         "bullets": 5,
         "burstShotCount": 1,
         "clipSize": 12,
         "reloadDuration": 2.444,
-        "damagePerSecond": 63.21428571428571,
-        "damagePerSecondWithReload": 41.19472459270752,
+        "damagePerSecond": 65.71428571428571,
+        "damagePerSecondWithReload": 42.82389449185415,
         "shotsPerSecond": 2.380952380952381,
         "ratesAreProviderDerived": true,
         "sourcePointer": "items.json#/260/weapon_info"
@@ -15175,7 +15175,7 @@
       "slot": 1,
       "sourceSlot": "signature2",
       "name": "Granny Long Legs",
-      "description": "Your bench's legs extend, granting bonus move speed, higher jumps, Debuff Resistance and Melee Resistance. Light Melee: Perform a kick that knocks enemies back. Heavy Melee: Perform a ground pound that applies knockup, slow, and deals spirit damage. Hold Crouch / slide to charge a high jump, release to jump.",
+      "description": "Your bench's legs extend, granting bonus move speed, higher jumps, Debuff Resistance and Melee Resistance. Light Melee: Perform a kick that knocks enemies back and deals spirit damage. Heavy Melee: Perform a ground pound that applies knockup, slow, and deals spirit damage. Hold Crouch / slide to charge a high jump, release to jump.",
       "summary": "Granny Long Legs: jump high and kick anyone nearby with spirit-charged legs.",
       "iconFile": "abilities/ability_baba_bench_run.png",
       "imageUrl": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/baba/strafing_run.png",
@@ -15386,11 +15386,11 @@
         {
           "name": "MeleeSpiritDamage",
           "label": "Light Melee Spirit Damage",
-          "normalValue": "0",
+          "normalValue": "26",
           "streetBrawlValue": null,
-          "effectiveValue": "0",
+          "effectiveValue": "26",
           "modeOverride": false,
-          "numericValue": 0,
+          "numericValue": 26,
           "unit": "source",
           "postfix": null,
           "displayUnits": null,
@@ -15404,7 +15404,7 @@
             "class_name": "scale_function_tech_damage",
             "subclass_name": "MeleeSpiritDamage_scale_function",
             "specific_stat_scale_type": "ETechPower",
-            "stat_scale": 0
+            "stat_scale": 0.32
           },
           "cssClass": "tech_damage",
           "sourcePointer": "items.json#/743/properties/MeleeSpiritDamage"
@@ -16057,7 +16057,7 @@
       ],
       "tooltipSections": [
         {
-          "text": "Your bench's legs extend, granting bonus move speed, higher jumps, Debuff Resistance and Melee Resistance. Light Melee: Perform a kick that knocks enemies back. Heavy Melee: Perform a ground pound that applies knockup, slow, and deals spirit damage. Hold Crouch / slide to charge a high jump, release to jump.",
+          "text": "Your bench's legs extend, granting bonus move speed, higher jumps, Debuff Resistance and Melee Resistance. Light Melee: Perform a kick that knocks enemies back and deals spirit damage. Heavy Melee: Perform a ground pound that applies knockup, slow, and deals spirit damage. Hold Crouch / slide to charge a high jump, release to jump.",
           "requiredPropertyUpgrade": null
         }
       ],
@@ -34235,6 +34235,30 @@
           "sourcePointer": "items.json#/700/properties/AbilityChannelTime"
         },
         {
+          "name": "AbilityCooldownBetweenCharge",
+          "label": "Charge Delay",
+          "normalValue": "-1.0",
+          "streetBrawlValue": null,
+          "effectiveValue": "-1.0",
+          "modeOverride": false,
+          "numericValue": -1,
+          "unit": "seconds",
+          "postfix": "s",
+          "displayUnits": null,
+          "section": null,
+          "providedPropertyType": null,
+          "usageFlags": [],
+          "conditional": null,
+          "negativeAttribute": false,
+          "requiredUpgradeBits": [],
+          "scale": {
+            "class_name": "scale_function_ability_recharge_time",
+            "subclass_name": "scale_function_ability_recharge_time"
+          },
+          "cssClass": "charge_cooldown",
+          "sourcePointer": "items.json#/700/properties/AbilityCooldownBetweenCharge"
+        },
+        {
           "name": "TechPower",
           "label": "Spirit Power",
           "normalValue": "0",
@@ -37755,11 +37779,11 @@
         {
           "name": "AbilityCooldownBetweenCharge",
           "label": "Charge Delay",
-          "normalValue": "0",
+          "normalValue": "7",
           "streetBrawlValue": null,
-          "effectiveValue": "0",
+          "effectiveValue": "7",
           "modeOverride": false,
-          "numericValue": 0,
+          "numericValue": 7,
           "unit": "seconds",
           "postfix": "s",
           "displayUnits": null,
@@ -38073,15 +38097,6 @@
               "upgradeType": null,
               "scaleStatFilter": null,
               "sourcePointer": "items.json#/140/upgrades/1/property_upgrades/0"
-            },
-            {
-              "name": "AbilityCooldownBetweenCharge",
-              "bonus": "7",
-              "numericBonus": 7,
-              "unit": "seconds",
-              "upgradeType": null,
-              "scaleStatFilter": null,
-              "sourcePointer": "items.json#/140/upgrades/1/property_upgrades/1"
             }
           ]
         },
@@ -41948,11 +41963,11 @@
         {
           "name": "AbilityCooldownBetweenCharge",
           "label": "Charge Delay",
-          "normalValue": "0",
+          "normalValue": "14",
           "streetBrawlValue": null,
-          "effectiveValue": "0",
+          "effectiveValue": "14",
           "modeOverride": false,
-          "numericValue": 0,
+          "numericValue": 14,
           "unit": "seconds",
           "postfix": "s",
           "displayUnits": null,
@@ -42337,15 +42352,6 @@
               "upgradeType": null,
               "scaleStatFilter": null,
               "sourcePointer": "items.json#/152/upgrades/2/property_upgrades/0"
-            },
-            {
-              "name": "AbilityCooldownBetweenCharge",
-              "bonus": "14",
-              "numericBonus": 14,
-              "unit": "seconds",
-              "upgradeType": null,
-              "scaleStatFilter": null,
-              "sourcePointer": "items.json#/152/upgrades/2/property_upgrades/1"
             }
           ]
         }
@@ -46295,7 +46301,7 @@
       "slot": 2,
       "sourceSlot": "signature3",
       "name": "Arctic Beam",
-      "description": "Shoot freezing cold energy out in front of you, damaging targets and progressively reducing their movement and fire rate the longer you sustain the beam on them. You have reduced move speed while using Arctic Beam. The beam may also claim Souls.",
+      "description": "Shoot freezing cold energy out in front of you, damaging targets and progressively increasing your damage and reducing their movement and fire rate the longer you sustain the beam on them. You have reduced move speed while using Arctic Beam. The beam may also claim Souls.",
       "summary": "Apply an escalating slow",
       "iconFile": "abilities/ability_icebeam.png",
       "imageUrl": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/kelvin/ice_beam.png",
@@ -46483,6 +46489,27 @@
           "sourcePointer": "items.json#/157/properties/DPS"
         },
         {
+          "name": "MinEffectivenessPercent",
+          "label": null,
+          "normalValue": "25",
+          "streetBrawlValue": null,
+          "effectiveValue": "25",
+          "modeOverride": false,
+          "numericValue": 25,
+          "unit": "source",
+          "postfix": null,
+          "displayUnits": null,
+          "section": null,
+          "providedPropertyType": null,
+          "usageFlags": [],
+          "conditional": null,
+          "negativeAttribute": false,
+          "requiredUpgradeBits": [],
+          "scale": null,
+          "cssClass": null,
+          "sourcePointer": "items.json#/157/properties/MinEffectivenessPercent"
+        },
+        {
           "name": "TickRate",
           "label": null,
           "normalValue": "0.1",
@@ -46569,27 +46596,6 @@
           "scale": null,
           "cssClass": null,
           "sourcePointer": "items.json#/157/properties/CameraDistance"
-        },
-        {
-          "name": "MinSlowPercent",
-          "label": null,
-          "normalValue": "24",
-          "streetBrawlValue": null,
-          "effectiveValue": "24",
-          "modeOverride": false,
-          "numericValue": 24,
-          "unit": "source",
-          "postfix": null,
-          "displayUnits": null,
-          "section": null,
-          "providedPropertyType": null,
-          "usageFlags": [],
-          "conditional": null,
-          "negativeAttribute": false,
-          "requiredUpgradeBits": [],
-          "scale": null,
-          "cssClass": null,
-          "sourcePointer": "items.json#/157/properties/MinSlowPercent"
         },
         {
           "name": "MaxSlowPercent",
@@ -46929,7 +46935,7 @@
       ],
       "tooltipSections": [
         {
-          "text": "Shoot freezing cold energy out in front of you, damaging targets and progressively reducing their movement and fire rate the longer you sustain the beam on them. You have reduced move speed while using Arctic Beam. The beam may also claim Souls.",
+          "text": "Shoot freezing cold energy out in front of you, damaging targets and progressively increasing your damage and reducing their movement and fire rate the longer you sustain the beam on them. You have reduced move speed while using Arctic Beam. The beam may also claim Souls.",
           "requiredPropertyUpgrade": null
         }
       ],
@@ -48001,11 +48007,11 @@
         {
           "name": "AbilityCooldownBetweenCharge",
           "label": "Charge Delay",
-          "normalValue": "0",
+          "normalValue": "0.1",
           "streetBrawlValue": null,
-          "effectiveValue": "0",
+          "effectiveValue": "0.1",
           "modeOverride": false,
-          "numericValue": 0,
+          "numericValue": 0.1,
           "unit": "seconds",
           "postfix": "s",
           "displayUnits": null,
@@ -48212,22 +48218,13 @@
               "sourcePointer": "items.json#/126/upgrades/2/property_upgrades/0"
             },
             {
-              "name": "AbilityCooldownBetweenCharge",
-              "bonus": "0.1",
-              "numericBonus": 0.1,
-              "unit": "seconds",
-              "upgradeType": null,
-              "scaleStatFilter": null,
-              "sourcePointer": "items.json#/126/upgrades/2/property_upgrades/1"
-            },
-            {
               "name": "LifeDrainPerSecond",
               "bonus": 0.45,
               "numericBonus": 0.45,
               "unit": "source",
               "upgradeType": "EAddToScale",
               "scaleStatFilter": "ETechPower",
-              "sourcePointer": "items.json#/126/upgrades/2/property_upgrades/2"
+              "sourcePointer": "items.json#/126/upgrades/2/property_upgrades/1"
             }
           ]
         }
@@ -59735,6 +59732,30 @@
           "sourcePointer": "items.json#/769/properties/AbilityPostCastDuration"
         },
         {
+          "name": "AbilityCooldownBetweenCharge",
+          "label": "Charge Delay",
+          "normalValue": "-1.0",
+          "streetBrawlValue": null,
+          "effectiveValue": "-1.0",
+          "modeOverride": false,
+          "numericValue": -1,
+          "unit": "seconds",
+          "postfix": "s",
+          "displayUnits": null,
+          "section": null,
+          "providedPropertyType": null,
+          "usageFlags": [],
+          "conditional": null,
+          "negativeAttribute": false,
+          "requiredUpgradeBits": [],
+          "scale": {
+            "class_name": "scale_function_ability_recharge_time",
+            "subclass_name": "scale_function_ability_recharge_time"
+          },
+          "cssClass": "charge_cooldown",
+          "sourcePointer": "items.json#/769/properties/AbilityCooldownBetweenCharge"
+        },
+        {
           "name": "ChannelMoveSpeed",
           "label": null,
           "normalValue": "5m",
@@ -63416,6 +63437,30 @@
           "sourcePointer": "items.json#/380/properties/AbilityPostCastDuration"
         },
         {
+          "name": "AbilityCooldownBetweenCharge",
+          "label": "Charge Delay",
+          "normalValue": "-1.0",
+          "streetBrawlValue": null,
+          "effectiveValue": "-1.0",
+          "modeOverride": false,
+          "numericValue": -1,
+          "unit": "seconds",
+          "postfix": "s",
+          "displayUnits": null,
+          "section": null,
+          "providedPropertyType": null,
+          "usageFlags": [],
+          "conditional": null,
+          "negativeAttribute": false,
+          "requiredUpgradeBits": [],
+          "scale": {
+            "class_name": "scale_function_ability_recharge_time",
+            "subclass_name": "scale_function_ability_recharge_time"
+          },
+          "cssClass": "charge_cooldown",
+          "sourcePointer": "items.json#/380/properties/AbilityCooldownBetweenCharge"
+        },
+        {
           "name": "ChannelMoveSpeed",
           "label": null,
           "normalValue": "-1",
@@ -65829,11 +65874,11 @@
         {
           "name": "AbilityCooldownBetweenCharge",
           "label": "Charge Delay",
-          "normalValue": "0",
+          "normalValue": "2",
           "streetBrawlValue": null,
-          "effectiveValue": "0",
+          "effectiveValue": "2",
           "modeOverride": false,
-          "numericValue": 0,
+          "numericValue": 2,
           "unit": "seconds",
           "postfix": "s",
           "displayUnits": null,
@@ -66213,15 +66258,6 @@
               "upgradeType": null,
               "scaleStatFilter": null,
               "sourcePointer": "items.json#/103/upgrades/2/property_upgrades/0"
-            },
-            {
-              "name": "AbilityCooldownBetweenCharge",
-              "bonus": "2",
-              "numericBonus": 2,
-              "unit": "seconds",
-              "upgradeType": null,
-              "scaleStatFilter": null,
-              "sourcePointer": "items.json#/103/upgrades/2/property_upgrades/1"
             }
           ]
         }
@@ -69059,6 +69095,30 @@
           "scale": null,
           "cssClass": null,
           "sourcePointer": "items.json#/776/properties/AbilityUnitTargetLimit"
+        },
+        {
+          "name": "AbilityCooldownBetweenCharge",
+          "label": "Charge Delay",
+          "normalValue": "-1.0",
+          "streetBrawlValue": null,
+          "effectiveValue": "-1.0",
+          "modeOverride": false,
+          "numericValue": -1,
+          "unit": "seconds",
+          "postfix": "s",
+          "displayUnits": null,
+          "section": null,
+          "providedPropertyType": null,
+          "usageFlags": [],
+          "conditional": null,
+          "negativeAttribute": false,
+          "requiredUpgradeBits": [],
+          "scale": {
+            "class_name": "scale_function_ability_recharge_time",
+            "subclass_name": "scale_function_ability_recharge_time"
+          },
+          "cssClass": "charge_cooldown",
+          "sourcePointer": "items.json#/776/properties/AbilityCooldownBetweenCharge"
         },
         {
           "name": "ChannelMoveSpeed",
@@ -86106,11 +86166,11 @@
         {
           "name": "AbilityCooldownBetweenCharge",
           "label": "Charge Delay",
-          "normalValue": "0",
+          "normalValue": "3",
           "streetBrawlValue": null,
-          "effectiveValue": "0",
+          "effectiveValue": "3",
           "modeOverride": false,
-          "numericValue": 0,
+          "numericValue": 3,
           "unit": "seconds",
           "postfix": "s",
           "displayUnits": null,
@@ -86591,15 +86651,6 @@
               "upgradeType": null,
               "scaleStatFilter": null,
               "sourcePointer": "items.json#/678/upgrades/2/property_upgrades/2"
-            },
-            {
-              "name": "AbilityCooldownBetweenCharge",
-              "bonus": "3",
-              "numericBonus": 3,
-              "unit": "seconds",
-              "upgradeType": null,
-              "scaleStatFilter": null,
-              "sourcePointer": "items.json#/678/upgrades/2/property_upgrades/3"
             }
           ]
         }
@@ -99475,6 +99526,30 @@
           "sourcePointer": "items.json#/240/properties/AbilityCastDelay"
         },
         {
+          "name": "AbilityCooldownBetweenCharge",
+          "label": "Charge Delay",
+          "normalValue": "-1.0",
+          "streetBrawlValue": null,
+          "effectiveValue": "-1.0",
+          "modeOverride": false,
+          "numericValue": -1,
+          "unit": "seconds",
+          "postfix": "s",
+          "displayUnits": null,
+          "section": null,
+          "providedPropertyType": null,
+          "usageFlags": [],
+          "conditional": null,
+          "negativeAttribute": false,
+          "requiredUpgradeBits": [],
+          "scale": {
+            "class_name": "scale_function_ability_recharge_time",
+            "subclass_name": "scale_function_ability_recharge_time"
+          },
+          "cssClass": "charge_cooldown",
+          "sourcePointer": "items.json#/240/properties/AbilityCooldownBetweenCharge"
+        },
+        {
           "name": "ChannelMoveSpeed",
           "label": null,
           "normalValue": "-1",
@@ -99926,11 +100001,11 @@
         {
           "name": "PulseDPS",
           "label": "DPS",
-          "normalValue": 70,
+          "normalValue": 65,
           "streetBrawlValue": null,
-          "effectiveValue": 70,
+          "effectiveValue": 65,
           "modeOverride": false,
-          "numericValue": 70,
+          "numericValue": 65,
           "unit": "source",
           "postfix": null,
           "displayUnits": null,
@@ -99952,11 +100027,11 @@
         {
           "name": "Radius",
           "label": "Radius",
-          "normalValue": "12m",
+          "normalValue": "11m",
           "streetBrawlValue": null,
-          "effectiveValue": "12m",
+          "effectiveValue": "11m",
           "modeOverride": false,
-          "numericValue": 12,
+          "numericValue": 11,
           "unit": "meters",
           "postfix": "m",
           "displayUnits": null,
@@ -99977,7 +100052,7 @@
         {
           "name": "HealthStealPctHero",
           "label": "Hero Lifesteal",
-          "normalValue": "90",
+          "normalValue": "70",
           "streetBrawlValue": "58.5",
           "effectiveValue": "58.5",
           "modeOverride": true,
@@ -100156,12 +100231,12 @@
         {
           "index": 1,
           "tier": 2,
-          "description": "+50.0 DPS -40.0s Cooldown",
+          "description": "+40.0 DPS -40.0s Cooldown +20% Hero Lifesteal",
           "properties": [
             {
               "name": "PulseDPS",
-              "bonus": 50,
-              "numericBonus": 50,
+              "bonus": 40,
+              "numericBonus": 40,
               "unit": "source",
               "upgradeType": null,
               "scaleStatFilter": null,
@@ -100175,6 +100250,15 @@
               "upgradeType": null,
               "scaleStatFilter": null,
               "sourcePointer": "items.json#/243/upgrades/1/property_upgrades/1"
+            },
+            {
+              "name": "HealthStealPctHero",
+              "bonus": "20",
+              "numericBonus": 20,
+              "unit": "percent",
+              "upgradeType": null,
+              "scaleStatFilter": null,
+              "sourcePointer": "items.json#/243/upgrades/1/property_upgrades/2"
             }
           ]
         },
@@ -100967,7 +101051,7 @@
         {
           "index": 2,
           "tier": 3,
-          "description": "All suits are improved and higher chance for Jokers",
+          "description": "All suits are improved and higher chance for Jokers +8% Card Summon Rate",
           "properties": [
             {
               "name": "ImprovedJokerChance",
@@ -101015,13 +101099,22 @@
               "sourcePointer": "items.json#/249/upgrades/2/property_upgrades/4"
             },
             {
+              "name": "CardResourceGenPctScale",
+              "bonus": "8",
+              "numericBonus": 8,
+              "unit": "percent",
+              "upgradeType": null,
+              "scaleStatFilter": null,
+              "sourcePointer": "items.json#/249/upgrades/2/property_upgrades/5"
+            },
+            {
               "name": "ClubSlowPercent",
               "bonus": "12",
               "numericBonus": 12,
               "unit": "percent",
               "upgradeType": null,
               "scaleStatFilter": null,
-              "sourcePointer": "items.json#/249/upgrades/2/property_upgrades/5"
+              "sourcePointer": "items.json#/249/upgrades/2/property_upgrades/6"
             }
           ]
         }
@@ -102848,11 +102941,11 @@
         {
           "name": "AbilityCooldownBetweenCharge",
           "label": "Charge Delay",
-          "normalValue": "0",
+          "normalValue": "5",
           "streetBrawlValue": null,
-          "effectiveValue": "0",
+          "effectiveValue": "5",
           "modeOverride": false,
-          "numericValue": 0,
+          "numericValue": 5,
           "unit": "seconds",
           "postfix": "s",
           "displayUnits": null,
@@ -103107,15 +103200,6 @@
               "upgradeType": null,
               "scaleStatFilter": null,
               "sourcePointer": "items.json#/264/upgrades/2/property_upgrades/2"
-            },
-            {
-              "name": "AbilityCooldownBetweenCharge",
-              "bonus": "5",
-              "numericBonus": 5,
-              "unit": "seconds",
-              "upgradeType": null,
-              "scaleStatFilter": null,
-              "sourcePointer": "items.json#/264/upgrades/2/property_upgrades/3"
             }
           ]
         }
