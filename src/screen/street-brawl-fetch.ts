@@ -88,10 +88,19 @@ export function estimatePriorGames(samples: readonly { effect: number; noise: nu
 
 export async function fetchStreetBrawlData(abilitySlots: ReadonlyMap<string, number>,
   fetchJson: (url: string) => Promise<unknown> = async url => {
-    // A hung request would otherwise block every later refresh until the app restarts.
-    const response = await fetch(url, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
-    if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
-    return response.json();
+    // A hung request would otherwise block every later refresh; retry 429/503 with backoff / Retry-After.
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const response = await fetch(url, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+      if (response.ok) return response.json();
+      if ((response.status === 429 || response.status === 503) && attempt < 4) {
+        const header = Number(response.headers.get('retry-after'));
+        const waitMs = Number.isFinite(header) && header > 0 ? Math.min(header * 1_000, 15_000) : 2_000 * (attempt + 1);
+        await new Promise(resolve => setTimeout(resolve, waitMs));
+        continue;
+      }
+      throw new Error(`${url}: HTTP ${response.status}`);
+    }
+    throw new Error(`${url}: HTTP 429`);
   }, options: StreetBrawlFetchOptions = {}): Promise<StreetBrawlData> {
   const window = streetBrawlWindow(options.now ?? Math.floor(Date.now() / 1000), options.since);
   const get = <T>(path: string) => fetchJson(`${STREET_BRAWL_API}${path}`) as Promise<T>;

@@ -11,7 +11,7 @@
 //  3. Rebuild the catalogue from the saved archive, then the context catalogue, icon caches and
 //     Street Brawl statistics (games since STREET_BRAWL_PATCH_START in src/screen/street-brawl-fetch.ts).
 //  4. Repin the item base-fact table in src/screen/screen-advice.ts to the new snapshot.
-//  5. Rebuild the native reader's descriptor caches (scripts/build-native.mjs) so new heroes reach the fast template path.
+//  5. Rebuild and install the in-game mod (`npm run mod:install`).
 import { spawn } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';

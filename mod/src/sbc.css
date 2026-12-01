@@ -20,12 +20,15 @@
 .SbcDisabled #Sbc, .SbcDisabled #SbcBadge, .SbcDisabled #SbcCardHalo { visibility: collapse; }
 .SbcEmpty { visibility: collapse; }
 
-/* UI scale presets from Escape settings */
-.SbcScale85 #SbcLeft, .SbcScale85 #SbcRight, .SbcScale85 #SbcReroll { ui-scale: 85%; }
-.SbcScale95 #SbcLeft, .SbcScale95 #SbcRight, .SbcScale95 #SbcReroll { ui-scale: 95%; }
-.SbcScale100 #SbcLeft, .SbcScale100 #SbcRight, .SbcScale100 #SbcReroll { ui-scale: 100%; }
-.SbcScale110 #SbcLeft, .SbcScale110 #SbcRight, .SbcScale110 #SbcReroll { ui-scale: 110%; }
-.SbcScale120 #SbcLeft, .SbcScale120 #SbcRight, .SbcScale120 #SbcReroll { ui-scale: 120%; }
+/* UI scale presets from Escape settings (every 5% step 85-120%) */
+.SbcScale85 #SbcLeft, .SbcScale85 #SbcRight, .SbcScale85 #SbcReroll, .SbcScale85 #SbcBadge { ui-scale: 85%; }
+.SbcScale90 #SbcLeft, .SbcScale90 #SbcRight, .SbcScale90 #SbcReroll, .SbcScale90 #SbcBadge { ui-scale: 90%; }
+.SbcScale95 #SbcLeft, .SbcScale95 #SbcRight, .SbcScale95 #SbcReroll, .SbcScale95 #SbcBadge { ui-scale: 95%; }
+.SbcScale100 #SbcLeft, .SbcScale100 #SbcRight, .SbcScale100 #SbcReroll, .SbcScale100 #SbcBadge { ui-scale: 100%; }
+.SbcScale105 #SbcLeft, .SbcScale105 #SbcRight, .SbcScale105 #SbcReroll, .SbcScale105 #SbcBadge { ui-scale: 105%; }
+.SbcScale110 #SbcLeft, .SbcScale110 #SbcRight, .SbcScale110 #SbcReroll, .SbcScale110 #SbcBadge { ui-scale: 110%; }
+.SbcScale115 #SbcLeft, .SbcScale115 #SbcRight, .SbcScale115 #SbcReroll, .SbcScale115 #SbcBadge { ui-scale: 115%; }
+.SbcScale120 #SbcLeft, .SbcScale120 #SbcRight, .SbcScale120 #SbcReroll, .SbcScale120 #SbcBadge { ui-scale: 120%; }
 
 /* ---- left column: the call, continuing "SELECT ITEMS / CHOICE 1 OF 3" ----
    A brass margin rule and a smoked wash behind the type, like a column pasted onto a poster. */
@@ -184,9 +187,9 @@
 }
 .SbcRerollOn #SbcReroll {
   visibility: visible;
-  animation-name: SbcRerollPulse;
-  animation-duration: 1.6s;
-  animation-iteration-count: infinite;
+  animation-name: SbcRerollIn;
+  animation-duration: 0.22s;
+  animation-timing-function: ease-out;
 }
 .SbcAnimReduced.SbcRerollOn #SbcReroll, .SbcAnimOff.SbcRerollOn #SbcReroll {
   animation-name: none;
@@ -270,18 +273,25 @@
 }
 
 /* ---- everyone's items under top bar during draft (included on unconflicted citadel_hud_top_bar) ---- */
-.SbcDraft #PlayerNameNWContainer { opacity: 1; height: fit-children; }
+.SbcDraft CitadelHudTopBarPlayer { height: 340px; }
+.SbcDraft #PlayerNameNWContainer { visibility: visible; opacity: 1; height: fit-children; world-blur: none; }
 .SbcDraft #PlayerNameNWContainer .PlayerInfoContainer,
 .SbcDraft #PlayerNameNWContainer CitadelTopBarPlayerDetails,
 .SbcDraft #PlayerNameNWContainer #PlayerAbilitiesContainer { visibility: collapse; }
-.SbcDraft #PlayerModsContainer { margin-top: 44px; ui-scale: 76%; }
+.SbcDraft #PlayerModsContainer {
+  margin-top: 120px;
+  ui-scale: 78%;
+  background-color: #0E100CB8;
+  border-radius: 4px;
+  padding: 3px 2px;
+}
 
 /* ---- on each draft card (included on citadel_item_draft_option) ---- */
-/* Step passed-over cards back, and restore them fully on hover */
+/* Step passed-over cards back, and restore them fully on hover (preserve stock opacity-mask & transform transitions!) */
 .SbcDim {
   brightness: 0.62;
   saturation: 0.7;
-  transition-property: brightness, saturation, pre-transform-scale2d, transform;
+  transition-property: opacity-mask, brightness, saturation, pre-transform-scale2d, transform;
   transition-duration: 0.14s;
 }
 .SbcDim:hover {
@@ -289,10 +299,10 @@
   saturation: 1.0;
 }
 
-/* Subtle lift and a category-tinted radial halo behind the Best Pick card */
+/* Subtle lift and a category-tinted radial halo behind the Best Pick card — keep stock hover tilt smooth */
 .SbcBest {
   pre-transform-scale2d: 1.03;
-  transition-property: pre-transform-scale2d;
+  transition-property: opacity-mask, brightness, saturation, pre-transform-scale2d, transform;
   transition-duration: 0.14s;
 }
 .SbcBest:hover {
@@ -321,17 +331,19 @@
   background-color: gradient( radial, 50% 50%, 0% 0%, 50% 50%, from( #D49EFF48 ), color-stop( 0.45, #D49EFF18 ), color-stop( 0.72, #D49EFF00 ), to( #D49EFF00 ) );
 }
 .SbcBest #SbcCardHalo {
-  opacity: 0.9;
-  animation-name: SbcHaloBreathe;
-  animation-duration: 2.4s;
-  animation-iteration-count: infinite;
+  opacity: 0.85;
 }
 .SbcBest.SbcAnimReduced #SbcCardHalo, .SbcBest.SbcAnimOff #SbcCardHalo {
-  animation-name: none;
   opacity: 0.75;
 }
+/* Never show mod overlays while cards are hidden, anticipating, or dismissing */
+.hidden #SbcCardHalo, .anticipation #SbcCardHalo, .dismiss #SbcCardHalo,
+.hidden #SbcBadge, .anticipation #SbcBadge, .dismiss #SbcBadge {
+  opacity: 0;
+  animation-name: none;
+}
 
-/* Poster stamp above each card: an ink tag with the win-rate edge, and a cream "BEST PICK" stamp */
+/* Poster stamp above each card: an ink tag with the win-rate edge, and a cream "BEST PICK" / "LEAN" stamp */
 #SbcBadge {
   width: fit-children;
   height: fit-children;
@@ -348,6 +360,9 @@
   transition-property: opacity;
   transition-duration: 0.16s;
 }
+/* Lift the stamp clear of Bonus! card art (#BonusIndicator at top:30px, #BonusItem1 at y:40px) */
+.hasBonus1 #SbcBadge { margin-top: -12px; }
+.hasBonus1.SbcBest #SbcBadge { margin-top: -18px; }
 .SbcBest #SbcBadge, .SbcOther #SbcBadge { opacity: 1; }
 #SbcBadgeText {
   font-family: oracle;
@@ -379,13 +394,16 @@
   transform: rotateZ( -2deg );
   box-shadow: #0E100CC4 0px 5px 14px 0px;
 }
+.SbcBest.SbcCloseCall #SbcBadge {
+  background-color: gradient( linear, 0% 0%, 0% 100%, from( #EED7A8 ), to( #C9A663 ) );
+}
 .SbcBest.SbcStampA #SbcBadge { animation-name: SbcStampInA; animation-duration: 0.24s; animation-timing-function: ease-out; }
 .SbcBest.SbcStampB #SbcBadge { animation-name: SbcStampInB; animation-duration: 0.24s; animation-timing-function: ease-out; }
 .SbcBest.SbcAnimReduced #SbcBadge, .SbcBest.SbcAnimOff #SbcBadge { animation-name: none; transform: none; }
 .SbcBest #SbcBadgeText { visibility: visible; }
 .SbcBest #SbcBadgeEdge { font-family: oracle; font-weight: bold; font-size: 24px; letter-spacing: 0px; color: #0E100CCC; }
 
-/* ---- keyframes ---- */
+/* ---- keyframes (one-shot only; zero infinite loops to eliminate continuous Panorama recomposition) ---- */
 @keyframes 'SbcSlideInA' {
   0% { opacity: 0; transform: translateX( -14px ); }
   100% { opacity: 1; transform: translateX( 0px ); }
@@ -404,13 +422,7 @@
   65% { opacity: 1; pre-transform-scale2d: 0.97; transform: rotateZ( -1.5deg ); }
   100% { opacity: 1; pre-transform-scale2d: 1.0; transform: rotateZ( -2deg ); }
 }
-@keyframes 'SbcHaloBreathe' {
-  0% { opacity: 0.72; pre-transform-scale2d: 0.98; }
-  50% { opacity: 1.0; pre-transform-scale2d: 1.03; }
-  100% { opacity: 0.72; pre-transform-scale2d: 0.98; }
-}
-@keyframes 'SbcRerollPulse' {
-  0% { opacity: 1.0; pre-transform-scale2d: 1.0; }
-  50% { opacity: 0.8; pre-transform-scale2d: 1.04; }
-  100% { opacity: 1.0; pre-transform-scale2d: 1.0; }
+@keyframes 'SbcRerollIn' {
+  0% { opacity: 0; pre-transform-scale2d: 1.16; transform: rotateZ( -3deg ); }
+  100% { opacity: 1; pre-transform-scale2d: 1.0; transform: rotateZ( -1.5deg ); }
 }

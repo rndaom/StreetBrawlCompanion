@@ -248,7 +248,7 @@ export function patchLayout(stockBuf, panelName, { last = [], first = [], styles
 const IMBUE_PROP_RE = /^(AbilityCooldown|AbilityCooldownBetweenCharge|AbilityDuration|AbilityCastRange|AbilityCharges|Damage|DPS|ProcDamage)$|(?:Radius|Damage)$/;
 
 /** Exact pre-aggregation of 100% of a hero's abilityOrders into <=255 rank states + 12 usual positions. */
-function packAbilityTable(rows) {
+export function packAbilityTable(rows) {
   const PRIOR = 500, MIN_SHARE = 0.1, TIE_MARGIN = 0.01, MIN_STEP = 30, MIN_TOTAL = 30;
   const buckets = new Map();
   const pos = new Array(12).fill(0);
@@ -363,17 +363,22 @@ function skeletonOf(node) {
 }
 
 function checkAddonCollisions(addonsDir, targetPakName, ourFilePaths) {
-  const targetMatch = /^pak(\d+)_dir\.vpk$/.exec(targetPakName);
+  const targetMatch = /^pak(\d+)_dir\.vpk$/i.exec(targetPakName);
   const targetNum = targetMatch ? Number(targetMatch[1]) : 99;
   const collisions = [];
   if (!fs.existsSync(addonsDir)) return collisions;
+  const wantLower = ourFilePaths.map(p => [p, p.toLowerCase()]);
   for (const entry of fs.readdirSync(addonsDir).sort()) {
-    const m = /^pak(\d+)_dir\.vpk$/.exec(entry);
-    if (!m || Number(m[1]) >= targetNum) continue;
+    const m = /^pak(\d+)_dir\.vpk$/i.exec(entry);
+    if (!m || entry.toLowerCase() === targetPakName.toLowerCase()) continue;
+    const otherNum = Number(m[1]);
     try {
       const idx = readVpkIndex(path.join(addonsDir, entry));
-      for (const filePath of ourFilePaths) {
-        if (idx.entries.has(filePath)) collisions.push(`${entry} shadows ${filePath}`);
+      const otherLower = new Set([...idx.entries.keys()].map(k => k.toLowerCase()));
+      for (const [filePath, low] of wantLower) {
+        if (otherLower.has(low)) {
+          collisions.push(otherNum < targetNum ? `${entry} shadows ${filePath}` : `${targetPakName} would shadow ${entry} (${filePath})`);
+        }
       }
     } catch { /* ignore unreadable foreign pak */ }
   }
@@ -434,7 +439,6 @@ export async function buildMod(options = {}) {
       styles: ['sbc_abilities'],
     }),
     [LAYOUTS.abilityIcon]: patchLayout(readStock(LAYOUTS.abilityIcon), 'CitadelAbilityIcon', {
-      last: abilityMarkPanels(),
       styles: ['sbc_abilities'],
     }),
     'panorama/layout/sbc_settings.vxml_c': buildLayoutResource('sbc_settings', settingsLayoutAst()),

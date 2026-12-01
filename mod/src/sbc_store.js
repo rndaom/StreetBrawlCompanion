@@ -44,7 +44,7 @@ var SbcStore = (function () {
     };
     if (!raw || typeof raw !== "object") return def;
     var out = {};
-    for (var k in def) out[k] = raw.hasOwnProperty(k) ? raw[k] : def[k];
+    for (var k in def) out[k] = Object.prototype.hasOwnProperty.call(raw, k) ? raw[k] : def[k];
     return out;
   }
 
@@ -137,6 +137,7 @@ var SbcStore = (function () {
       panel = $.CreatePanel("CitadelHTMLPanel", parent, "SbcStoreHtml");
       panel.hittest = false;
       panel.acceptsfocus = false;
+      panel.style.ignoreParentFlow = "true";
       panel.style.width = "2px";
       panel.style.height = "2px";
       panel.style.opacity = "0.01";
