@@ -404,3 +404,6 @@ export function advise(input: ModInput): ModAdvice {
   };
 }
 export const catalogClient = APP_CATALOG.clientVersion;
+
+declare const __SBC_MOD_VERSION__: string | undefined;
+export const modVersion = typeof __SBC_MOD_VERSION__ === 'string' ? __SBC_MOD_VERSION__ : '0.9.0';

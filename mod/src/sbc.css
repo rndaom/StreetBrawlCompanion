@@ -153,6 +153,31 @@
 .SbcSection { width: 100%; flow-children: down; }
 #SbcBuildSection { margin-top: 16px; }
 
+#SbcDraftUpdate {
+  width: 100%;
+  flow-children: right;
+  margin-top: 10px;
+  padding: 5px 8px;
+  border-left: 2px solid #FFB13D;
+  background-color: #2A1E0ECC;
+}
+#SbcDraftUpdateDot {
+  width: 6px;
+  height: 6px;
+  margin: 4px 8px 0px 0px;
+  vertical-align: top;
+  background-color: #FFB13D;
+  transform: rotateZ( 45deg );
+}
+#SbcDraftUpdateText {
+  width: fill-parent-flow( 1.0 );
+  font-family: block;
+  font-size: 11px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: #FFB13D;
+}
+
 /* your build: item icons on category-colored tiles matching Deadlock's item bar */
 #SbcBuild { width: 100%; flow-children: right-wrap; }
 .SbcTile {
