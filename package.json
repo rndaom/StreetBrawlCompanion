@@ -11,6 +11,7 @@
     "test:watch": "vitest",
     "mod:build": "node scripts/build-mod.mjs",
     "mod:install": "node scripts/build-mod.mjs --install",
+    "mod:manifest": "node scripts/build-mod.mjs --write-manifest",
     "catalog:sync": "node scripts/sync-catalog.mjs",
     "data:refresh": "node scripts/refresh-patch.mjs"
   },

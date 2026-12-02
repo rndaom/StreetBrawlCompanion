@@ -6,9 +6,9 @@
 </head>
 <body>
 <script>
-// Tiny local-only settings bridge for the Street Brawl Companion Deadlock mod.
-// Reads/writes only to your own browser localStorage inside Deadlock's embedded Chromium;
-// zero network calls, zero analytics, zero data leaves your computer.
+// Static settings & update-check bridge for the Street Brawl Companion Deadlock mod.
+// Settings read/write only to your own browser localStorage inside Deadlock's embedded Chromium;
+// update checks perform a read-only same-origin fetch of ./version.json. Zero analytics or user data sent.
 (function () {
   var PREFIX = 'sbc_v1_';
   function reply(obj) { document.title = 'SBC:' + JSON.stringify(obj); }
@@ -17,7 +17,37 @@
     if (!raw) { document.title = 'SBC_READY'; return; }
     var req;
     try { req = JSON.parse(decodeURIComponent(raw)); } catch (e) { return; }
-    if (!req || !req.id || !req.key) return;
+    if (!req || !req.id) return;
+    if (req.op === 'checkUpdate') {
+      var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 4000) : null;
+      var url = './version.json?t=' + Math.floor(Date.now() / 60000);
+      fetch(url, ctrl ? { cache: 'no-store', signal: ctrl.signal } : { cache: 'no-store' })
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(function (d) {
+          if (timer) clearTimeout(timer);
+          d = d && typeof d === 'object' ? d : {};
+          reply({
+            id: req.id,
+            value: {
+              version: String(d.version || ''),
+              tag: String(d.tag || ''),
+              clientVersion: String(d.clientVersion || ''),
+              releaseUrl: String(d.releaseUrl || ''),
+              notes: String(d.notes || '').slice(0, 120)
+            }
+          });
+        })
+        .catch(function (e) {
+          if (timer) clearTimeout(timer);
+          reply({ id: req.id, error: String(e && e.message || e) });
+        });
+      return;
+    }
+    if (!req.key) return;
     var k = PREFIX + String(req.key).replace(/[^a-z0-9_-]/gi, '');
     try {
       if (req.op === 'get') {

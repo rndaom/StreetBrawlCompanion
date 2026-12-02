@@ -8,6 +8,7 @@ var SbcSettingsMenu = (function () {
   var root = $.GetContextPanel();
   var host = null, panel = null, escMenu = null, hudRoot = null;
   var shown = false, watchTimer = null, attachTimer = null, saveStatus = null;
+  var copyResetTimer = null, menuBadge = null, menuButton = null;
   var activeTab = "draft";
   var controls = {};
 
@@ -186,6 +187,37 @@ var SbcSettingsMenu = (function () {
     }
   }
 
+  function syncUpdate() {
+    var info = typeof SbcStore !== "undefined" && SbcStore.updateInfo ? SbcStore.updateInfo(root) : null;
+    var avail = !!(info && info.available);
+    if (ok(menuBadge)) {
+      menuBadge.text = "UPDATE";
+      menuBadge.style.visibility = avail ? "visible" : "collapse";
+    }
+    if (!ok(panel)) return;
+    var sub = panel.FindChildTraverse("SbcSettingsSubtitle");
+    if (ok(sub)) {
+      var curVer = (info && info.currentVersion) || (typeof SbcCore !== "undefined" && SbcCore.modVersion) || "";
+      var curClient = (info && info.currentClient) || (typeof SbcCore !== "undefined" && SbcCore.catalogClient) || "";
+      if (curVer) {
+        sub.text = "Companion \u00B7 v" + curVer + (curClient && curClient !== "0" ? " \u00B7 Client " + curClient : "");
+      }
+    }
+    flag(panel, "SbcHasUpdate", avail);
+    if (avail) {
+      var title = panel.FindChildTraverse("SbcUpdateTitle");
+      if (ok(title)) {
+        title.text = "UPDATE AVAILABLE \u00B7 v" + info.latestVersion
+          + (info.latestClient && info.latestClient !== info.currentClient ? " \u00B7 CLIENT " + info.latestClient : "");
+      }
+      var desc = panel.FindChildTraverse("SbcUpdateDesc");
+      if (ok(desc)) {
+        desc.text = "Installed v" + info.currentVersion + " \u2014 auto-updater didn't apply it yet."
+          + (info.notes ? " " + info.notes : "");
+      }
+    }
+  }
+
   function ensurePanel() {
     if (ok(panel) && ok(host)) return true;
     var menu = findEscapeMenu();
@@ -225,6 +257,34 @@ var SbcSettingsMenu = (function () {
     }
     saveStatus = panel.FindChildTraverse("SbcSettingsStatus");
 
+    var openUpdateBtn = panel.FindChildTraverse("SbcUpdateOpen");
+    if (ok(openUpdateBtn)) {
+      openUpdateBtn.SetPanelEvent("onactivate", function () {
+        var info = typeof SbcStore !== "undefined" && SbcStore.updateInfo ? SbcStore.updateInfo(root) : null;
+        var url = (info && info.releaseUrl) || "https://github.com/rndaom/deadlock-street-brawl-companion/releases/latest";
+        try { $.DispatchEvent("ExternalBrowserGoToURL", url); } catch (e) {}
+        setStatus("Opened GitHub Releases", false);
+      });
+    }
+    var copyUpdateBtn = panel.FindChildTraverse("SbcUpdateCopy");
+    if (ok(copyUpdateBtn)) {
+      copyUpdateBtn.SetPanelEvent("onactivate", function () {
+        var info = typeof SbcStore !== "undefined" && SbcStore.updateInfo ? SbcStore.updateInfo(root) : null;
+        var url = (info && info.releaseUrl) || "https://github.com/rndaom/deadlock-street-brawl-companion/releases/latest";
+        try { $.DispatchEvent("CopyStringToClipboard", url, ""); } catch (e) {}
+        var copyLbl = panel.FindChildTraverse("SbcUpdateCopyLabel");
+        if (ok(copyLbl)) {
+          copyLbl.text = "Copied!";
+          copyResetTimer = cancel(copyResetTimer);
+          copyResetTimer = $.Schedule(2.0, function () {
+            copyResetTimer = null;
+            if (ok(copyLbl)) copyLbl.text = "Copy link";
+          });
+        }
+        setStatus("Release link copied", false);
+      });
+    }
+
     var tabBar = panel.FindChildTraverse("SbcSettingsTabs");
     var bodyHost = panel.FindChildTraverse("SbcSettingsBodies");
     if (ok(tabBar) && ok(bodyHost)) {
@@ -246,6 +306,7 @@ var SbcSettingsMenu = (function () {
       }
     }
     syncControls();
+    syncUpdate();
     return true;
   }
 
@@ -266,6 +327,7 @@ var SbcSettingsMenu = (function () {
       setStatus(st.loaded ? "Saved across restarts" : st.error ? "Session only" : "Ready", false);
     }
     syncControls();
+    syncUpdate();
     fadeEscapeChrome(true);
     flag(host, "SbcOpen", true);
     flag(panel, "SbcOpen", true);
@@ -350,15 +412,25 @@ var SbcSettingsMenu = (function () {
     if (ok(quit)) quit.style.marginTop = quitGap + "px";
     scheduleFit();
 
-    if (ok(sub.FindChildTraverse("SbcMenuRow"))) return true;
+    if (ok(sub.FindChildTraverse("SbcMenuRow"))) {
+      menuButton = sub.FindChildTraverse("SbcMenuButton");
+      menuBadge = sub.FindChildTraverse("SbcMenuUpdateBadge");
+      syncUpdate();
+      return true;
+    }
 
     var row = make("Panel", sub, "SbcMenuRow", "SbcMenuRow");
     row.style.flowChildren = "right";
     row.style.overflow = "noclip";
     var btn = make("Button", row, "SbcMenuButton", "nav_menu_item minor");
+    menuButton = btn;
     btn.SetPanelEvent("onactivate", toggle);
     btn.SetPanelEvent("onmouseover", function () {
-      try { $.DispatchEvent("CitadelUIShowTextTooltip", btn, "Street Brawl Companion settings"); } catch (e) {}
+      var info = typeof SbcStore !== "undefined" && SbcStore.updateInfo ? SbcStore.updateInfo(root) : null;
+      var tip = info && info.available
+        ? "Street Brawl Companion \u2014 Update v" + info.latestVersion + " available"
+        : "Street Brawl Companion settings";
+      try { $.DispatchEvent("CitadelUIShowTextTooltip", btn, tip); } catch (e) {}
     });
     btn.SetPanelEvent("onmouseout", function () {
       try { $.DispatchEvent("CitadelUIHideTextTooltip", btn); } catch (e) {}
@@ -366,6 +438,22 @@ var SbcSettingsMenu = (function () {
     var lbl = make("Label", btn, "SbcMenuButtonLabel", "menuButtonLabel");
     lbl.text = "STREET BRAWL";
     lbl.hittest = false;
+
+    var badge = make("Label", row, "SbcMenuUpdateBadge", "");
+    badge.text = "UPDATE";
+    badge.hittest = false;
+    badge.style.visibility = "collapse";
+    badge.style.verticalAlign = "center";
+    badge.style.marginLeft = "8px";
+    badge.style.padding = "2px 6px 1px 6px";
+    badge.style.borderRadius = "2px";
+    badge.style.border = "1px solid #FFB13D99";
+    badge.style.backgroundColor = "#2A1E0EE6";
+    badge.style.color = "#FFB13D";
+    badge.style.fontSize = "11px";
+    badge.style.letterSpacing = "1.5px";
+    menuBadge = badge;
+    syncUpdate();
 
     var settingsRow = null;
     try {
@@ -388,6 +476,7 @@ var SbcSettingsMenu = (function () {
 
   if (typeof SbcStore !== "undefined") {
     SbcStore.onChange(function () { if (shown) syncControls(); });
+    if (SbcStore.onUpdate) SbcStore.onUpdate(syncUpdate);
   }
 
   try {
