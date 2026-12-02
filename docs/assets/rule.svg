@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 16" width="960" height="16" role="presentation" aria-hidden="true">
+  <defs>
+    <linearGradient id="divLeft" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="466" y2="0">
+      <stop offset="0%" stop-color="#D4B475" stop-opacity="0" />
+      <stop offset="100%" stop-color="#D4B475" stop-opacity="0.75" />
+    </linearGradient>
+    <linearGradient id="divRight" gradientUnits="userSpaceOnUse" x1="494" y1="0" x2="940" y2="0">
+      <stop offset="0%" stop-color="#D4B475" stop-opacity="0.75" />
+      <stop offset="100%" stop-color="#D4B475" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <rect x="20" y="7.4" width="446" height="1.2" fill="url(#divLeft)" />
+  <rect x="494" y="7.4" width="446" height="1.2" fill="url(#divRight)" />
+  <rect x="476" y="4" width="8" height="8" transform="rotate(45 480 8)" fill="#62E59B" stroke="#D4B475" stroke-width="1.2" />
+</svg>

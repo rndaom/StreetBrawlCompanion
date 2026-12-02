@@ -109,7 +109,11 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
     return blocks.find(b => b.type === 'DATA')!.data.toString('utf8');
   }
 
-  function makeFakePanorama() {
+  function makeFakePanorama(opts?: {
+    updateReply?: { version?: string; clientVersion?: string; releaseUrl?: string; notes?: string; error?: string };
+  }) {
+    const pkgVersion = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'package.json'), 'utf8')).version as string;
+    const dispatchedEvents: { event: string; args: unknown[] }[] = [];
     type FakePanel = {
       paneltype: string; id: string; visible: boolean; text: string; heroid?: number;
       hittest?: boolean; hittestchildren?: boolean; acceptsfocus?: boolean;
@@ -153,6 +157,22 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
             const req = JSON.parse(decodeURIComponent(u.split('#')[1]!));
             if (req.op === 'get') handlers.forEach(fn => fn(p, `SBC:${JSON.stringify({ id: req.id, value: null })}`));
             if (req.op === 'set') handlers.forEach(fn => fn(p, `SBC:${JSON.stringify({ id: req.id, ok: true })}`));
+            if (req.op === 'checkUpdate') {
+              const ur = opts?.updateReply;
+              if (ur?.error) {
+                handlers.forEach(fn => fn(p, `SBC:${JSON.stringify({ id: req.id, error: ur.error })}`));
+              } else {
+                handlers.forEach(fn => fn(p, `SBC:${JSON.stringify({
+                  id: req.id,
+                  value: {
+                    version: ur?.version ?? pkgVersion,
+                    clientVersion: ur?.clientVersion ?? '6894',
+                    releaseUrl: ur?.releaseUrl ?? 'https://github.com/rndaom/deadlock-street-brawl-companion/releases/latest',
+                    notes: ur?.notes ?? '',
+                  },
+                })}`));
+              }
+            }
           }
         },
         BLoadLayout: layoutPath => {
@@ -241,6 +261,7 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
       P('Panel', 'SbcLeft', [], [
         L('SbcVerb', ''), L('SbcItem', ''), L('SbcAlt', ''), L('SbcReason', ''), P('Panel', 'SbcReasons'),
         P('Panel', 'SbcBuildSection', ['SbcSection'], [P('Panel', 'SbcBuild'), L('SbcBuildNote', '')]),
+        P('Panel', 'SbcDraftUpdate', ['SbcEmpty'], [P('Panel', 'SbcDraftUpdateDot'), L('SbcDraftUpdateText', '')]),
       ]),
       P('Panel', 'SbcReroll', [], [L('SbcRerollText', 'Recommended')]),
       P('Panel', 'SbcRight', [], [P('Panel', 'SbcAbilities'), L('SbcAbilityNext', ''), L('SbcAbilityNote', '')]),
@@ -312,7 +333,7 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
         RegisterEventHandler: (ev: string, p: FakePanel, fn: (...a: unknown[]) => void) => {
           const map = panelEvents.get(p) ?? {}; (map[ev] ||= []).push(fn); panelEvents.set(p, map);
         },
-        DispatchEvent: () => {},
+        DispatchEvent: (ev: string, ...args: unknown[]) => { dispatchedEvents.push({ event: ev, args }); },
         CreatePanel: (t: string, parent: FakePanel, id: string) => { const p = P(t, id || '', [], []); p._parent = parent; parent._kids.push(p); return p; },
       },
     });
@@ -331,7 +352,7 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
     return {
       ctx, hud, hudCore, bar, draftPanel, optBox, countLbl, rerollLbl, roundLbl, apLbl, sigButtons,
       abilitiesContainer, recentContainer, subOptions, escapeMenu, settingsRow, tooltipManager, modTooltip,
-      enemyHaze, logs, card, P, L,
+      enemyHaze, logs, dispatchedEvents, pkgVersion, card, P, L,
       fireGlobal: (name: string, state: boolean) => {
         hud.SetHasClass(name, state);
         (unhandled.GlobalClassChanged ?? []).forEach(fn => fn(name, state));
@@ -568,5 +589,149 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
     env.fireGlobal('gItemDraftOpen', false);
     expect(env.enemyHaze.style.height).toBeNull();
     expect(env.enemyHaze.FindChildTraverse('PlayerModsContainer')!.style.marginTop).toBeNull();
+  });
+
+  it.skipIf(!hasVpk)('embeds modVersion in addoninfo.txt & SbcCore, shows backup update banner/badge when newer, validates releaseUrl, and degrades gracefully offline', () => {
+    const pkgVersion = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'package.json'), 'utf8')).version as string;
+    const addonInfo = vpkRead(vpkPath, 'addoninfo.txt').toString('utf8');
+    expect(addonInfo).toContain(`addonversion "${pkgVersion}"`);
+    expect(addonInfo).toMatch(/builtforclient "\d+"/);
+
+    // 1. Newer release available -> Escape badge, draft pill, settings banner + ExternalBrowserGoToURL / CopyStringToClipboard
+    const env = makeFakePanorama({
+      updateReply: {
+        version: '9.9.0',
+        clientVersion: '9999',
+        releaseUrl: 'https://github.com/rndaom/deadlock-street-brawl-companion/releases/tag/v9.9.0',
+        notes: 'Fresh client 9999 stats.',
+      },
+    });
+    vm.runInContext(extractScript('sbc_core'), env.ctx);
+    vm.runInContext(extractScript('sbc_store'), env.ctx);
+    vm.runInContext(extractScript('sbc_settings_ui'), env.ctx);
+    vm.runInContext(extractScript('sbc_draft'), env.ctx);
+    expect(vm.runInContext('SbcCore.modVersion', env.ctx)).toBe(pkgVersion);
+
+    const badge = env.subOptions.FindChildTraverse('SbcMenuUpdateBadge')!;
+    expect(badge.style.visibility).toBe('visible');
+    expect(badge.text).toBe('UPDATE');
+    const draftUpdate = env.draftPanel.FindChildTraverse('SbcDraftUpdate')!;
+    expect(draftUpdate.BHasClass('SbcEmpty')).toBe(false);
+    expect(env.draftPanel.FindChildTraverse('SbcDraftUpdateText')!.text).toBe('UPDATE v9.9.0 · ESC → STREET BRAWL');
+
+    env.fireGlobal('ShowEscapeMenu', true);
+    env.subOptions.FindChildTraverse('SbcMenuButton')!._events.onactivate![0]!();
+    const settingsPanel = env.escapeMenu.FindChildTraverse('SbcSettingsPanel')!;
+    expect(settingsPanel.BHasClass('SbcHasUpdate')).toBe(true);
+    expect(settingsPanel.FindChildTraverse('SbcUpdateTitle')!.text).toContain('9.9.0');
+
+    settingsPanel.FindChildTraverse('SbcUpdateOpen')!._events.onactivate![0]!();
+    settingsPanel.FindChildTraverse('SbcUpdateCopy')!._events.onactivate![0]!();
+    expect(env.dispatchedEvents).toContainEqual({
+      event: 'ExternalBrowserGoToURL',
+      args: ['https://github.com/rndaom/deadlock-street-brawl-companion/releases/tag/v9.9.0'],
+    });
+    expect(env.dispatchedEvents).toContainEqual({
+      event: 'CopyStringToClipboard',
+      args: ['https://github.com/rndaom/deadlock-street-brawl-companion/releases/tag/v9.9.0', ''],
+    });
+
+    // 2. Same version -> no badge or banner
+    const envSame = makeFakePanorama({ updateReply: { version: pkgVersion, clientVersion: '1' } });
+    vm.runInContext(extractScript('sbc_core'), envSame.ctx);
+    vm.runInContext(extractScript('sbc_store'), envSame.ctx);
+    vm.runInContext(extractScript('sbc_settings_ui'), envSame.ctx);
+    vm.runInContext(extractScript('sbc_draft'), envSame.ctx);
+    expect(envSame.subOptions.FindChildTraverse('SbcMenuUpdateBadge')!.style.visibility).toBe('collapse');
+    expect(envSame.draftPanel.FindChildTraverse('SbcDraftUpdate')!.BHasClass('SbcEmpty')).toBe(true);
+    envSame.fireGlobal('ShowEscapeMenu', true);
+    envSame.subOptions.FindChildTraverse('SbcMenuButton')!._events.onactivate![0]!();
+    expect(envSame.escapeMenu.FindChildTraverse('SbcSettingsPanel')!.BHasClass('SbcHasUpdate')).toBe(false);
+
+    // 3. Untrusted releaseUrl -> sanitized back to GitHub releases/latest
+    const envBadUrl = makeFakePanorama({
+      updateReply: { version: '9.9.0', clientVersion: '9999', releaseUrl: 'https://evil.example/bad' },
+    });
+    vm.runInContext(extractScript('sbc_core'), envBadUrl.ctx);
+    vm.runInContext(extractScript('sbc_store'), envBadUrl.ctx);
+    vm.runInContext(extractScript('sbc_settings_ui'), envBadUrl.ctx);
+    vm.runInContext(extractScript('sbc_draft'), envBadUrl.ctx);
+    expect(vm.runInContext('SbcStore.updateInfo().releaseUrl', envBadUrl.ctx)).toBe(
+      'https://github.com/rndaom/deadlock-street-brawl-companion/releases/latest',
+    );
+
+    // 4. Offline / error checkUpdate -> settings still load & save normally
+    const envOffline = makeFakePanorama({ updateReply: { error: 'offline' } });
+    vm.runInContext(extractScript('sbc_core'), envOffline.ctx);
+    vm.runInContext(extractScript('sbc_store'), envOffline.ctx);
+    vm.runInContext(extractScript('sbc_settings_ui'), envOffline.ctx);
+    vm.runInContext(extractScript('sbc_draft'), envOffline.ctx);
+    expect(envOffline.subOptions.FindChildTraverse('SbcMenuUpdateBadge')!.style.visibility).toBe('collapse');
+    vm.runInContext('SbcStore.set(null, { uiScale: 110 });', envOffline.ctx);
+    expect(vm.runInContext('SbcStore.get().uiScale', envOffline.ctx)).toBe(110);
+  });
+
+  it('docs/store.html handles localStorage get/set and checkUpdate fetch cleanly', async () => {
+    const html = fs.readFileSync(path.resolve(process.cwd(), 'docs/store.html'), 'utf8');
+    const scriptMatch = /<script>([\s\S]*?)<\/script>/.exec(html);
+    expect(scriptMatch).not.toBeNull();
+
+    const mem = new Map<string, string>();
+    const doc = { title: 'SBC_INIT' };
+    const win = {
+      location: { hash: '' },
+      _listeners: {} as Record<string, (() => void)[]>,
+      addEventListener: (ev: string, fn: () => void) => { (win._listeners[ev] ||= []).push(fn); },
+    };
+    const ctx = vm.createContext({
+      document: doc,
+      window: win,
+      location: win.location,
+      localStorage: {
+        getItem: (k: string) => mem.get(k) ?? null,
+        setItem: (k: string, v: string) => { mem.set(k, String(v)); },
+        removeItem: (k: string) => { mem.delete(k); },
+      },
+      fetch: async () => ({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          version: '1.2.3',
+          tag: 'v1.2.3',
+          clientVersion: '7000',
+          releaseUrl: 'https://github.com/rndaom/deadlock-street-brawl-companion/releases/latest',
+          notes: 'New patch support',
+        }),
+      }),
+      AbortController,
+      setTimeout,
+      clearTimeout,
+    });
+    vm.runInContext(scriptMatch![1]!, ctx);
+    expect(doc.title).toBe('SBC_READY');
+
+    const send = (payload: unknown) => {
+      win.location.hash = '#' + encodeURIComponent(JSON.stringify(payload));
+      (win._listeners.hashchange ?? []).forEach(fn => fn());
+    };
+
+    send({ id: 1, op: 'set', key: 'settings', value: '{"uiScale":105}' });
+    expect(JSON.parse(doc.title.slice(4))).toEqual({ id: 1, ok: true });
+
+    send({ id: 2, op: 'get', key: 'settings' });
+    expect(JSON.parse(doc.title.slice(4))).toEqual({ id: 2, value: '{"uiScale":105}' });
+
+    send({ id: 3, op: 'checkUpdate', key: 'update' });
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(JSON.parse(doc.title.slice(4))).toEqual({
+      id: 3,
+      value: {
+        version: '1.2.3',
+        tag: 'v1.2.3',
+        clientVersion: '7000',
+        releaseUrl: 'https://github.com/rndaom/deadlock-street-brawl-companion/releases/latest',
+        notes: 'New patch support',
+      },
+    });
   });
 });

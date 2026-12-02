@@ -175,6 +175,110 @@
 }
 
 /* ---- Editorial tab bar: tracked block labels with a brass underline on the active tab ---- */
+#SbcUpdateBanner {
+  width: 100%;
+  flow-children: down;
+  margin: 10px 18px 2px 18px;
+  padding: 10px 12px;
+  border: 1px solid #FFB13D66;
+  border-left: 3px solid #FFB13D;
+  border-radius: 2px;
+  background-color: gradient( linear, 0% 0%, 100% 0%, from( #FFB13D22 ), to( #FFB13D0A ) );
+  visibility: collapse;
+}
+#SbcSettingsPanel.SbcHasUpdate #SbcUpdateBanner {
+  visibility: visible;
+}
+#SbcUpdateHead {
+  width: 100%;
+  flow-children: right;
+}
+#SbcUpdateGem {
+  width: 6px;
+  height: 6px;
+  margin: 0px 8px 0px 0px;
+  vertical-align: center;
+  background-color: #FFB13D;
+  transform: rotateZ( 45deg );
+}
+#SbcUpdateTitle {
+  width: fill-parent-flow( 1.0 );
+  font-family: block;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: shrink;
+  color: #FFB13D;
+}
+#SbcUpdateDesc {
+  width: 100%;
+  margin-top: 4px;
+  font-family: sans;
+  font-size: 12px;
+  line-height: 130%;
+  color: #FFEFD7C4;
+}
+#SbcUpdateActions {
+  width: 100%;
+  flow-children: right;
+  margin-top: 9px;
+}
+#SbcUpdateOpen {
+  width: fit-children;
+  height: fit-children;
+  padding: 5px 12px 4px 12px;
+  border-radius: 2px;
+  border: 1px solid #FFB13D;
+  background-color: gradient( linear, 0% 0%, 0% 100%, from( #E2C68C ), to( #C49B55 ) );
+  transition-property: background-color, border-color;
+  transition-duration: 0.1s;
+}
+#SbcUpdateOpen:hover {
+  background-color: gradient( linear, 0% 0%, 0% 100%, from( #F4DAB0 ), to( #D4B475 ) );
+  border-color: #FFEFD7;
+  sound: soundMainMenuHover;
+}
+#SbcUpdateOpen:active {
+  sound: soundMainMenuActivate;
+}
+#SbcUpdateOpenLabel {
+  font-family: block;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #0E100C;
+}
+#SbcUpdateCopy {
+  width: fit-children;
+  height: fit-children;
+  margin-left: 8px;
+  padding: 5px 11px 4px 11px;
+  border-radius: 2px;
+  background-color: #0E100C80;
+  border: 1px solid #D4B47566;
+  transition-property: background-color, border-color;
+  transition-duration: 0.1s;
+}
+#SbcUpdateCopy:hover {
+  background-color: #D4B4751F;
+  border-color: #D4B475;
+  sound: soundMainMenuHover;
+}
+#SbcUpdateCopy:active {
+  background-color: #D4B47533;
+  sound: soundMainMenuActivate;
+}
+#SbcUpdateCopyLabel {
+  font-family: block;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #FFEFD7C4;
+}
+
 #SbcSettingsTabs {
   width: 100%;
   flow-children: right;

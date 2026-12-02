@@ -1124,10 +1124,22 @@
     flag(find(root, "SbcAbilityNote"), "SbcEmpty", !note);
   }
 
+  function syncDraftUpdate() {
+    var box = find(root, "SbcDraftUpdate");
+    if (!ok(box)) return;
+    var u = typeof SbcStore !== "undefined" && SbcStore.updateInfo ? SbcStore.updateInfo(root) : null;
+    var avail = !!(u && u.available);
+    flag(box, "SbcEmpty", !avail);
+    if (avail) {
+      setText(root, "SbcDraftUpdateText", "UPDATE v" + u.latestVersion + " \u00B7 ESC \u2192 STREET BRAWL");
+    }
+  }
+
   function show(advice, opts, s) {
     applyVisualSettings(s);
     showCards(advice, opts, s);
     flag(root, "SbcOn", !!advice && s.enabled);
+    syncDraftUpdate();
     if (!advice || !s.enabled) return;
     try {
       showBanner(advice, s);
@@ -1342,6 +1354,11 @@
       evaluateDraft();
       updateAbilityHud();
     });
+    if (SbcStore.onUpdate) {
+      SbcStore.onUpdate(function () {
+        if (!isRetired()) syncDraftUpdate();
+      });
+    }
     SbcStore.load(root, function () {
       if (isRetired()) return;
       lastKey = null;
@@ -1352,6 +1369,7 @@
   }
 
   $.Msg(TAG + "HUD ready; pick logic " + (typeof SbcCore === "undefined" ? "MISSING" : "loaded (client " + SbcCore.catalogClient + ")"));
+  syncDraftUpdate();
   scheduleDraft();
   updateAbilityHud();
   idleTimer = $.Schedule(IDLE_WATCH, idleTick);
