@@ -12,6 +12,7 @@
  *   node scripts/build-mod.mjs [--install] [--game <Deadlock folder>] [--skeleton <out.json>]
  */
 import { build } from 'esbuild';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -30,6 +31,10 @@ import { readVpkFile, readVpkIndex, vpkWrite } from './lib/vpk.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MOD_DIR = path.join(ROOT, 'mod');
+const PKG = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+const MOD_VERSION = String(PKG.version || '0.9.0');
+const REPO_URL = 'https://github.com/rndaom/deadlock-street-brawl-companion';
+const VPK_ASSET_NAME = 'street_brawl_companion_dir.vpk';
 const MARK = Buffer.from('street-brawl-companion-mod');
 const LEGACY_MARK = Buffer.from('street-brawl-companion-poc');
 
@@ -101,6 +106,10 @@ export function draftPanels() {
         P('Panel', 'SbcBuildSection', 'SbcSection', [
           title('Your build'), P('Panel', 'SbcBuild'), L('SbcBuildNote', 'SbcNote'),
         ]),
+        P('Panel', 'SbcDraftUpdate', 'SbcEmpty', [
+          P('Panel', 'SbcDraftUpdateDot'),
+          L('SbcDraftUpdateText', null, ''),
+        ]),
       ]),
       P('Panel', 'SbcReroll', null, [L('SbcRerollText', null, 'Recommended')]),
       P('Panel', 'SbcRight', null, [
@@ -151,6 +160,17 @@ export function settingsLayoutAst() {
               P('Panel', 'SbcSettingsRule', null, [
                 P('Panel', 'SbcRuleLineL', 'SbcRuleLine'), P('Panel', 'SbcRuleGem'), P('Panel', 'SbcRuleLineR', 'SbcRuleLine'),
               ]),
+            ], { hittest: 'true' }),
+            P('Panel', 'SbcUpdateBanner', null, [
+              P('Panel', 'SbcUpdateHead', null, [
+                P('Panel', 'SbcUpdateGem'),
+                L('SbcUpdateTitle', null, 'Update available'),
+              ]),
+              L('SbcUpdateDesc', null, "Auto-updater didn't apply this update yet."),
+              P('Panel', 'SbcUpdateActions', null, [
+                P('Button', 'SbcUpdateOpen', null, [L('SbcUpdateOpenLabel', null, 'Open GitHub')], { hittest: 'true' }),
+                P('Button', 'SbcUpdateCopy', null, [L('SbcUpdateCopyLabel', null, 'Copy link')], { hittest: 'true' }),
+              ], { hittest: 'true' }),
             ], { hittest: 'true' }),
             P('Panel', 'SbcSettingsTabs', null, [], { hittest: 'true' }),
             P('Panel', 'SbcSettingsBodies', null, [], { hittest: 'true' }),
@@ -399,6 +419,7 @@ export async function buildMod(options = {}) {
     platform: 'neutral',
     target: 'es2020',
     mainFields: ['module', 'main'],
+    define: { __SBC_MOD_VERSION__: JSON.stringify(MOD_VERSION) },
     plugins: [trimDataPlugin],
   });
   const coreKb = Math.round(fs.statSync(coreOut).size / 1024);
@@ -452,14 +473,19 @@ export async function buildMod(options = {}) {
     files[`panorama/scripts/${name}.vjs_c`] = buildScriptResource(name, fs.readFileSync(path.join(MOD_DIR, relPath)));
   }
   files['addoninfo.txt'] = Buffer.from(
-    `"AddonInfo"\n{\n    addontitle "Street Brawl Companion"\n    addonnote "${MARK.toString('utf8')}"\n    builtforclient "${version}"\n}\n`,
+    `"AddonInfo"\n{\n    addontitle "Street Brawl Companion"\n    addonversion "${MOD_VERSION}"\n    addonnote "${MARK.toString('utf8')}"\n    builtforclient "${version}"\n}\n`,
     'utf8',
   );
 
   const pack = vpkWrite(files);
-  const vpkOut = path.join(distDir, 'street_brawl_companion_dir.vpk');
+  const vpkOut = path.join(distDir, VPK_ASSET_NAME);
   fs.writeFileSync(vpkOut, pack);
   console.log(`Packed ${path.relative(ROOT, vpkOut)} (${Math.round(pack.length / 1024)} KB, ${Object.keys(files).length} files) for client ${version}.`);
+
+  if (options.writeManifest) {
+    const manifestPath = writeVersionManifest(vpkOut, version, options.notes);
+    console.log(`Wrote ${path.relative(ROOT, manifestPath)} (v${MOD_VERSION}, client ${version}).`);
+  }
 
   let installedPath = null;
   if (options.install) {
@@ -501,15 +527,50 @@ export async function buildMod(options = {}) {
     }
   }
 
-  return { coreOut, coreKb, vpkOut, vpkBytes: pack.length, fileCount: Object.keys(files).length, version, installedPath };
+  return { coreOut, coreKb, vpkOut, vpkBytes: pack.length, fileCount: Object.keys(files).length, version, modVersion: MOD_VERSION, installedPath };
+}
+
+export function writeVersionManifest(vpkPath, clientVersion, notes) {
+  const manifestPath = path.join(ROOT, 'docs', 'version.json');
+  const vpkBytes = fs.readFileSync(vpkPath);
+  const sha256 = crypto.createHash('sha256').update(vpkBytes).digest('hex');
+  let resolvedNotes = typeof notes === 'string' && notes.trim() ? notes.trim() : '';
+  if (!resolvedNotes && fs.existsSync(manifestPath)) {
+    try {
+      const prev = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+      if (String(prev.version) === MOD_VERSION && String(prev.clientVersion) === String(clientVersion) && typeof prev.notes === 'string' && prev.notes.trim()) {
+        resolvedNotes = prev.notes.trim();
+      }
+    } catch { /* ignore invalid existing manifest */ }
+  }
+  if (!resolvedNotes) {
+    resolvedNotes = `In-game Street Brawl mod for Deadlock client ${clientVersion}.`;
+  }
+  const tag = `v${MOD_VERSION}`;
+  const manifest = {
+    version: MOD_VERSION,
+    tag,
+    clientVersion: String(clientVersion),
+    releaseUrl: `${REPO_URL}/releases/latest`,
+    assetName: VPK_ASSET_NAME,
+    downloadUrl: `${REPO_URL}/releases/download/${tag}/${VPK_ASSET_NAME}`,
+    sha256,
+    notes: resolvedNotes,
+  };
+  fs.mkdirSync(path.dirname(manifestPath), { recursive: true });
+  fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
+  return manifestPath;
 }
 
 if (path.resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   const gameIdx = args.indexOf('--game');
   const skelIdx = args.indexOf('--skeleton');
+  const notesIdx = args.indexOf('--notes');
   buildMod({
     install: args.includes('--install'),
+    writeManifest: args.includes('--write-manifest'),
+    notes: notesIdx >= 0 ? args[notesIdx + 1] : null,
     game: gameIdx >= 0 ? args[gameIdx + 1] : null,
     skeletonOnly: skelIdx >= 0 ? args[skelIdx + 1] : null,
   }).catch(err => {

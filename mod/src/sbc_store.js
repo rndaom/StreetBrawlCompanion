@@ -10,12 +10,17 @@ var SbcStore = (function () {
   var URL = "https://rndaom.github.io/deadlock-street-brawl-companion/store.html";
   var KEY = "settings";
   var SESSION_ATTR = "SbcSettingsSession";
+  var UPDATE_ATTR = "SbcUpdateSession";
+  var UPDATE_TTL_MS = 30 * 60 * 1000;
+  var REPO_PREFIX = "https://github.com/rndaom/deadlock-street-brawl-companion";
+  var DEFAULT_RELEASE_URL = REPO_PREFIX + "/releases/latest";
   var TIMEOUT = 8;
   var IDLE = 3;
 
   var panel = null, ready = false, queue = [], pending = null, nextId = 1;
   var timer = null, loading = null, idle = null, held = false;
-  var listeners = [], current = null, remoteLoaded = false, remoteError = "";
+  var listeners = [], updateListeners = [], current = null, remoteLoaded = false, remoteError = "";
+  var updateState = null;
 
   function ok(p) { return !!(p && (!p.IsValid || p.IsValid())); }
   function cancel(h) { if (h) { try { $.CancelScheduled(h); } catch (e) {} } return null; }
@@ -70,6 +75,97 @@ var SbcStore = (function () {
     }
   }
 
+  function parseSemver(v) {
+    var s = String(v || "").replace(/^\s*[vV]/, "").split(/[-+]/)[0];
+    var parts = s ? s.split(".") : [];
+    var out = [0, 0, 0];
+    for (var i = 0; i < 3; i++) {
+      var n = parseInt(parts[i], 10);
+      out[i] = isFinite(n) && n >= 0 ? n : 0;
+    }
+    return out;
+  }
+
+  function isNewerUpdate(remoteVer, remoteClient, localVer, localClient) {
+    var r = parseSemver(remoteVer);
+    var l = parseSemver(localVer);
+    for (var i = 0; i < 3; i++) {
+      if (r[i] > l[i]) return true;
+      if (r[i] < l[i]) return false;
+    }
+    var rc = parseInt(String(remoteClient || ""), 10);
+    var lc = parseInt(String(localClient || ""), 10);
+    if (isFinite(rc) && isFinite(lc) && rc > 0 && lc > 0) {
+      return rc > lc;
+    }
+    return false;
+  }
+
+  function safeReleaseUrl(u) {
+    return typeof u === "string" && u.indexOf(REPO_PREFIX) === 0 ? u : DEFAULT_RELEASE_URL;
+  }
+
+  function localBuildInfo() {
+    var ver = typeof SbcCore !== "undefined" && SbcCore.modVersion ? String(SbcCore.modVersion) : "0.0.0";
+    var cli = typeof SbcCore !== "undefined" && SbcCore.catalogClient ? String(SbcCore.catalogClient) : "0";
+    return { version: ver, client: cli };
+  }
+
+  function blankUpdateState() {
+    var loc = localBuildInfo();
+    return {
+      available: false,
+      checked: false,
+      checkedAt: 0,
+      currentVersion: loc.version,
+      currentClient: loc.client,
+      latestVersion: "",
+      latestClient: "",
+      releaseUrl: DEFAULT_RELEASE_URL,
+      notes: "",
+      error: ""
+    };
+  }
+
+  function copyUpdate(u) {
+    var base = blankUpdateState();
+    if (!u || typeof u !== "object") return base;
+    return {
+      available: !!u.available,
+      checked: !!u.checked,
+      checkedAt: Number(u.checkedAt) || 0,
+      currentVersion: String(u.currentVersion || base.currentVersion),
+      currentClient: String(u.currentClient || base.currentClient),
+      latestVersion: String(u.latestVersion || ""),
+      latestClient: String(u.latestClient || ""),
+      releaseUrl: safeReleaseUrl(u.releaseUrl),
+      notes: String(u.notes || ""),
+      error: String(u.error || "")
+    };
+  }
+
+  function readUpdateSession(from) {
+    var top = topOf(from || $.GetContextPanel());
+    if (!ok(top)) return null;
+    var raw = "";
+    try { raw = top.GetAttributeString(UPDATE_ATTR, ""); } catch (e) {}
+    if (!raw) return null;
+    try { return copyUpdate(JSON.parse(raw)); } catch (e) { return null; }
+  }
+
+  function writeUpdateSession(from, u) {
+    var top = topOf(from || $.GetContextPanel());
+    if (!ok(top)) return;
+    try { top.SetAttributeString(UPDATE_ATTR, JSON.stringify(u)); } catch (e) {}
+  }
+
+  function notifyUpdate() {
+    var snap = copyUpdate(updateState);
+    for (var i = 0; i < updateListeners.length; i++) {
+      try { updateListeners[i](snap); } catch (e) {}
+    }
+  }
+
   function closeHtml() {
     idle = cancel(idle);
     loading = cancel(loading);
@@ -107,7 +203,7 @@ var SbcStore = (function () {
     pending = queue.shift();
     timer = $.Schedule(TIMEOUT, function () { timer = null; finish("timeout", null); });
     try {
-      panel.SetURL(URL + "#" + encodeURIComponent(JSON.stringify({ id: pending.id, op: pending.op, key: KEY, value: pending.value })));
+      panel.SetURL(URL + "#" + encodeURIComponent(JSON.stringify({ id: pending.id, op: pending.op, key: pending.key || KEY, value: pending.value })));
     } catch (e) {
       finish(String(e), null);
     }
@@ -151,9 +247,9 @@ var SbcStore = (function () {
     }
   }
 
-  function request(parent, op, value, cb) {
+  function request(parent, op, value, cb, keyOverride) {
     if (!URL) { if (cb) cb("disabled", null); return; }
-    queue.push({ id: nextId++, op: op, value: value, cb: cb });
+    queue.push({ id: nextId++, op: op, key: keyOverride || KEY, value: value, cb: cb });
     openHtml(parent);
     drain();
   }
@@ -195,6 +291,58 @@ var SbcStore = (function () {
     return def;
   }
 
+  function updateInfo(from) {
+    if (!updateState) {
+      updateState = readUpdateSession(from) || blankUpdateState();
+    }
+    return copyUpdate(updateState);
+  }
+
+  function checkUpdate(from, cb, force) {
+    var ctx = from || $.GetContextPanel();
+    var cached = updateState || readUpdateSession(ctx);
+    var loc = localBuildInfo();
+    if (!force && cached && cached.checked && (Date.now() - cached.checkedAt) < UPDATE_TTL_MS) {
+      cached.currentVersion = loc.version;
+      cached.currentClient = loc.client;
+      cached.available = isNewerUpdate(cached.latestVersion, cached.latestClient, loc.version, loc.client);
+      updateState = copyUpdate(cached);
+      notifyUpdate();
+      if (cb) cb(null, copyUpdate(updateState));
+      return;
+    }
+    request(ctx, "checkUpdate", null, function (err, value) {
+      var locNow = localBuildInfo();
+      if (err || !value || typeof value !== "object") {
+        var prev = updateInfo(ctx);
+        prev.error = err ? String(err) : "invalid";
+        updateState = prev;
+        writeUpdateSession(ctx, prev);
+        notifyUpdate();
+        if (cb) cb(prev.error, copyUpdate(prev));
+        return;
+      }
+      var nextVer = String(value.version || "");
+      var nextCli = String(value.clientVersion || "");
+      var next = {
+        available: isNewerUpdate(nextVer, nextCli, locNow.version, locNow.client),
+        checked: true,
+        checkedAt: Date.now(),
+        currentVersion: locNow.version,
+        currentClient: locNow.client,
+        latestVersion: nextVer,
+        latestClient: nextCli,
+        releaseUrl: safeReleaseUrl(value.releaseUrl),
+        notes: String(value.notes || ""),
+        error: ""
+      };
+      updateState = copyUpdate(next);
+      writeUpdateSession(ctx, updateState);
+      notifyUpdate();
+      if (cb) cb(null, copyUpdate(updateState));
+    }, "update");
+  }
+
   function load(from, cb) {
     var ses = readSession(from);
     if (ses) current = ses;
@@ -218,6 +366,7 @@ var SbcStore = (function () {
         } catch (e) {}
       }
       if (cb) cb(null, get(from));
+      checkUpdate(from);
     });
   }
 
@@ -229,6 +378,10 @@ var SbcStore = (function () {
 
   function onChange(fn) {
     if (typeof fn === "function") listeners.push(fn);
+  }
+
+  function onUpdate(fn) {
+    if (typeof fn === "function") updateListeners.push(fn);
   }
 
   function status() {
@@ -243,6 +396,10 @@ var SbcStore = (function () {
     hold: hold,
     onChange: onChange,
     status: status,
-    normalize: normalize
+    normalize: normalize,
+    checkUpdate: checkUpdate,
+    updateInfo: updateInfo,
+    onUpdate: onUpdate,
+    isNewerUpdate: isNewerUpdate
   };
 })();
