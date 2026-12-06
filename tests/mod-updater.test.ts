@@ -311,4 +311,143 @@ describe('Steam launch auto-updater (scripts/sbc-launch.sh)', () => {
       fs.rmSync(game.root, { recursive: true, force: true });
     }
   });
+
+  it('fails closed when manifest sha256 is missing, empty, or malformed and leaves no temp VPK behind', async () => {
+    const game = makeFakeGame();
+    try {
+      const oldMod = makeModVpk('0.9.0', '6894', 'keep');
+      const newMod = makeModVpk('0.9.1', '6895', 'valid-vpk-without-trust');
+      const vpkPath = path.join(game.addons, 'pak02_dir.vpk');
+      fs.writeFileSync(vpkPath, oldMod);
+
+      servedVpk = newMod;
+      vpkStatus = 200;
+      manifestStatus = 200;
+
+      const badShas: (string | undefined)[] = [
+        undefined,
+        '',
+        'not-a-sha256',
+        '0'.repeat(63),
+        'g'.repeat(64),
+        `${'0'.repeat(64)}extra`,
+      ];
+
+      for (let i = 0; i < badShas.length; i++) {
+        const manifest: Record<string, unknown> = {
+          version: '0.9.1',
+          clientVersion: '6895',
+          downloadUrl: `${baseUrl}/street_brawl_companion_dir.vpk`,
+        };
+        if (badShas[i] !== undefined) manifest.sha256 = badShas[i];
+        servedManifest = manifest;
+
+        const { stdout } = await execFileAsync(
+          LAUNCHER,
+          ['--update-only', '--game', game.root, '--manifest-url', `${baseUrl}/version.json`],
+          { env: baseEnv(game.state) },
+        );
+        expect(stdout).toContain('Missing or invalid manifest SHA-256');
+        expect(fs.readFileSync(vpkPath).equals(oldMod)).toBe(true);
+
+        const ranMarker = path.join(game.root, `ran-bad-sha-${i}`);
+        await execFileAsync(
+          LAUNCHER,
+          ['--game', game.root, '--manifest-url', `${baseUrl}/version.json`, '--', process.execPath, '-e', `require('fs').writeFileSync(${JSON.stringify(ranMarker)}, 'ok')`],
+          { env: baseEnv(game.state) },
+        );
+        expect(fs.existsSync(ranMarker)).toBe(true);
+        expect(fs.readFileSync(vpkPath).equals(oldMod)).toBe(true);
+
+        const leftovers = fs.readdirSync(game.addons).filter(name => name.startsWith('.sbc-update.'));
+        expect(leftovers).toEqual([]);
+      }
+
+      const logText = fs.readFileSync(path.join(game.state, 'updater.log'), 'utf8');
+      expect(logText).toContain('Missing or invalid manifest SHA-256');
+    } finally {
+      fs.rmSync(game.root, { recursive: true, force: true });
+    }
+  });
+
+  it('uses generic placeholder paths in usage comments without machine-local home paths', () => {
+    const sh = fs.readFileSync(LAUNCHER, 'utf8');
+    expect(sh).not.toMatch(/\/home\/[a-z0-9_-]+/i);
+    expect(sh).toContain('/path/to/sbc-launch.sh');
+  });
+});
+
+describe('Windows launch auto-updater (scripts/sbc-launch.ps1)', () => {
+  const ps1Path = path.resolve(process.cwd(), 'scripts/sbc-launch.ps1');
+  const cmdPath = path.resolve(process.cwd(), 'scripts/sbc-launch.cmd');
+
+  it('keeps cmd wrapper and PowerShell script structure consistent', () => {
+    const cmd = fs.readFileSync(cmdPath, 'utf8');
+    expect(cmd).toContain('sbc-launch.ps1');
+    expect(cmd).toContain('%*');
+
+    const ps1 = fs.readFileSync(ps1Path, 'utf8');
+    expect(ps1).toContain('$DefaultUpdateUrl = "https://rndaom.github.io/deadlock-street-brawl-companion/version.json"');
+    expect(ps1).toContain('$RepoUrlPrefix = "https://github.com/rndaom/deadlock-street-brawl-companion/"');
+    expect(ps1).toContain('$MarkMod = "street-brawl-companion-mod"');
+
+    // Verify balanced curly braces and parentheses outside string literals/comments
+    let depthBrace = 0;
+    let depthParen = 0;
+    let inSingle = false;
+    let inDouble = false;
+    for (const line of ps1.split(/\r?\n/)) {
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i]!;
+        if (inSingle) {
+          if (ch === "'" && line[i + 1] === "'") { i++; continue; }
+          if (ch === "'") inSingle = false;
+          continue;
+        }
+        if (inDouble) {
+          if (ch === '`') { i++; continue; }
+          if (ch === '"') inDouble = false;
+          continue;
+        }
+        if (ch === '#') break;
+        if (ch === "'") { inSingle = true; continue; }
+        if (ch === '"') { inDouble = true; continue; }
+        if (ch === '{') depthBrace++;
+        else if (ch === '}') depthBrace--;
+        else if (ch === '(') depthParen++;
+        else if (ch === ')') depthParen--;
+        expect(depthBrace).toBeGreaterThanOrEqual(0);
+        expect(depthParen).toBeGreaterThanOrEqual(0);
+      }
+    }
+    expect(inSingle).toBe(false);
+    expect(inDouble).toBe(false);
+    expect(depthBrace).toBe(0);
+    expect(depthParen).toBe(0);
+  });
+
+  it('enforces fail-closed SHA-256 verification before installing the downloaded VPK', () => {
+    const ps1 = fs.readFileSync(ps1Path, 'utf8');
+
+    // Must not skip SHA-256 verification behind an optional positive -match guard
+    expect(ps1).not.toMatch(/if\s*\(\s*\$remoteSha\s+-match\s/);
+
+    const formatGuardIdx = ps1.search(/if\s*\(\s*\$remoteSha\s+-notmatch\s+'\^\[0-9a-fA-F\]\{64\}\\z'\s*\)/);
+    expect(formatGuardIdx).toBeGreaterThan(-1);
+
+    const hashIdx = ps1.indexOf('Get-FileHash -Path $tmpVpk -Algorithm SHA256');
+    expect(hashIdx).toBeGreaterThan(formatGuardIdx);
+
+    const mismatchIdx = ps1.indexOf('$gotSha -ne $remoteSha.ToLowerInvariant()');
+    expect(mismatchIdx).toBeGreaterThan(hashIdx);
+
+    const installIdx = ps1.indexOf('Move-Item -Force -Path $tmpVpk -Destination $dstVpk');
+    expect(installIdx).toBeGreaterThan(mismatchIdx);
+
+    const guardBlock = ps1.slice(formatGuardIdx, hashIdx);
+    expect(guardBlock).toContain('exit 0');
+
+    const mismatchBlock = ps1.slice(mismatchIdx, installIdx);
+    expect(mismatchBlock).toContain('exit 0');
+  });
 });
