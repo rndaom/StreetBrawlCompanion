@@ -142,7 +142,7 @@ Add one line to Deadlock's **Launch Options** in Steam and the mod keeps itself 
 - Checks that the file is a real Deadlock pack, carries the mod's marker and matches the published SHA-256 before it replaces anything.
 - Swaps the file in one step, so a failed download never leaves a half-written mod behind.
 - In the game folder it only ever touches its own `pakNN_dir.vpk` and the `addons` lines in `gameinfo.gi`.
-- Want to check by hand? Run `sbc-launch --check`, or `sbc-launch --update-only` to update without starting the game.
+- Want to check by hand? On Linux run `sbc-launch.sh --check`, or `sbc-launch.sh --update-only` to update without starting the game. On Windows use `powershell -File sbc-launch.ps1 -Check` or `-UpdateOnly`.
 </details>
 
 **Launched without it?** When a newer version is out, an `UPDATE` badge appears next to **Street Brawl** in the Escape menu, with buttons to open the release page or copy the link.
