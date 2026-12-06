@@ -1,10 +1,10 @@
 {
-  "version": "0.9.0",
-  "tag": "v0.9.0",
-  "clientVersion": "6894",
+  "version": "0.9.1",
+  "tag": "v0.9.1",
+  "clientVersion": "6897",
   "releaseUrl": "https://github.com/rndaom/deadlock-street-brawl-companion/releases/latest",
   "assetName": "street_brawl_companion_dir.vpk",
-  "downloadUrl": "https://github.com/rndaom/deadlock-street-brawl-companion/releases/download/v0.9.0/street_brawl_companion_dir.vpk",
-  "sha256": "98e4d67324895f1f965e5459307b436b2cedc29b0d9fb3c98d6633b3a23a39d3",
-  "notes": "In-game Street Brawl mod for Deadlock client 6894."
+  "downloadUrl": "https://github.com/rndaom/deadlock-street-brawl-companion/releases/download/v0.9.1/street_brawl_companion_dir.vpk",
+  "sha256": "22775bf1ed8553895429e9d98f35347ca21bfebf94348e9b0ad3755ab1b13834",
+  "notes": "In-game Street Brawl mod for Deadlock client 6897."
 }
