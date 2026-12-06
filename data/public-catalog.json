@@ -1,8 +1,8 @@
 {
-  "clientVersion": "6894",
-  "revision": "11292275",
+  "clientVersion": "6897",
+  "revision": "11308769",
   "source": "Community Deadlock API parsing Valve assets; not an official Valve API",
-  "retrievedAt": "2026-12-01T23:08:58.597Z",
+  "retrievedAt": "2026-12-06T23:40:50.249Z",
   "items": [
     {
       "id": "upgrade_active_reload",
@@ -2744,5 +2744,5 @@
     }
   ],
   "liveModelValidated": false,
-  "modelVersion": "descriptive-tags-v1-client-6894"
+  "modelVersion": "descriptive-tags-v1-client-6897"
 }

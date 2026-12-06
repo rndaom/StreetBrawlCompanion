@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
-  "clientVersion": 6894,
-  "sourceRevision": 11292275,
-  "patchDateTime": "2026-12-01T13:06:35",
+  "clientVersion": 6897,
+  "sourceRevision": 11308769,
+  "patchDateTime": "2026-12-04T13:23:09",
   "patchTimeZone": null,
   "language": "english",
   "owner": "Community Deadlock API parsing Valve assets; not an official Valve API",
-  "sourceArchive": "catalog-sources/client-6894-87b44a6dcd743d95",
+  "sourceArchive": "catalog-sources/client-6897-1c3c8fc158e77a19",
   "sources": [
     {
       "name": "openapi",
       "url": "https://api.deadlock-api.com/openapi.json",
-      "retrievedAt": "2026-12-01T23:08:58.012Z",
-      "bytes": 550772,
-      "sha256": "92d1e847ce148e5265c7f5783be05b20f11a3dc852d2d769e72a0469f1aeef85",
+      "retrievedAt": "2026-12-06T23:40:49.737Z",
+      "bytes": 550459,
+      "sha256": "8bb10d3e5da17e9691f02878fb5a95b89c10b4c20e2562ea728030ad28e47ada",
       "cacheAgeSeconds": null,
       "lastModified": null,
       "cacheControl": null,
@@ -21,10 +21,10 @@
     },
     {
       "name": "steam-info",
-      "url": "https://api.deadlock-api.com/v1/assets/steam-info?client_version=6894",
-      "retrievedAt": "2026-12-01T23:08:58.218Z",
+      "url": "https://api.deadlock-api.com/v1/assets/steam-info?client_version=6897",
+      "retrievedAt": "2026-12-06T23:40:49.923Z",
       "bytes": 253,
-      "sha256": "9bfd042c94d1df4b8dc5433d5c524fc0a587397eedbb801a3fa43787f9abe9d3",
+      "sha256": "603a8f060fda8810e9fa73671781f3e7b7a3f772b1375606f43e8bb0902c0294",
       "cacheAgeSeconds": null,
       "lastModified": null,
       "cacheControl": "public, max-age=3600, stale-while-revalidate=7200, stale-if-error=172800",
@@ -32,8 +32,8 @@
     },
     {
       "name": "items",
-      "url": "https://api.deadlock-api.com/v1/assets/items?language=english&client_version=6894",
-      "retrievedAt": "2026-12-01T23:08:58.597Z",
+      "url": "https://api.deadlock-api.com/v1/assets/items?language=english&client_version=6897",
+      "retrievedAt": "2026-12-06T23:40:50.249Z",
       "bytes": 6475893,
       "sha256": "540bd86c4d6e3f184ceeb1f60e10d884814076cc8bd5a8ed696d23ac7e26bb44",
       "cacheAgeSeconds": null,
@@ -43,8 +43,8 @@
     },
     {
       "name": "heroes",
-      "url": "https://api.deadlock-api.com/v1/assets/heroes?language=english&client_version=6894",
-      "retrievedAt": "2026-12-01T23:08:58.475Z",
+      "url": "https://api.deadlock-api.com/v1/assets/heroes?language=english&client_version=6897",
+      "retrievedAt": "2026-12-06T23:40:50.141Z",
       "bytes": 1245705,
       "sha256": "2ec3f88488cdd06eaf16b2ccc82a56e7d5cb3b97ab83f80e85632482b1db62cb",
       "cacheAgeSeconds": null,
@@ -54,8 +54,8 @@
     },
     {
       "name": "generic-data",
-      "url": "https://api.deadlock-api.com/v1/assets/generic-data?language=english&client_version=6894",
-      "retrievedAt": "2026-12-01T23:08:58.479Z",
+      "url": "https://api.deadlock-api.com/v1/assets/generic-data?language=english&client_version=6897",
+      "retrievedAt": "2026-12-06T23:40:50.166Z",
       "bytes": 25246,
       "sha256": "d4e094b2c232beb834de4cdecac9c6a870c87d930092ac5584f73f58b1ff7dc9",
       "cacheAgeSeconds": null,
@@ -66,7 +66,7 @@
   ],
   "catalog": {
     "file": "public-catalog.json",
-    "sha256": "e3c79e8dfb64e42e7149ab27aac511ae348cecb63df71f0b6728012e860e097b",
+    "sha256": "8659babf30f8c5e38e118fdbb554e96c4fd2259f371f9d80f3ae9aa075c4f908",
     "bytes": 93016
   },
   "counts": {
@@ -333,7 +333,7 @@
     "Valve owns game text and assets. This same-machine bundle makes no redistribution-rights claim."
   ],
   "researchPins": {
-    "steamTrackingCommit": "8de0b7c31084164b89ad4b3fbdc533145e224abb",
+    "steamTrackingCommit": "39b80b69e0c36139faef4cceb71abf2f9303db44",
     "apiSourceCommit": "f6e1974d45af3ccebe0f36324ea22e1e12990ff3",
     "note": "Reviewed research source commits; these do not authenticate the mutable provider response."
   }

@@ -17,7 +17,7 @@ const scoreAt = (advice: StreetBrawlAdvice, position: number) => advice.ranked.f
 
 // Active (a button to press) in the pinned item facts: Heroic Aura, Alchemical Fire, Decay and the four owned below.
 // Not active: Burst Fire, Mystic Slow (upgrade_magic_slow). Express Shot has no pinned facts, so it counts as not active.
-const OWNED_ACTIVE = ['upgrade_arctic_blast', 'upgrade_blood_tribute', 'upgrade_capacitor', 'upgrade_cold_front'];
+const OWNED_ACTIVE = ['upgrade_arctic_blast', 'upgrade_blood_tribute', 'upgrade_rescue_beam', 'upgrade_cold_front'];
 const mixed = () => [offer('upgrade_dps_aura', 0), offer('upgrade_bulletshredimbue', 1), offer('upgrade_burst_fire', 2)];
 const allActive = () => [offer('upgrade_dps_aura', 0), offer('upgrade_thermal_detonator', 1), offer('upgrade_rupture', 2)];
 

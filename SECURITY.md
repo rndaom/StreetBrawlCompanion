@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-Only the latest release on the `0.9.x` line (currently `v0.9.0`) is supported. The retired standalone desktop application (`v0.8.0` and earlier) is unmaintained.
+Only the latest release on the `0.9.x` line (currently `v0.9.1`) is supported. The retired standalone desktop application (`v0.8.0` and earlier) is unmaintained.
 
 ## Reporting a Vulnerability
 
