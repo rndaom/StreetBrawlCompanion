@@ -157,20 +157,20 @@ Press **Escape** and open **Street Brawl**. Changes are saved between sessions.
   </thead>
   <tbody>
     <tr><th align="left" colspan="3">Draft</th></tr>
-    <tr><td>Enable Companion</td><td>On</td><td>Master switch for every overlay.</td></tr>
-    <tr><td>Max Active Items</td><td>Any</td><td>Caps how many active items (ones with a button to press) it recommends: 0 to 3, or Any.</td></tr>
-    <tr><td>Re-roll Callouts</td><td>On</td><td>Flags the draft when a re-roll beats all three cards.</td></tr>
-    <tr><td>Advice Detail</td><td>Full</td><td>How much explanation sits beside the cards: Full, Compact or Pick Only.</td></tr>
-    <tr><td>Everyone's Items</td><td>On</td><td>Shows every player's items under the top bar while you draft.</td></tr>
+    <tr><td>Enable&nbsp;Companion</td><td>On</td><td>Master switch for every overlay.</td></tr>
+    <tr><td>Max&nbsp;Active&nbsp;Items</td><td>Any</td><td>Caps how many active items (ones with a button to press) it recommends: 0 to 3, or Any.</td></tr>
+    <tr><td>Re-roll&nbsp;Callouts</td><td>On</td><td>Flags the draft when a re-roll beats all three cards.</td></tr>
+    <tr><td>Advice&nbsp;Detail</td><td>Full</td><td>How much explanation sits beside the cards: Full, Compact or Pick Only.</td></tr>
+    <tr><td>Everyone's&nbsp;Items</td><td>On</td><td>Shows every player's items under the top bar while you draft.</td></tr>
     <tr><th align="left" colspan="3">Abilities</th></tr>
-    <tr><td>Tab Upgrade Highlight</td><td>On</td><td>Lights up the next ability and tier when you hold Tab.</td></tr>
-    <tr><td>Unspent AP Reminder</td><td>On</td><td>A small prompt above your AP counter when an upgrade is ready.</td></tr>
-    <tr><td>Draft Ability Chart</td><td>Off</td><td>Adds the 4&times;3 ability upgrade chart to the draft screen.</td></tr>
+    <tr><td>Tab&nbsp;Upgrade&nbsp;Highlight</td><td>On</td><td>Lights up the next ability and tier when you hold Tab.</td></tr>
+    <tr><td>Unspent&nbsp;AP&nbsp;Reminder</td><td>On</td><td>A small prompt above your AP counter when an upgrade is ready.</td></tr>
+    <tr><td>Draft&nbsp;Ability&nbsp;Chart</td><td>Off</td><td>Adds the 4&times;3 ability upgrade chart to the draft screen.</td></tr>
     <tr><th align="left" colspan="3">Look</th></tr>
-    <tr><td>Dim Other Cards</td><td>On</td><td>Steps back the cards you shouldn't take, so the best pick stands out.</td></tr>
+    <tr><td>Dim&nbsp;Other&nbsp;Cards</td><td>On</td><td>Steps back the cards you shouldn't take, so the best pick stands out.</td></tr>
     <tr><td>Animations</td><td>Full</td><td>Motion for card stamps, entrances and pulses: Full, Reduced or Off.</td></tr>
-    <tr><td>UI Scale</td><td>100%</td><td>Size of the companion's text and badges, from 85% to 120%.</td></tr>
-    <tr><td>Console Diagnostics</td><td>Off</td><td>Prints item-tracking reads to the game console as <code>[SBC]</code> lines.</td></tr>
+    <tr><td>UI&nbsp;Scale</td><td>100%</td><td>Size of the companion's text and badges, from 85% to 120%.</td></tr>
+    <tr><td>Console&nbsp;Diagnostics</td><td>Off</td><td>Prints item-tracking reads to the game console as <code>[SBC]</code> lines.</td></tr>
   </tbody>
 </table>
 
