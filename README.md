@@ -42,11 +42,10 @@
 Street Brawl Companion is a Panorama mod: it runs inside Deadlock's own HUD, with no overlay window and nothing to alt-tab to. It reads what the game already shows you and adds the call.
 
 <p align="center">
-  <img src="docs/assets/feature-draft.svg" width="49%" alt="01 Draft advice: the best card is stamped in under 30 ms, with win-rate edges on every card and a call when a re-roll beats all three." />
-  <img src="docs/assets/feature-builds.svg" width="49%" alt="02 Live builds: tracks your items, your team's and the enemy's, plus live bullet and spirit resist, and keeps the picks inside your active-item cap." />
-  <br />
-  <img src="docs/assets/feature-tab.svg" width="49%" alt="03 Tab ability guide: hold Tab and the next upgrade lights up on your own ability bar, with a small reminder when AP is waiting." />
-  <img src="docs/assets/feature-settings.svg" width="49%" alt="04 Escape settings: tune callouts, detail, dimming, animations and UI scale from Escape, Street Brawl. Saved between sessions." />
+  <picture>
+    <source media="(max-width: 700px)" srcset="docs/assets/features-mobile.svg" />
+    <img src="docs/assets/features.svg" width="100%" alt="Four features. 01 Draft advice: the best card is stamped in under 30 ms, with win-rate edges on every card and a call when a re-roll beats all three. 02 Live builds: tracks your items, your team's and the enemy's, plus live bullet and spirit resist, and keeps the picks inside your active-item cap. 03 Tab ability guide: hold Tab and the next upgrade lights up on your own ability bar, with a small reminder when AP is waiting. 04 Escape settings: tune callouts, detail, dimming, animations and UI scale from Escape, Street Brawl, saved between sessions." />
+  </picture>
 </p>
 
 **Also in the box**
@@ -152,20 +151,28 @@ Add one line to Deadlock's **Launch Options** in Steam and the mod keeps itself 
 
 Press **Escape** and open **Street Brawl**. Changes are saved between sessions.
 
-| | Setting | Default | What it does |
-| :-- | :-- | :-- | :-- |
-| **Draft** | Enable Companion | On | Master switch for every overlay. |
-| | Max Active Items | Any | Caps how many active items (ones with a button to press) it recommends: 0 to 3, or Any. |
-| | Re-roll Callouts | On | Flags the draft when a re-roll beats all three cards. |
-| | Advice Detail | Full | How much explanation sits beside the cards: Full, Compact or Pick Only. |
-| | Everyone's Items | On | Shows every player's items under the top bar while you draft. |
-| **Abilities** | Tab Upgrade Highlight | On | Lights up the next ability and tier when you hold Tab. |
-| | Unspent AP Reminder | On | A small prompt above your AP counter when an upgrade is ready. |
-| | Draft Ability Chart | Off | Adds the 4&times;3 ability upgrade chart to the draft screen. |
-| **Look** | Dim Other Cards | On | Steps back the cards you shouldn't take, so the best pick stands out. |
-| | Animations | Full | Motion for card stamps, entrances and pulses: Full, Reduced or Off. |
-| | UI Scale | 100% | Size of the companion's text and badges, from 85% to 120%. |
-| | Console Diagnostics | Off | Prints item-tracking reads to the game console as `[SBC]` lines. |
+<table>
+  <thead>
+    <tr><th align="left">Setting</th><th align="left">Default</th><th align="left">What it does</th></tr>
+  </thead>
+  <tbody>
+    <tr><th align="left" colspan="3">Draft</th></tr>
+    <tr><td>Enable Companion</td><td>On</td><td>Master switch for every overlay.</td></tr>
+    <tr><td>Max Active Items</td><td>Any</td><td>Caps how many active items (ones with a button to press) it recommends: 0 to 3, or Any.</td></tr>
+    <tr><td>Re-roll Callouts</td><td>On</td><td>Flags the draft when a re-roll beats all three cards.</td></tr>
+    <tr><td>Advice Detail</td><td>Full</td><td>How much explanation sits beside the cards: Full, Compact or Pick Only.</td></tr>
+    <tr><td>Everyone's Items</td><td>On</td><td>Shows every player's items under the top bar while you draft.</td></tr>
+    <tr><th align="left" colspan="3">Abilities</th></tr>
+    <tr><td>Tab Upgrade Highlight</td><td>On</td><td>Lights up the next ability and tier when you hold Tab.</td></tr>
+    <tr><td>Unspent AP Reminder</td><td>On</td><td>A small prompt above your AP counter when an upgrade is ready.</td></tr>
+    <tr><td>Draft Ability Chart</td><td>Off</td><td>Adds the 4&times;3 ability upgrade chart to the draft screen.</td></tr>
+    <tr><th align="left" colspan="3">Look</th></tr>
+    <tr><td>Dim Other Cards</td><td>On</td><td>Steps back the cards you shouldn't take, so the best pick stands out.</td></tr>
+    <tr><td>Animations</td><td>Full</td><td>Motion for card stamps, entrances and pulses: Full, Reduced or Off.</td></tr>
+    <tr><td>UI Scale</td><td>100%</td><td>Size of the companion's text and badges, from 85% to 120%.</td></tr>
+    <tr><td>Console Diagnostics</td><td>Off</td><td>Prints item-tracking reads to the game console as <code>[SBC]</code> lines.</td></tr>
+  </tbody>
+</table>
 
 ## FAQ
 
