@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Steam launch auto-updater for Street Brawl Companion.
 # Usage in Steam Launch Options:
-#   /home/random/.local/bin/sbc-launch %command%
+#   /path/to/sbc-launch.sh %command%
 #   (or chained before another wrapper, e.g. sbc-launch /path/to/deadlock-launch %command% -condebug)
 # Standalone CLI:
 #   sbc-launch --check [--game <dir>] [--manifest-url <url>]
@@ -79,10 +79,10 @@ if [ "$INTERNAL" -eq 0 ]; then
   # Keep Steam's runtime LD_LIBRARY_PATH / LD_PRELOAD out of curl/awk, while leaving the
   # final game command's environment completely untouched.
   if [ -n "$hint" ]; then
-    LD_PRELOAD= env -u LD_LIBRARY_PATH -u LD_PRELOAD -u STEAM_RUNTIME \
+    LD_PRELOAD='' env -u LD_LIBRARY_PATH -u LD_PRELOAD -u STEAM_RUNTIME \
       SBC_GAME_HINT="$hint" "$SELF" --internal-update "${uargs[@]}" || true
   else
-    LD_PRELOAD= env -u LD_LIBRARY_PATH -u LD_PRELOAD -u STEAM_RUNTIME \
+    LD_PRELOAD='' env -u LD_LIBRARY_PATH -u LD_PRELOAD -u STEAM_RUNTIME \
       "$SELF" --internal-update "${uargs[@]}" || true
   fi
 
@@ -110,7 +110,11 @@ log_msg() {
       local tail_tmp
       tail_tmp="$(mktemp "$STATE_DIR/.log.XXXXXX" 2>/dev/null || true)"
       if [ -n "$tail_tmp" ]; then
-        tail -n 200 "$LOG_FILE" > "$tail_tmp" 2>/dev/null && mv -f "$tail_tmp" "$LOG_FILE" || rm -f "$tail_tmp"
+        if tail -n 200 "$LOG_FILE" > "$tail_tmp" 2>/dev/null; then
+          mv -f "$tail_tmp" "$LOG_FILE" || rm -f "$tail_tmp"
+        else
+          rm -f "$tail_tmp"
+        fi
       fi
     fi
   fi
@@ -427,14 +431,17 @@ if ! grep -a -q "$MARK_MOD" "$TMP_VPK" 2>/dev/null; then
   exit 0
 fi
 
-if printf '%s' "$REMOTE_SHA" | grep -Eq '^[0-9a-fA-F]{64}$'; then
-  GOT_SHA="$(sha256sum "$TMP_VPK" 2>/dev/null | awk '{print tolower($1)}' || true)"
-  WANT_SHA="$(printf '%s' "$REMOTE_SHA" | tr '[:upper:]' '[:lower:]')"
-  if [ -z "$GOT_SHA" ] || [ "$GOT_SHA" != "$WANT_SHA" ]; then
-    log_msg "SHA-256 mismatch (got $GOT_SHA, expected $WANT_SHA)"
-    say "[sbc-launch] SHA-256 mismatch; keeping existing mod."
-    exit 0
-  fi
+if [ "${#REMOTE_SHA}" -ne 64 ] || ! printf '%s' "$REMOTE_SHA" | LC_ALL=C grep -Eq '^[0-9a-fA-F]{64}$'; then
+  log_msg "Missing or invalid manifest SHA-256 ($REMOTE_SHA)"
+  say "[sbc-launch] Missing or invalid manifest SHA-256; keeping existing mod."
+  exit 0
+fi
+GOT_SHA="$(sha256sum "$TMP_VPK" 2>/dev/null | awk '{print tolower($1)}' || true)"
+WANT_SHA="$(printf '%s' "$REMOTE_SHA" | tr '[:upper:]' '[:lower:]')"
+if [ -z "$GOT_SHA" ] || [ "$GOT_SHA" != "$WANT_SHA" ]; then
+  log_msg "SHA-256 mismatch (got $GOT_SHA, expected $WANT_SHA)"
+  say "[sbc-launch] SHA-256 mismatch; keeping existing mod."
+  exit 0
 fi
 
 mv -f "$TMP_VPK" "$DST_VPK"

@@ -1,0 +1,50 @@
+name: Bug report
+description: Report a bug in the Street Brawl Companion mod or launch auto-updater
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - Linux
+        - Windows
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Mod version & Deadlock client build
+      description: Found in Escape -> Street Brawl or addoninfo.txt
+      placeholder: "e.g. v0.9.0 / client 6894"
+    validations:
+      required: true
+  - type: dropdown
+    id: install_method
+    attributes:
+      label: Install method
+      options:
+        - Manual VPK drop in addons/
+        - Linux launch updater (sbc-launch.sh)
+        - Windows launch updater (sbc-launch.cmd + sbc-launch.ps1)
+        - Built from source (npm run mod:install)
+    validations:
+      required: true
+  - type: input
+    id: other_addons
+    attributes:
+      label: Other addons installed
+      placeholder: "e.g. CompLock HUD++ (pak01-pak07), none"
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe what went wrong and how to reproduce it.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console or updater logs
+      description: Include `[SBC]` console output (if Console Diagnostics is enabled) or `updater.log` lines if relevant. Do not include personal paths or tokens.
+      render: text

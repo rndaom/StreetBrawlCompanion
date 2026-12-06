@@ -248,12 +248,16 @@ try {
       Write-UpdaterLog "Downloaded VPK missing $MarkMod marker"
       exit 0
     }
-    if ($remoteSha -match '^[0-9a-fA-F]{64}$') {
-      $gotSha = (Get-FileHash -Path $tmpVpk -Algorithm SHA256).Hash.ToLowerInvariant()
-      if ($gotSha -ne $remoteSha.ToLowerInvariant()) {
-        Write-UpdaterLog "SHA-256 mismatch (got $gotSha, expected $remoteSha)"
-        exit 0
-      }
+    if ($remoteSha -notmatch '^[0-9a-fA-F]{64}\z') {
+      Write-UpdaterLog "Missing or invalid manifest SHA-256 ($remoteSha)"
+      Write-Status "[sbc-launch] Missing or invalid manifest SHA-256; keeping existing mod."
+      exit 0
+    }
+    $gotSha = (Get-FileHash -Path $tmpVpk -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($gotSha -ne $remoteSha.ToLowerInvariant()) {
+      Write-UpdaterLog "SHA-256 mismatch (got $gotSha, expected $remoteSha)"
+      Write-Status "[sbc-launch] SHA-256 mismatch; keeping existing mod."
+      exit 0
     }
     Move-Item -Force -Path $tmpVpk -Destination $dstVpk
     New-Item -ItemType Directory -Force -Path $StateDir | Out-Null
