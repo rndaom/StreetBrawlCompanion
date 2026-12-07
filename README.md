@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/media/readme-header.png" width="100%" alt="Street Brawl Companion, a Deadlock mod for Street Brawl. The best pick, stamped on the card. Every build, live in the top bar. Free and open source for Windows and Linux, and it updates itself.">
+  <img src="docs/media/readme-header.png" width="100%" alt="Street Brawl Companion: three Deadlock draft cards in a row, the middle weapon card stamped Best pick +3.1 and the other two tagged +0.4 and -1.2, above the name.">
 </p>
 
 <p align="center">
@@ -16,12 +16,12 @@
 
 ## What it does
 
-Street Brawl Companion draws the call right into Deadlock's own HUD while you play Street Brawl. It is a Panorama mod, so there is no overlay window and nothing to alt-tab to: it reads what the game already shows you and adds the answer.
+Street Brawl Companion shows draft picks, builds and ability order inside Deadlock's own HUD while you play Street Brawl. It is a Panorama mod, so there is no overlay window and nothing to alt-tab to: it reads what the game already shows and adds its advice to the same panels.
 
-- **The best card, stamped.** In under 30 ms of a draft opening, the best pick gets a stamp, every card gets its win-rate edge, and the others step back. When a re-roll beats all three cards, it says so.
-- **Why it wins.** A short column beside the cards explains the call with real Street Brawl numbers for your hero, and keeps your picks inside the active-item cap you set.
-- **Everyone's build.** Your items, your team's and the enemy's sit in the top bar, with live bullet and spirit resist for each player.
-- **Your next upgrade.** The ability order shows on the draft screen, and when you hold Tab the next upgrade lights up on your own ability bar, with a nudge when AP is waiting.
+- **Draft pick.** In under 30 ms of a draft opening, the best pick gets a stamp, every card gets its win-rate edge, and the others step back. When a re-roll beats all three cards, it says so.
+- **Pick reasons.** A short column beside the cards explains the call with real Street Brawl numbers for your hero, and keeps your picks inside the active-item cap you set.
+- **Top bar builds.** Your items, your team's and the enemy's sit in the top bar, with live bullet and spirit resist for each player.
+- **Ability order.** The ability order shows on the draft screen, and when you hold Tab the next upgrade lights up on your own ability bar, with a nudge when AP is waiting.
 
 It only reads the game's own HUD panels. It never clicks or buys anything, sends no match data anywhere, and keeps its settings on your PC.
 
@@ -146,7 +146,7 @@ npm test
 npm run mod:install   # build and install into <Deadlock>/game/citadel/addons/
 ```
 
-After a Deadlock patch, `npm run data:refresh` pulls new game data and statistics, and `npm run mod:manifest` updates `docs/version.json` for the release. The Panorama scripts live in `mod/src/`, the scoring and settings in `src/`, and the packager and launchers in `scripts/`. Pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+After a Deadlock patch, `npm run data:refresh` pulls new game data and statistics, and `npm run mod:manifest` updates `docs/version.json` for the release. The Panorama scripts live in `mod/src/`, the scoring and settings in `src/`, and the packager and launchers in `scripts/`. `python3 mod/tools/brand/brand.py` redraws the README banner and the GitHub share card with the game's own fonts. Pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits
 
