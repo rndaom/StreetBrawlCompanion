@@ -3,11 +3,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rndaom/deadlock-street-brawl-companion/releases/latest"><b>Download</b></a> ·
+  <a href="https://github.com/rndaom/StreetBrawlCompanion/releases/latest"><b>Download</b></a> ·
   <a href="#install">Install</a> ·
   <a href="#auto-update">Auto-update</a> ·
   <a href="#settings">Settings</a> ·
-  <a href="https://github.com/rndaom/deadlock-street-brawl-companion/releases">Changelog</a>
+  <a href="https://github.com/rndaom/StreetBrawlCompanion/releases">Changelog</a>
 </p>
 
 <p align="center">
@@ -30,7 +30,7 @@ It only reads the game's own HUD panels. It never clicks or buys anything, sends
 - **Ready for the December 4 patch:** hero and item data and Street Brawl statistics are refreshed for Deadlock client 6897 (44 heroes, 173 items).
 - **Safer auto-updates:** the Steam launch updaters now keep your current version when the published SHA-256 is missing or doesn't match.
 
-Every release is in the [changelog](https://github.com/rndaom/deadlock-street-brawl-companion/releases).
+Every release is in the [changelog](https://github.com/rndaom/StreetBrawlCompanion/releases).
 
 <table>
   <tr>
@@ -60,7 +60,7 @@ You need Deadlock on Windows, or on Linux through Proton.
 
 **By hand:**
 
-1. Download `street_brawl_companion_dir.vpk` from the [latest release](https://github.com/rndaom/deadlock-street-brawl-companion/releases/latest).
+1. Download `street_brawl_companion_dir.vpk` from the [latest release](https://github.com/rndaom/StreetBrawlCompanion/releases/latest).
 2. Copy it into `<Deadlock>/game/citadel/addons/` and rename it to the next free `pakNN_dir.vpk`, for example `pak08_dir.vpk` if `pak01` to `pak07` are taken.
 3. Launch Deadlock and queue for Street Brawl. The companion appears in your first draft.
 
@@ -92,8 +92,8 @@ Delete the mod's `pakNN_dir.vpk` from the `addons` folder. If you set up auto-up
 
 Add one line to Deadlock's **Launch Options** in Steam and the mod keeps itself current. Each time you press **Play** it checks for a new release, swaps in the new file and restores the `addons` lines if a patch removed them. Offline, or anything looks wrong? The game simply starts as normal.
 
-- **Linux:** download [`sbc-launch.sh`](https://github.com/rndaom/deadlock-street-brawl-companion/releases/latest/download/sbc-launch.sh), run `chmod +x sbc-launch.sh`, and set Launch Options to `/path/to/sbc-launch.sh %command%`. Already using a launcher such as CompLock's `deadlock-launch`? Put this one in front: `/path/to/sbc-launch.sh /path/to/deadlock-launch %command%`.
-- **Windows:** download [`sbc-launch.cmd`](https://github.com/rndaom/deadlock-street-brawl-companion/releases/latest/download/sbc-launch.cmd) and [`sbc-launch.ps1`](https://github.com/rndaom/deadlock-street-brawl-companion/releases/latest/download/sbc-launch.ps1) into one folder, and set Launch Options to `"C:\path\to\sbc-launch.cmd" %command%`.
+- **Linux:** download [`sbc-launch.sh`](https://github.com/rndaom/StreetBrawlCompanion/releases/latest/download/sbc-launch.sh), run `chmod +x sbc-launch.sh`, and set Launch Options to `/path/to/sbc-launch.sh %command%`. Already using a launcher such as CompLock's `deadlock-launch`? Put this one in front: `/path/to/sbc-launch.sh /path/to/deadlock-launch %command%`.
+- **Windows:** download [`sbc-launch.cmd`](https://github.com/rndaom/StreetBrawlCompanion/releases/latest/download/sbc-launch.cmd) and [`sbc-launch.ps1`](https://github.com/rndaom/StreetBrawlCompanion/releases/latest/download/sbc-launch.ps1) into one folder, and set Launch Options to `"C:\path\to\sbc-launch.cmd" %command%`.
 
 <details>
 <summary><b>How it keeps you safe</b></summary>
@@ -134,7 +134,7 @@ Press **Escape** and open **Street Brawl**. Changes are saved between sessions.
 
 - **Nothing in your draft?** The companion only runs in Street Brawl, never in 6v6 or while spectating. If **Escape** has no **Street Brawl** entry, the game isn't loading the mod: check the file name, the folder and the `gameinfo.gi` lines under [Install](#install). If the entry is there, make sure **Enable Companion** is on.
 - **Deadlock just patched?** The auto-updater restores the `addons` lines on every launch, and new releases follow game patches. The badge under [Install](#install) shows the client the current release is built for.
-- **Found a bug?** Turn on **Console Diagnostics**, look for `[SBC]` lines in the game console, and [open an issue](https://github.com/rndaom/deadlock-street-brawl-companion/issues/new/choose) with what you see. Security problems go to [SECURITY.md](SECURITY.md), not a public issue.
+- **Found a bug?** Turn on **Console Diagnostics**, look for `[SBC]` lines in the game console, and [open an issue](https://github.com/rndaom/StreetBrawlCompanion/issues/new/choose) with what you see. Security problems go to [SECURITY.md](SECURITY.md), not a public issue.
 
 ## Building from source
 
@@ -152,8 +152,8 @@ After a Deadlock patch, `npm run data:refresh` pulls new game data and statistic
 
 Street Brawl statistics and the hero and item catalog come from [deadlock-api.com](https://deadlock-api.com), and game data files from [SteamTracking's GameTracking-Deadlock](https://github.com/SteamTracking/GameTracking-Deadlock). Built to sit beside CompLock HUD++ without touching its layouts.
 
-<sub>The screenshots are real captures from a Street Brawl match on a pre-release build of 0.9.0. Street Brawl Companion is an unofficial fan-made mod, not affiliated with or endorsed by Valve; Deadlock is a trademark of Valve Corporation. The retired desktop app is kept at tag <a href="https://github.com/rndaom/deadlock-street-brawl-companion/releases/tag/v0.8.0"><code>v0.8.0</code></a>.</sub>
+<sub>The screenshots are real captures from a Street Brawl match on a pre-release build of 0.9.0. Street Brawl Companion is an unofficial fan-made mod, not affiliated with or endorsed by Valve; Deadlock is a trademark of Valve Corporation. The retired desktop app is kept at tag <a href="https://github.com/rndaom/StreetBrawlCompanion/releases/tag/v0.8.0"><code>v0.8.0</code></a>.</sub>
 
 <p align="center">
-  <sub><a href="CONTRIBUTING.md">Contributing</a> · <a href="https://github.com/rndaom/deadlock-street-brawl-companion/releases">Releases</a> · <a href="SECURITY.md">Security</a> · <a href="LICENSE">MIT license</a> · Made by <a href="https://rndaom.com">Random</a></sub>
+  <sub><a href="CONTRIBUTING.md">Contributing</a> · <a href="https://github.com/rndaom/StreetBrawlCompanion/releases">Releases</a> · <a href="SECURITY.md">Security</a> · <a href="LICENSE">MIT license</a> · Made by <a href="https://rndaom.com">Random</a></sub>
 </p>

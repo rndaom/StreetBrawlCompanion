@@ -167,7 +167,7 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
                   value: {
                     version: ur?.version ?? pkgVersion,
                     clientVersion: ur?.clientVersion ?? '6894',
-                    releaseUrl: ur?.releaseUrl ?? 'https://github.com/rndaom/deadlock-street-brawl-companion/releases/latest',
+                    releaseUrl: ur?.releaseUrl ?? 'https://github.com/rndaom/StreetBrawlCompanion/releases/latest',
                     notes: ur?.notes ?? '',
                   },
                 })}`));
@@ -602,7 +602,7 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
       updateReply: {
         version: '9.9.0',
         clientVersion: '9999',
-        releaseUrl: 'https://github.com/rndaom/deadlock-street-brawl-companion/releases/tag/v9.9.0',
+        releaseUrl: 'https://github.com/rndaom/StreetBrawlCompanion/releases/tag/v9.9.0',
         notes: 'Fresh client 9999 stats.',
       },
     });
@@ -629,11 +629,11 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
     settingsPanel.FindChildTraverse('SbcUpdateCopy')!._events.onactivate![0]!();
     expect(env.dispatchedEvents).toContainEqual({
       event: 'ExternalBrowserGoToURL',
-      args: ['https://github.com/rndaom/deadlock-street-brawl-companion/releases/tag/v9.9.0'],
+      args: ['https://github.com/rndaom/StreetBrawlCompanion/releases/tag/v9.9.0'],
     });
     expect(env.dispatchedEvents).toContainEqual({
       event: 'CopyStringToClipboard',
-      args: ['https://github.com/rndaom/deadlock-street-brawl-companion/releases/tag/v9.9.0', ''],
+      args: ['https://github.com/rndaom/StreetBrawlCompanion/releases/tag/v9.9.0', ''],
     });
 
     // 2. Same version -> no badge or banner
@@ -657,7 +657,7 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
     vm.runInContext(extractScript('sbc_settings_ui'), envBadUrl.ctx);
     vm.runInContext(extractScript('sbc_draft'), envBadUrl.ctx);
     expect(vm.runInContext('SbcStore.updateInfo().releaseUrl', envBadUrl.ctx)).toBe(
-      'https://github.com/rndaom/deadlock-street-brawl-companion/releases/latest',
+      'https://github.com/rndaom/StreetBrawlCompanion/releases/latest',
     );
 
     // 4. Offline / error checkUpdate -> settings still load & save normally
@@ -699,7 +699,7 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
           version: '1.2.3',
           tag: 'v1.2.3',
           clientVersion: '7000',
-          releaseUrl: 'https://github.com/rndaom/deadlock-street-brawl-companion/releases/latest',
+          releaseUrl: 'https://github.com/rndaom/StreetBrawlCompanion/releases/latest',
           notes: 'New patch support',
         }),
       }),
@@ -729,7 +729,7 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
         version: '1.2.3',
         tag: 'v1.2.3',
         clientVersion: '7000',
-        releaseUrl: 'https://github.com/rndaom/deadlock-street-brawl-companion/releases/latest',
+        releaseUrl: 'https://github.com/rndaom/StreetBrawlCompanion/releases/latest',
         notes: 'New patch support',
       },
     });

@@ -261,7 +261,7 @@ var SbcSettingsMenu = (function () {
     if (ok(openUpdateBtn)) {
       openUpdateBtn.SetPanelEvent("onactivate", function () {
         var info = typeof SbcStore !== "undefined" && SbcStore.updateInfo ? SbcStore.updateInfo(root) : null;
-        var url = (info && info.releaseUrl) || "https://github.com/rndaom/deadlock-street-brawl-companion/releases/latest";
+        var url = (info && info.releaseUrl) || "https://github.com/rndaom/StreetBrawlCompanion/releases/latest";
         try { $.DispatchEvent("ExternalBrowserGoToURL", url); } catch (e) {}
         setStatus("Opened GitHub Releases", false);
       });
@@ -270,7 +270,7 @@ var SbcSettingsMenu = (function () {
     if (ok(copyUpdateBtn)) {
       copyUpdateBtn.SetPanelEvent("onactivate", function () {
         var info = typeof SbcStore !== "undefined" && SbcStore.updateInfo ? SbcStore.updateInfo(root) : null;
-        var url = (info && info.releaseUrl) || "https://github.com/rndaom/deadlock-street-brawl-companion/releases/latest";
+        var url = (info && info.releaseUrl) || "https://github.com/rndaom/StreetBrawlCompanion/releases/latest";
         try { $.DispatchEvent("CopyStringToClipboard", url, ""); } catch (e) {}
         var copyLbl = panel.FindChildTraverse("SbcUpdateCopyLabel");
         if (ok(copyLbl)) {

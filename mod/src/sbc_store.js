@@ -7,12 +7,12 @@
 var SbcStore = (function () {
   "use strict";
 
-  var URL = "https://rndaom.github.io/deadlock-street-brawl-companion/store.html";
+  var URL = "https://rndaom.github.io/StreetBrawlCompanion/store.html";
   var KEY = "settings";
   var SESSION_ATTR = "SbcSettingsSession";
   var UPDATE_ATTR = "SbcUpdateSession";
   var UPDATE_TTL_MS = 30 * 60 * 1000;
-  var REPO_PREFIX = "https://github.com/rndaom/deadlock-street-brawl-companion";
+  var REPO_PREFIX = "https://github.com/rndaom/StreetBrawlCompanion";
   var DEFAULT_RELEASE_URL = REPO_PREFIX + "/releases/latest";
   var TIMEOUT = 8;
   var IDLE = 3;

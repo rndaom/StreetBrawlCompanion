@@ -387,8 +387,8 @@ describe('Windows launch auto-updater (scripts/sbc-launch.ps1)', () => {
     expect(cmd).toContain('%*');
 
     const ps1 = fs.readFileSync(ps1Path, 'utf8');
-    expect(ps1).toContain('$DefaultUpdateUrl = "https://rndaom.github.io/deadlock-street-brawl-companion/version.json"');
-    expect(ps1).toContain('$RepoUrlPrefix = "https://github.com/rndaom/deadlock-street-brawl-companion/"');
+    expect(ps1).toContain('$DefaultUpdateUrl = "https://rndaom.github.io/StreetBrawlCompanion/version.json"');
+    expect(ps1).toContain('$RepoUrlPrefix = "https://github.com/rndaom/StreetBrawlCompanion/"');
     expect(ps1).toContain('$MarkMod = "street-brawl-companion-mod"');
 
     // Verify balanced curly braces and parentheses outside string literals/comments

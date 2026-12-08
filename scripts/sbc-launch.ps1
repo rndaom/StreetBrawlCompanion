@@ -10,8 +10,8 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$DefaultUpdateUrl = "https://rndaom.github.io/deadlock-street-brawl-companion/version.json"
-$RepoUrlPrefix = "https://github.com/rndaom/deadlock-street-brawl-companion/"
+$DefaultUpdateUrl = "https://rndaom.github.io/StreetBrawlCompanion/version.json"
+$RepoUrlPrefix = "https://github.com/rndaom/StreetBrawlCompanion/"
 $MarkMod = "street-brawl-companion-mod"
 $MarkPoc = "street-brawl-companion-poc"
 
