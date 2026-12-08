@@ -68,10 +68,10 @@ interface OfferComparison { offer: ScreenOffer; main: ItemProfile | null; profil
 const READ_QUALITY_MINIMUM = 0.85;
 /** The game lets a player carry four active items, so a preference of four is no limit. */
 const ACTIVE_ITEM_SLOTS = 4;
-const PINNED_CLIENT = '6897';
-const PINNED_REVISION = '11308769';
+const PINNED_CLIENT = '6899';
+const PINNED_REVISION = '11312395';
 /**
- * Extracted from the saved client-6897 Valve-asset snapshot (items SHA-256
+ * Extracted from the saved client-6899 Valve-asset snapshot (items SHA-256
  * 540bd86c4d6e3f184ceeb1f60e10d884814076cc8bd5a8ed696d23ac7e26bb44).
  * Only positive own innate allowlisted properties, without upgrade requirements,
  * negative attributes, or conditional flags are retained. Fixed amounts also
