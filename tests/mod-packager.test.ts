@@ -127,6 +127,7 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
       SetURL(u: string): void; BLoadLayout(path: string, a: boolean, b: boolean): void;
       SetPanelEvent(ev: string, fn: () => void): void; MoveChildBefore(a: FakePanel, b: FakePanel): void;
       FindChildTraverse(id: string): FakePanel | null; FindChildrenWithClassTraverse(c: string): FakePanel[];
+      ClearPropertyFromCode(name: string): void;
     };
     const panelEvents = new Map<FakePanel, Record<string, ((...a: unknown[]) => void)[]>>();
     const unhandled: Record<string, ((...a: unknown[]) => void)[]> = {};
@@ -148,6 +149,13 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
         RemoveAndDeleteChildren: () => { p._kids = []; },
         DeleteAsync: () => { if (p._parent) p._parent._kids = p._parent._kids.filter(x => x !== p); },
         SetImage: () => {}, SetScaling: () => {},
+        // The game clears inline styles by CSS name; margin-top and friends share the "margin" slot.
+        ClearPropertyFromCode: name => {
+          for (const k of Object.keys(p.style)) {
+            const css = k.replace(/[A-Z]/g, c => '-' + c.toLowerCase());
+            if (css === name || (name === 'margin' && css.startsWith('margin-'))) delete p.style[k];
+          }
+        },
         SetURL: u => {
           p._url = u;
           const handlers = panelEvents.get(p)?.HTMLTitle ?? [];
@@ -225,7 +233,7 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
     const card = (name: string, cls: string[] = []) => P('CitadelItemDraftOption', '', cls, [
       P('Panel', 'SbcCardHalo'), L('ItemName', name), P('Panel', 'SbcBadge', [], [L('SbcBadgeText', 'Best pick'), L('SbcBadgeEdge', '')]),
     ]);
-    // Real Deadlock 6891 #hud_signature uses CitadelAbilityIcon wrapping CitadelHudAbilityUpgradePips (single #SbcAbilityMark on Pips!).
+    // Real Deadlock 6891 #hud_signature uses CitadelAbilityIcon wrapping CitadelHudAbilityUpgradePips.
     const sigBtn = (rank: number) => P('CitadelAbilityIcon', '', ['ability_container'], [
       P('CitadelHudAbilityUpgradePips', '', [], [
         P('Panel', 'AbilityUpgradePips', [], [
@@ -233,7 +241,6 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
           P('Panel', 'AbilityUnlock2', rank >= 2 ? ['hasAbilityUpgrade'] : []),
           P('Panel', 'AbilityUnlock3', rank >= 3 ? ['hasAbilityUpgrade'] : []),
         ]),
-        P('Panel', 'SbcAbilityMark', [], [L('SbcAbilityMarkText', '')]),
       ]),
     ]);
     const modIcon = (cls: string[]) => P('CitadelModIcon', '', [...cls], [
@@ -259,8 +266,7 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
     const roundLbl = L('', 'ROUND 2');
     const sbcTree = P('Panel', 'Sbc', [], [
       P('Panel', 'SbcLeft', [], [
-        L('SbcVerb', ''), L('SbcItem', ''), L('SbcAlt', ''), L('SbcReason', ''), P('Panel', 'SbcReasons'),
-        P('Panel', 'SbcBuildSection', ['SbcSection'], [P('Panel', 'SbcBuild'), L('SbcBuildNote', '')]),
+        L('SbcItem', ''), L('SbcAlt', ''), L('SbcReason', ''), P('Panel', 'SbcReasons'),
         P('Panel', 'SbcDraftUpdate', ['SbcEmpty'], [P('Panel', 'SbcDraftUpdateDot'), L('SbcDraftUpdateText', '')]),
       ]),
       P('Panel', 'SbcReroll', [], [L('SbcRerollText', 'Recommended')]),
@@ -400,13 +406,18 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
     const advMs = performance.now() - tAdv0;
     expect(advMs).toBeLessThan(80);
     expect(env.draftPanel.BHasClass('SbcOn')).toBe(true);
-    // CompLock-safe top-bar visibility: PlayerNameNWContainer MUST get visibility: "visible"!
+    // Everyone's items: inline styles open each player's item row (sbc.css cannot reach the player panels).
     expect(env.bar.BHasClass('SbcDraft')).toBe(true);
+    expect(env.draftPanel.BHasClass('SbcTopItems')).toBe(true);
     const hazeNw = env.enemyHaze.FindChildTraverse('PlayerNameNWContainer')!;
+    const hazeMods = env.enemyHaze.FindChildTraverse('PlayerModsContainer')!;
+    const hazeStats = env.enemyHaze.FindChildTraverse('PlayerStatDetails')!;
     expect(hazeNw.style.visibility).toBe('visible');
-    expect(hazeNw.style.worldBlur).toBe('none');
-    // Both own passive (Restorative Shot) AND active (Fleetfoot) items populated into #SbcBuild; empty/NoAbility skipped!
-    expect(env.draftPanel.FindChildTraverse('SbcBuild')!.GetChildCount()).toBe(2);
+    expect(hazeNw.style.opacity).toBe('1');
+    expect(hazeStats.style.visibility).toBe('collapse');
+    expect(hazeMods.style.marginTop).toBe('140px');
+    expect(env.enemyHaze.style.height).toBe('340px');
+    // Own passive (Restorative Shot) and active (Fleetfoot) items are read; empty/NoAbility slots are skipped.
     // Hidden "?" enemy weapon icon excluded (0W/6S/0V) and negative -15% bullet resist averaged with 33% -> +9% (NOT +24%!)
     const probeLog = env.logs.find(l => l.includes('enemyBar='))!;
     expect(probeLog).toContain('own=[Restorative Shot, Fleetfoot]');
@@ -416,15 +427,19 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
     // Draft ability chart collapsed by default (since Tab guidance is on!)
     expect(env.draftPanel.FindChildTraverse('SbcRight')!.BHasClass('SbcEmpty')).toBe(true);
 
-    // 3. Close draft: top-bar inline visibility restored cleanly, AP reminder shows outside Tab when AP=2
+    // 3. Close draft: the class comes off, AP reminder shows outside Tab when AP=2
     env.setCards([]);
     env.fireGlobal('gItemDraftOpen', false);
     expect(env.bar.BHasClass('SbcDraft')).toBe(false);
-    expect(hazeNw.style.visibility).toBeNull();
+    // Every inline style is handed back to the game's CSS, so Tab shows names and stats again.
+    for (const p of [env.enemyHaze, hazeNw, hazeMods, hazeStats]) expect(p.style).toEqual({});
     const nudgeHost = env.abilitiesContainer.FindChildTraverse('SbcApNudgeHost');
     expect(nudgeHost).not.toBeNull();
     expect(nudgeHost!.BHasClass('SbcShow')).toBe(true);
-    expect(nudgeHost!.FindChildTraverse('SbcApNudgeText')!.text).toContain('HOLD TAB');
+    const nudgeText = nudgeHost!.FindChildTraverse('SbcApNudgeText')!.text;
+    expect(nudgeText).toMatch(/^(UPGRADE|SPEND) /);
+    // The game's own banner already says "HOLD TAB"; the reminder does not repeat it.
+    expect(nudgeText).not.toContain('HOLD TAB');
 
     // 4. Press Tab (gScoreboardOpen): AP nudge hides, ability column & tier pill highlight, AND hovered tooltip captured from WindowRoot -> #TooltipManager!
     env.modTooltip.visible = true;
@@ -432,9 +447,9 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
     expect(nudgeHost!.BHasClass('SbcShow')).toBe(false);
     const highlighted = env.sigButtons.filter(b => b.BHasClass('SbcUpgradeNext'));
     expect(highlighted).toHaveLength(1);
-    const mark = highlighted[0]!.FindChildTraverse('SbcAbilityMark')!;
-    expect(mark.BHasClass('SbcVisible')).toBe(true);
-    expect(mark.FindChildTraverse('SbcAbilityMarkText')!.text).toMatch(/NEXT · \d AP|SAVE · \+\d AP/);
+    const ringed = [1, 2, 3].map(t => highlighted[0]!.FindChildTraverse(`AbilityUnlock${t}`)!)
+      .filter(p => p.BHasClass('SbcTierNext') || p.BHasClass('SbcTierSave'));
+    expect(ringed).toHaveLength(1);
 
     // 4b. At AP == 0 on Tab, tier pill gets neutral brass (SbcTierNeutral), NEVER emerald SbcTierNext!
     env.apLbl.text = '0';
@@ -444,13 +459,19 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
     expect(nextPill!.BHasClass('SbcTierNext')).toBe(false);
     env.apLbl.text = '2';
 
-    // 4c. While dead waiting to respawn (LocalPlayer + Dead), Tab upgrade guide STILL works!
+    // 4c. Dead with the camera on a teammate: the HUD shows that teammate's abilities and AP, so the marks and
+    //     the reminder stay off until we respawn.
     //     While watching a replay (.replay_playback) or pure spectator mode, Tab marks & AP nudge stay off!
-    const localPlayer = env.bar.FindChildTraverse('TeamFriendly')!._kids[0]!;
-    localPlayer.AddClass('Dead');
+    const [localPlayer, allyPlayer] = env.bar.FindChildTraverse('TeamFriendly')!._kids;
+    localPlayer!.AddClass('Dead');
+    allyPlayer!.AddClass('SpectatorTarget');
+    env.fireGlobal('gScoreboardOpen', true);
+    expect(env.sigButtons.some(b => b.BHasClass('SbcUpgradeNext'))).toBe(false);
+    expect(nudgeHost!.BHasClass('SbcShow')).toBe(false);
+    localPlayer!.RemoveClass('Dead');
+    allyPlayer!.RemoveClass('SpectatorTarget');
     env.fireGlobal('gScoreboardOpen', true);
     expect(env.sigButtons.some(b => b.BHasClass('SbcUpgradeNext'))).toBe(true);
-    localPlayer.RemoveClass('Dead');
 
     env.hud.AddClass('replay_playback');
     env.fireGlobal('gScoreboardOpen', true);
@@ -527,12 +548,15 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
     c2.AddClass('selected');
     env2.fireGlobal('gItemDraftOpen', true);
 
-    // Choice 3: Headhunter committed -> Headshot Booster MUST be absorbed (NOT resurrected!)
+    // Choice 3: the next cards arrive a frame before "CHOICE 3 OF 3" does (seen in game). The clicked Headhunter
+    // still counts, and it absorbs Headshot Booster (NOT resurrected!)
     env2.logs.length = 0;
-    env2.countLbl.text = 'CHOICE 3 OF 3';
     env2.setCards([env2.card('Rapid Rounds', ['isWeapon']), env2.card('Sprint Boots', ['isArmor']), env2.card('Extra Spirit', ['isTech'])]);
     env2.fireGlobal('gItemDraftOpen', true);
-    const choice3Log = env2.logs.find(l => l.includes('own=['))!;
+    env2.countLbl.text = 'CHOICE 3 OF 3';
+    env2.fireGlobal('gItemDraftOpen', true);
+    const choice3Log = env2.logs.filter(l => l.includes('own=[')).pop()!;
+    expect(choice3Log).toContain('draft=R1C3');
     expect(choice3Log).toContain('own=[Headhunter]');
     expect(choice3Log).not.toContain('Headshot Booster');
 
@@ -544,6 +568,73 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
     env2.fireGlobal('gItemDraftOpen', true);
     const rematchLog = env2.logs.find(l => l.includes('own=['))!;
     expect(rematchLog).toContain('own=[]');
+
+    // Drafts skipped in earlier rounds queue up: "CHOICE 6 OF 8" is this round's first choice, and every pick in the queue still counts.
+    env2.logs.length = 0;
+    env2.roundLbl.text = 'ROUND 2';
+    env2.countLbl.text = 'CHOICE 6 OF 8';
+    const q1 = env2.card('Headshot Booster', ['isWeapon']);
+    env2.setCards([q1, env2.card('Extra Charge', ['isTech']), env2.card('Healing Rite', ['isArmor'])]);
+    env2.fireGlobal('gItemDraftOpen', true);
+    expect(env2.logs.find(l => l.includes('own=['))!).toContain('draft=R2C1');
+    q1.AddClass('selected');
+    env2.fireGlobal('gItemDraftOpen', true);
+    env2.logs.length = 0;
+    env2.countLbl.text = 'CHOICE 8 OF 8';
+    env2.setCards([env2.card('Rapid Rounds', ['isWeapon']), env2.card('Sprint Boots', ['isArmor']), env2.card('Mystic Burst', ['isTech'])]);
+    env2.fireGlobal('gItemDraftOpen', true);
+    const queueLog = env2.logs.find(l => l.includes('own=['))!;
+    expect(queueLog).toContain('draft=R2C3');
+    expect(queueLog).toContain('Headshot Booster');
+  });
+
+  it.skipIf(!hasVpk)('keeps a bonus item seen once in the HUD after the HUD stops showing it, until an upgrade absorbs it', () => {
+    const env = makeFakePanorama();
+    const passives = env.abilitiesContainer.FindChildTraverse('hud_passive_items')!;
+    passives.RemoveAndDeleteChildren();
+    env.abilitiesContainer.FindChildTraverse('ActiveAbilitiesMenu')!.RemoveAndDeleteChildren();
+    const showPassive = (name: string | null) => {
+      passives.RemoveAndDeleteChildren();
+      if (!name) return;
+      const slot = env.P('Panel', '', ['ability_container'], [env.L('', name, ['ability_name'])]);
+      slot._parent = passives;
+      passives._kids.push(slot);
+    };
+    vm.runInContext(extractScript('sbc_core'), env.ctx);
+    vm.runInContext(extractScript('sbc_store'), env.ctx);
+    vm.runInContext(extractScript('sbc_settings_ui'), env.ctx);
+    vm.runInContext(extractScript('sbc_draft'), env.ctx);
+    vm.runInContext('SbcStore.set(null, { debugProbe: true });', env.ctx);
+    const ownAt = (count: string) => {
+      env.logs.length = 0;
+      env.countLbl.text = count;
+      env.setCards([env.card('Rapid Rounds', ['isWeapon']), env.card('Sprint Boots', ['isArmor']), env.card('Extra Spirit', ['isTech'])]);
+      env.fireGlobal('gItemDraftOpen', true);
+      return env.logs.find(l => l.includes('own=['))!;
+    };
+
+    env.roundLbl.text = 'ROUND 1';
+    showPassive('Headshot Booster');
+    expect(ownAt('CHOICE 1 OF 3')).toContain('own=[Headshot Booster]');
+    // The next pick takes the HUD slot: the bonus item is still owned.
+    showPassive('Extra Charge');
+    const later = ownAt('CHOICE 2 OF 3');
+    expect(later).toContain('Headshot Booster');
+    expect(later).toContain('Extra Charge');
+    // Headhunter absorbs Headshot Booster, so it leaves the list.
+    showPassive('Headhunter');
+    const upgraded = ownAt('CHOICE 3 OF 3');
+    expect(upgraded).toContain('Headhunter');
+    expect(upgraded).not.toContain('Headshot Booster');
+    // Dead, with the camera on a teammate: the HUD shows the teammate's items, which are not ours.
+    const [localPlayer, allyPlayer] = env.bar.FindChildTraverse('TeamFriendly')!._kids;
+    localPlayer!.AddClass('Dead');
+    allyPlayer!.AddClass('SpectatorTarget');
+    showPassive('Tankbuster');
+    env.roundLbl.text = 'ROUND 2';
+    const spectating = ownAt('CHOICE 1 OF 3');
+    expect(spectating).toContain('Headhunter');
+    expect(spectating).not.toContain('Tankbuster');
   });
 
   it.skipIf(!hasVpk)('highlights Tab upgrades when CitadelHudAbilityUpgradePips are siblings of CitadelAbilityIcon (real Deadlock 6891 DOM) and wakes from #AbilitiesContainer StyleClassesChanged', () => {
@@ -557,7 +648,6 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
         env.P('Panel', 'AbilityUnlock2', rank >= 2 ? ['hasAbilityUpgrade'] : []),
         env.P('Panel', 'AbilityUnlock3', rank >= 3 ? ['hasAbilityUpgrade'] : []),
       ]),
-      env.P('Panel', 'SbcAbilityMark', [], [env.L('SbcAbilityMarkText', '')]),
     ]));
     abHolder._kids = [...siblingIcons, ...siblingPips];
     for (const k of abHolder._kids) k._parent = abHolder;
@@ -575,20 +665,28 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
     const markedPipsIdx = siblingPips.findIndex(pp => pp.BHasClass('SbcUpgradeNext'));
     expect(markedIconIdx).toBeGreaterThanOrEqual(0);
     expect(markedPipsIdx).toBe(markedIconIdx);
-    expect(siblingPips[markedPipsIdx]!.FindChildTraverse('SbcAbilityMark')!.BHasClass('SbcVisible')).toBe(true);
-    expect(siblingPips[markedPipsIdx]!.FindChildTraverse('SbcAbilityMarkText')!.text).toMatch(/^NEXT · \d AP$/);
+    const ringedTiers = [1, 2, 3].filter(t => siblingPips[markedPipsIdx]!.FindChildTraverse(`AbilityUnlock${t}`)!.BHasClass('SbcTierNext'));
+    expect(ringedTiers).toHaveLength(1);
 
-    // CompLock-safe top-bar draft layout: expands player height & clears 94px portrait + eye icon with marginTop 120px
+    // Reopening the draft after Tab styles the rows again.
     env.abilitiesContainer.RemoveClass('gScoreboardOpen');
     env.firePanelEvent(env.abilitiesContainer, 'StyleClassesChanged');
     env.setCards([env.card('Headshot Booster', ['isWeapon']), env.card('Extra Health', ['isArmor']), env.card('Extra Spirit', ['isTech'])]);
     env.fireGlobal('gItemDraftOpen', true);
-    expect(env.enemyHaze.style.height).toBe('340px');
-    expect(env.enemyHaze.FindChildTraverse('PlayerModsContainer')!.style.marginTop).toBe('120px');
+    expect(env.bar.BHasClass('SbcDraft')).toBe(true);
+    const mods = env.enemyHaze.FindChildTraverse('PlayerModsContainer')!;
+    expect(mods.style.marginTop).toBe('140px');
+    // Holding Tab during the draft hands the rows back to the game's scoreboard, letting go styles them again.
+    env.abilitiesContainer.AddClass('gScoreboardOpen');
+    env.firePanelEvent(env.abilitiesContainer, 'StyleClassesChanged');
+    expect(mods.style).toEqual({});
+    env.abilitiesContainer.RemoveClass('gScoreboardOpen');
+    env.firePanelEvent(env.abilitiesContainer, 'StyleClassesChanged');
+    expect(mods.style.marginTop).toBe('140px');
     env.setCards([]);
     env.fireGlobal('gItemDraftOpen', false);
-    expect(env.enemyHaze.style.height).toBeNull();
-    expect(env.enemyHaze.FindChildTraverse('PlayerModsContainer')!.style.marginTop).toBeNull();
+    expect(env.bar.BHasClass('SbcDraft')).toBe(false);
+    expect(mods.style).toEqual({});
   });
 
   it.skipIf(!hasVpk)('embeds modVersion in addoninfo.txt & SbcCore, shows backup update banner/badge when newer, validates releaseUrl, and degrades gracefully offline', () => {

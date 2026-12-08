@@ -30,7 +30,7 @@ var SbcSettingsMenu = (function () {
     ],
     ability: [
       { type: "toggle", key: "tabAbilityGuide", title: "Tab Upgrade Highlight", desc: "Highlight the next ability and tier pill when holding Tab." },
-      { type: "toggle", key: "apReminder", title: "Unspent AP Reminder", desc: "Compact prompt above your AP counter when an upgrade is ready." },
+      { type: "toggle", key: "apReminder", title: "Unspent AP Reminder", desc: "Name the next upgrade above your ability bar while AP is unspent." },
       { type: "toggle", key: "draftAbilityChart", title: "Draft Ability Chart", desc: "Also show the 4x3 ability upgrade chart during drafts." }
     ],
     look: [
@@ -177,16 +177,6 @@ var SbcSettingsMenu = (function () {
     }
   }
 
-  function fadeEscapeChrome(hide) {
-    var menu = findEscapeMenu();
-    if (!ok(menu)) return;
-    var left = menu.FindChildTraverse("LeftStripe");
-    if (ok(left)) {
-      left.style.opacity = hide ? "0" : null;
-      left.style.visibility = hide ? "collapse" : null;
-    }
-  }
-
   function syncUpdate() {
     var info = typeof SbcStore !== "undefined" && SbcStore.updateInfo ? SbcStore.updateInfo(root) : null;
     var avail = !!(info && info.available);
@@ -195,12 +185,11 @@ var SbcSettingsMenu = (function () {
       menuBadge.style.visibility = avail ? "visible" : "collapse";
     }
     if (!ok(panel)) return;
-    var sub = panel.FindChildTraverse("SbcSettingsSubtitle");
-    if (ok(sub)) {
+    var ver = panel.FindChildTraverse("SbcSettingsVersion");
+    if (ok(ver)) {
       var curVer = (info && info.currentVersion) || (typeof SbcCore !== "undefined" && SbcCore.modVersion) || "";
-      var curClient = (info && info.currentClient) || (typeof SbcCore !== "undefined" && SbcCore.catalogClient) || "";
       if (curVer) {
-        sub.text = "Companion \u00B7 v" + curVer + (curClient && curClient !== "0" ? " \u00B7 Client " + curClient : "");
+        ver.text = "v" + curVer;
       }
     }
     flag(panel, "SbcHasUpdate", avail);
@@ -237,6 +226,9 @@ var SbcSettingsMenu = (function () {
     if (!ok(panel)) return false;
     controls = {};
 
+    // The drawer's own handler stops clicks on its blank space here, so they never reach the
+    // click-outside backdrop behind it.
+    panel.SetPanelEvent("onactivate", function () {});
     var backdrop = host.FindChildTraverse("SbcBackdrop");
     if (ok(backdrop)) {
       backdrop.SetPanelEvent("onactivate", function () { close(); });
@@ -324,11 +316,10 @@ var SbcSettingsMenu = (function () {
     if (typeof SbcStore !== "undefined") {
       SbcStore.hold(true);
       var st = SbcStore.status();
-      setStatus(st.loaded ? "Saved across restarts" : st.error ? "Session only" : "Ready", false);
+      setStatus(st.loaded ? "Saved across restarts" : st.error ? "Saved until you quit" : "Ready", false);
     }
     syncControls();
     syncUpdate();
-    fadeEscapeChrome(true);
     flag(host, "SbcOpen", true);
     flag(panel, "SbcOpen", true);
     watchTimer = cancel(watchTimer);
@@ -338,7 +329,6 @@ var SbcSettingsMenu = (function () {
   function close() {
     shown = false;
     watchTimer = cancel(watchTimer);
-    fadeEscapeChrome(false);
     if (ok(host)) flag(host, "SbcOpen", false);
     if (ok(panel)) flag(panel, "SbcOpen", false);
     if (typeof SbcStore !== "undefined") SbcStore.hold(false);
