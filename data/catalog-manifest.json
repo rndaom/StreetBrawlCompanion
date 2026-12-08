@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
-  "clientVersion": 6897,
-  "sourceRevision": 11308769,
-  "patchDateTime": "2026-12-04T13:23:09",
+  "clientVersion": 6899,
+  "sourceRevision": 11312395,
+  "patchDateTime": "2026-12-06T16:11:27",
   "patchTimeZone": null,
   "language": "english",
   "owner": "Community Deadlock API parsing Valve assets; not an official Valve API",
-  "sourceArchive": "catalog-sources/client-6897-1c3c8fc158e77a19",
+  "sourceArchive": "catalog-sources/client-6899-d52d11c094707aaf",
   "sources": [
     {
       "name": "openapi",
       "url": "https://api.deadlock-api.com/openapi.json",
-      "retrievedAt": "2026-12-06T23:40:49.737Z",
-      "bytes": 550459,
-      "sha256": "8bb10d3e5da17e9691f02878fb5a95b89c10b4c20e2562ea728030ad28e47ada",
+      "retrievedAt": "2026-12-08T02:09:46.089Z",
+      "bytes": 551553,
+      "sha256": "5f52141bf60f6b586d8d5cdb1c1891a4977ad74289eb5bb8183038342a66a570",
       "cacheAgeSeconds": null,
       "lastModified": null,
       "cacheControl": null,
@@ -21,10 +21,10 @@
     },
     {
       "name": "steam-info",
-      "url": "https://api.deadlock-api.com/v1/assets/steam-info?client_version=6897",
-      "retrievedAt": "2026-12-06T23:40:49.923Z",
+      "url": "https://api.deadlock-api.com/v1/assets/steam-info?client_version=6899",
+      "retrievedAt": "2026-12-08T02:09:46.254Z",
       "bytes": 253,
-      "sha256": "603a8f060fda8810e9fa73671781f3e7b7a3f772b1375606f43e8bb0902c0294",
+      "sha256": "761894536862deed78b357ee6cad9fd40b4bec9a367f43b5522caeb8bf2ee0b6",
       "cacheAgeSeconds": null,
       "lastModified": null,
       "cacheControl": "public, max-age=3600, stale-while-revalidate=7200, stale-if-error=172800",
@@ -32,8 +32,8 @@
     },
     {
       "name": "items",
-      "url": "https://api.deadlock-api.com/v1/assets/items?language=english&client_version=6897",
-      "retrievedAt": "2026-12-06T23:40:50.249Z",
+      "url": "https://api.deadlock-api.com/v1/assets/items?language=english&client_version=6899",
+      "retrievedAt": "2026-12-08T02:09:46.639Z",
       "bytes": 6475893,
       "sha256": "540bd86c4d6e3f184ceeb1f60e10d884814076cc8bd5a8ed696d23ac7e26bb44",
       "cacheAgeSeconds": null,
@@ -43,19 +43,19 @@
     },
     {
       "name": "heroes",
-      "url": "https://api.deadlock-api.com/v1/assets/heroes?language=english&client_version=6897",
-      "retrievedAt": "2026-12-06T23:40:50.141Z",
+      "url": "https://api.deadlock-api.com/v1/assets/heroes?language=english&client_version=6899",
+      "retrievedAt": "2026-12-08T02:09:46.310Z",
       "bytes": 1245705,
       "sha256": "2ec3f88488cdd06eaf16b2ccc82a56e7d5cb3b97ab83f80e85632482b1db62cb",
-      "cacheAgeSeconds": null,
+      "cacheAgeSeconds": 9077,
       "lastModified": null,
       "cacheControl": "public, max-age=3600, stale-while-revalidate=7200, stale-if-error=172800",
       "owner": "Community Deadlock API parsing Valve assets; not an official Valve API"
     },
     {
       "name": "generic-data",
-      "url": "https://api.deadlock-api.com/v1/assets/generic-data?language=english&client_version=6897",
-      "retrievedAt": "2026-12-06T23:40:50.166Z",
+      "url": "https://api.deadlock-api.com/v1/assets/generic-data?language=english&client_version=6899",
+      "retrievedAt": "2026-12-08T02:09:46.432Z",
       "bytes": 25246,
       "sha256": "d4e094b2c232beb834de4cdecac9c6a870c87d930092ac5584f73f58b1ff7dc9",
       "cacheAgeSeconds": null,
@@ -66,7 +66,7 @@
   ],
   "catalog": {
     "file": "public-catalog.json",
-    "sha256": "8659babf30f8c5e38e118fdbb554e96c4fd2259f371f9d80f3ae9aa075c4f908",
+    "sha256": "1ff74a9169f7ff59674afedc291d0be556eba250cc2b7f144255f087071b4325",
     "bytes": 93016
   },
   "counts": {
@@ -333,7 +333,7 @@
     "Valve owns game text and assets. This same-machine bundle makes no redistribution-rights claim."
   ],
   "researchPins": {
-    "steamTrackingCommit": "39b80b69e0c36139faef4cceb71abf2f9303db44",
+    "steamTrackingCommit": "741383d8ab9953c63d42ebff59b51ea180805e1f",
     "apiSourceCommit": "f6e1974d45af3ccebe0f36324ea22e1e12990ff3",
     "note": "Reviewed research source commits; these do not authenticate the mutable provider response."
   }

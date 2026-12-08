@@ -33,7 +33,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MOD_DIR = path.join(ROOT, 'mod');
 const PKG = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 const MOD_VERSION = String(PKG.version || '0.9.0');
-const REPO_URL = 'https://github.com/rndaom/deadlock-street-brawl-companion';
+const REPO_URL = 'https://github.com/rndaom/StreetBrawlCompanion';
 const VPK_ASSET_NAME = 'street_brawl_companion_dir.vpk';
 const MARK = Buffer.from('street-brawl-companion-mod');
 const LEGACY_MARK = Buffer.from('street-brawl-companion-poc');
@@ -41,7 +41,6 @@ const LEGACY_MARK = Buffer.from('street-brawl-companion-poc');
 const LAYOUTS = {
   draft: 'panorama/layout/citadel_item_draft_panel.vxml_c',
   option: 'panorama/layout/citadel_item_draft_option.vxml_c',
-  topBar: 'panorama/layout/citadel_hud_top_bar.vxml_c',
   abilityBtn: 'panorama/layout/citadel_hud_ability_button.vxml_c',
   abilityPips: 'panorama/layout/citadel_hud_ability_upgrade_pips.vxml_c',
   abilityIcon: 'panorama/layout/hud_ability_icon.vxml_c',
@@ -102,10 +101,7 @@ export function draftPanels() {
   return [
     P('Panel', 'Sbc', null, [
       P('Panel', 'SbcLeft', null, [
-        L('SbcVerb'), L('SbcItem'), L('SbcAlt'), L('SbcReason'), P('Panel', 'SbcReasons'),
-        P('Panel', 'SbcBuildSection', 'SbcSection', [
-          title('Your build'), P('Panel', 'SbcBuild'), L('SbcBuildNote', 'SbcNote'),
-        ]),
+        L('SbcItem'), L('SbcAlt'), L('SbcReason'), P('Panel', 'SbcReasons'),
         P('Panel', 'SbcDraftUpdate', 'SbcEmpty', [
           P('Panel', 'SbcDraftUpdateDot'),
           L('SbcDraftUpdateText', null, ''),
@@ -125,10 +121,6 @@ export function optionFirstPanels() {
 
 export function optionLastPanels() {
   return [P('Panel', 'SbcBadge', null, [L('SbcBadgeText', null, 'Best pick'), L('SbcBadgeEdge')])];
-}
-
-export function abilityMarkPanels() {
-  return [P('Panel', 'SbcAbilityMark', null, [L('SbcAbilityMarkText', null, 'NEXT')], { hittestchildren: 'false' })];
 }
 
 export function settingsLayoutAst() {
@@ -152,14 +144,10 @@ export function settingsLayoutAst() {
             P('Panel', 'SbcSettingsHead', null, [
               P('Panel', 'SbcSettingsTitleRow', null, [
                 P('Panel', 'SbcSettingsTitles', null, [
-                  L('SbcSettingsSubtitle', null, 'Companion · Settings'),
                   L('SbcSettingsTitle', null, 'STREET BRAWL'),
                 ]),
                 P('Button', 'SbcSettingsClose', null, [], { hittest: 'true' }),
               ], { hittest: 'true' }),
-              P('Panel', 'SbcSettingsRule', null, [
-                P('Panel', 'SbcRuleLineL', 'SbcRuleLine'), P('Panel', 'SbcRuleGem'), P('Panel', 'SbcRuleLineR', 'SbcRuleLine'),
-              ]),
             ], { hittest: 'true' }),
             P('Panel', 'SbcUpdateBanner', null, [
               P('Panel', 'SbcUpdateHead', null, [
@@ -177,6 +165,7 @@ export function settingsLayoutAst() {
             P('Panel', 'SbcSettingsFoot', null, [
               P('Panel', 'SbcSettingsStatusGem'),
               L('SbcSettingsStatus', null, 'Ready'),
+              L('SbcSettingsVersion', null, ''),
               P('Button', 'SbcSettingsReset', null, [L('SbcSettingsResetLabel', null, 'Reset defaults')], { hittest: 'true' }),
             ], { hittest: 'true' }),
           ], { hittest: 'true' }),
@@ -448,15 +437,10 @@ export async function buildMod(options = {}) {
       last: optionLastPanels(),
       styles: ['sbc'],
     }),
-    [LAYOUTS.topBar]: patchLayout(readStock(LAYOUTS.topBar), 'CitadelHudTopBar', {
-      styles: ['sbc'],
-    }),
     [LAYOUTS.abilityBtn]: patchLayout(readStock(LAYOUTS.abilityBtn), 'CitadelHudAbilityButton', {
-      last: abilityMarkPanels(),
       styles: ['sbc_abilities'],
     }),
     [LAYOUTS.abilityPips]: patchLayout(readStock(LAYOUTS.abilityPips), 'CitadelHudAbilityUpgradePips', {
-      last: abilityMarkPanels(),
       styles: ['sbc_abilities'],
     }),
     [LAYOUTS.abilityIcon]: patchLayout(readStock(LAYOUTS.abilityIcon), 'CitadelAbilityIcon', {

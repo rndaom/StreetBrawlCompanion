@@ -3,15 +3,15 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rndaom/deadlock-street-brawl-companion/releases/latest"><b>Download</b></a> ·
+  <a href="https://github.com/rndaom/StreetBrawlCompanion/releases/latest"><b>Download</b></a> ·
   <a href="#install">Install</a> ·
   <a href="#auto-update">Auto-update</a> ·
   <a href="#settings">Settings</a> ·
-  <a href="https://github.com/rndaom/deadlock-street-brawl-companion/releases">Changelog</a>
+  <a href="https://github.com/rndaom/StreetBrawlCompanion/releases">Changelog</a>
 </p>
 
 <p align="center">
-  <img src="docs/media/draft.jpg" width="960" alt="A Street Brawl draft in Deadlock with the mod on: Bullet Resist Shredder is stamped Best pick +3.1, a column on the left says why it wins on Haze, the other cards carry their own edges, and the ability order sits on the right.">
+  <img src="docs/media/draft.jpg" width="960" alt="A Street Brawl draft on Apollo with the mod on: Torment Pulse is stamped Best pick +8.6, the column on the left says it wins 52% of 128k games and pairs well with your Healbane, the other two cards show -2.4 and +2.9, and every player's items sit under the top bar.">
 </p>
 
 ## What it does
@@ -20,8 +20,8 @@ Street Brawl Companion shows draft picks, builds and ability order inside Deadlo
 
 - **Draft pick.** In under 30 ms of a draft opening, the best pick gets a stamp, every card gets its win-rate edge, and the others step back. When a re-roll beats all three cards, it says so.
 - **Pick reasons.** A short column beside the cards explains the call with real Street Brawl numbers for your hero, and keeps your picks inside the active-item cap you set.
-- **Top bar builds.** Your items, your team's and the enemy's sit in the top bar, with live bullet and spirit resist for each player.
-- **Ability order.** The ability order shows on the draft screen, and when you hold Tab the next upgrade lights up on your own ability bar, with a nudge when AP is waiting.
+- **Everyone's items.** While you draft, every player's items show under their portrait in the top bar, for both teams.
+- **Ability upgrades.** Hold Tab and the next upgrade lights up on your own ability bar. When AP is waiting, a line above the bar names the upgrades to buy. The full upgrade chart on the draft screen is an option in settings.
 
 It only reads the game's own HUD panels. It never clicks or buys anything, sends no match data anywhere, and keeps its settings on your PC.
 
@@ -30,23 +30,27 @@ It only reads the game's own HUD panels. It never clicks or buys anything, sends
 - **Ready for the December 4 patch:** hero and item data and Street Brawl statistics are refreshed for Deadlock client 6897 (44 heroes, 173 items).
 - **Safer auto-updates:** the Steam launch updaters now keep your current version when the published SHA-256 is missing or doesn't match.
 
-Every release is in the [changelog](https://github.com/rndaom/deadlock-street-brawl-companion/releases).
+Every release is in the [changelog](https://github.com/rndaom/StreetBrawlCompanion/releases).
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/media/screen-advice.jpg" alt="The advice column during a draft: Pick, Bullet Resist Shredder, wins 56% of 34k Street Brawl games on Haze, three short reasons, and the card stamped Best pick +3.1">
-      <br><b>Draft advice</b> · the pick, its edge and why
+      <img src="docs/media/screen-advice.jpg" alt="A weak draft on Apollo: the column on the left says Re-roll, or take Opening Rounds, Opening Rounds is tagged Best here -0.5, and the re-roll button is marked Recommended.">
+      <br><b>Re-roll call</b> · when a fresh draft beats all three cards
     </td>
     <td width="50%" valign="top">
-      <img src="docs/media/screen-abilities.jpg" alt="The ability order panel on the draft screen: Sleep Dagger, Smoke Bomb, Fixation and Bullet Dance with the levels to upgrade each, and Next: Fixation (5 AP)">
-      <br><b>Ability order</b> · what to level next, and when
+      <img src="docs/media/screen-abilities.jpg" alt="Your ability bar while holding Tab: the tier I pill of the second ability is lit as the next upgrade, with 6 AP to spend.">
+      <br><b>Tab highlight</b> · the next upgrade on your own ability bar
     </td>
   </tr>
   <tr>
-    <td colspan="2" valign="top">
-      <img src="docs/media/screen-top-bar.jpg" alt="The Deadlock top bar in a Street Brawl fight, with each player's items and bullet and spirit resist under their portrait, for both teams">
-      <br><b>Everyone's items</b> · both teams' builds and resists in the top bar
+    <td width="50%" valign="top">
+      <img src="docs/media/screen-ap-reminder.jpg" alt="Above the ability bar: Spend 12 AP: Riposte I, Riposte II, Flawless Advance I.">
+      <br><b>Unspent AP reminder</b> · the upgrades to buy, in order
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/media/screen-top-bar.jpg" alt="The top bar during a round 3 draft, with each player's items under their portrait for both teams. Enemy items you haven't seen yet show as a question mark.">
+      <br><b>Everyone's items</b> · both teams' builds while you draft
     </td>
   </tr>
 </table>
@@ -54,13 +58,13 @@ Every release is in the [changelog](https://github.com/rndaom/deadlock-street-br
 ## Install
 
 You need Deadlock on Windows, or on Linux through Proton.
-<img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Frndaom.github.io%2Fdeadlock-street-brawl-companion%2Fversion.json&query=%24.clientVersion&label=built%20for%20deadlock%20client&style=flat-square&labelColor=0E100C&color=FFB13D" alt="Deadlock client the current release is built for">
+<img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Frndaom.github.io%2FStreetBrawlCompanion%2Fversion.json&query=%24.clientVersion&label=built%20for%20deadlock%20client&style=flat-square&labelColor=0E100C&color=FFB13D" alt="Deadlock client the current release is built for">
 
 **The easy way:** set up [auto-update](#auto-update) and press **Play**. On the first launch it installs the mod into the next free slot and turns on the `addons` folder for you.
 
 **By hand:**
 
-1. Download `street_brawl_companion_dir.vpk` from the [latest release](https://github.com/rndaom/deadlock-street-brawl-companion/releases/latest).
+1. Download `street_brawl_companion_dir.vpk` from the [latest release](https://github.com/rndaom/StreetBrawlCompanion/releases/latest).
 2. Copy it into `<Deadlock>/game/citadel/addons/` and rename it to the next free `pakNN_dir.vpk`, for example `pak08_dir.vpk` if `pak01` to `pak07` are taken.
 3. Launch Deadlock and queue for Street Brawl. The companion appears in your first draft.
 
@@ -92,8 +96,8 @@ Delete the mod's `pakNN_dir.vpk` from the `addons` folder. If you set up auto-up
 
 Add one line to Deadlock's **Launch Options** in Steam and the mod keeps itself current. Each time you press **Play** it checks for a new release, swaps in the new file and restores the `addons` lines if a patch removed them. Offline, or anything looks wrong? The game simply starts as normal.
 
-- **Linux:** download [`sbc-launch.sh`](https://github.com/rndaom/deadlock-street-brawl-companion/releases/latest/download/sbc-launch.sh), run `chmod +x sbc-launch.sh`, and set Launch Options to `/path/to/sbc-launch.sh %command%`. Already using a launcher such as CompLock's `deadlock-launch`? Put this one in front: `/path/to/sbc-launch.sh /path/to/deadlock-launch %command%`.
-- **Windows:** download [`sbc-launch.cmd`](https://github.com/rndaom/deadlock-street-brawl-companion/releases/latest/download/sbc-launch.cmd) and [`sbc-launch.ps1`](https://github.com/rndaom/deadlock-street-brawl-companion/releases/latest/download/sbc-launch.ps1) into one folder, and set Launch Options to `"C:\path\to\sbc-launch.cmd" %command%`.
+- **Linux:** download [`sbc-launch.sh`](https://github.com/rndaom/StreetBrawlCompanion/releases/latest/download/sbc-launch.sh), run `chmod +x sbc-launch.sh`, and set Launch Options to `/path/to/sbc-launch.sh %command%`. Already using a launcher such as CompLock's `deadlock-launch`? Put this one in front: `/path/to/sbc-launch.sh /path/to/deadlock-launch %command%`.
+- **Windows:** download [`sbc-launch.cmd`](https://github.com/rndaom/StreetBrawlCompanion/releases/latest/download/sbc-launch.cmd) and [`sbc-launch.ps1`](https://github.com/rndaom/StreetBrawlCompanion/releases/latest/download/sbc-launch.ps1) into one folder, and set Launch Options to `"C:\path\to\sbc-launch.cmd" %command%`.
 
 <details>
 <summary><b>How it keeps you safe</b></summary>
@@ -112,6 +116,8 @@ Launched without it? When a newer version is out, an `UPDATE` badge appears next
 
 Press **Escape** and open **Street Brawl**. Changes are saved between sessions.
 
+<img src="docs/media/screen-settings.jpg" width="300" alt="The Street Brawl settings in the Escape menu, Draft tab: Enable Companion, Max Active Items, Re-roll Callouts, Advice Detail and Everyone's Items.">
+
 | Setting | Default | What it does |
 | :-- | :-- | :-- |
 | **Draft** | | |
@@ -122,7 +128,7 @@ Press **Escape** and open **Street Brawl**. Changes are saved between sessions.
 | Everyone's Items | On | Every player's items under the top bar while you draft. |
 | **Abilities** | | |
 | Tab Upgrade Highlight | On | Lights up the next ability and tier when you hold Tab. |
-| Unspent AP Reminder | On | A small prompt above your AP counter when an upgrade is ready. |
+| Unspent AP Reminder | On | Names the next upgrades above your ability bar while AP is waiting. |
 | Draft Ability Chart | Off | Adds the full 4×3 upgrade chart to the draft screen. |
 | **Look** | | |
 | Dim Other Cards | On | Steps back the cards you shouldn't take. |
@@ -134,7 +140,7 @@ Press **Escape** and open **Street Brawl**. Changes are saved between sessions.
 
 - **Nothing in your draft?** The companion only runs in Street Brawl, never in 6v6 or while spectating. If **Escape** has no **Street Brawl** entry, the game isn't loading the mod: check the file name, the folder and the `gameinfo.gi` lines under [Install](#install). If the entry is there, make sure **Enable Companion** is on.
 - **Deadlock just patched?** The auto-updater restores the `addons` lines on every launch, and new releases follow game patches. The badge under [Install](#install) shows the client the current release is built for.
-- **Found a bug?** Turn on **Console Diagnostics**, look for `[SBC]` lines in the game console, and [open an issue](https://github.com/rndaom/deadlock-street-brawl-companion/issues/new/choose) with what you see. Security problems go to [SECURITY.md](SECURITY.md), not a public issue.
+- **Found a bug?** Turn on **Console Diagnostics**, look for `[SBC]` lines in the game console, and [open an issue](https://github.com/rndaom/StreetBrawlCompanion/issues/new/choose) with what you see. Security problems go to [SECURITY.md](SECURITY.md), not a public issue.
 
 ## Building from source
 
@@ -152,8 +158,8 @@ After a Deadlock patch, `npm run data:refresh` pulls new game data and statistic
 
 Street Brawl statistics and the hero and item catalog come from [deadlock-api.com](https://deadlock-api.com), and game data files from [SteamTracking's GameTracking-Deadlock](https://github.com/SteamTracking/GameTracking-Deadlock). Built to sit beside CompLock HUD++ without touching its layouts.
 
-<sub>The screenshots are real captures from a Street Brawl match on a pre-release build of 0.9.0. Street Brawl Companion is an unofficial fan-made mod, not affiliated with or endorsed by Valve; Deadlock is a trademark of Valve Corporation. The retired desktop app is kept at tag <a href="https://github.com/rndaom/deadlock-street-brawl-companion/releases/tag/v0.8.0"><code>v0.8.0</code></a>.</sub>
+<sub>The screenshots are real captures from Street Brawl bot matches. Street Brawl Companion is an unofficial fan-made mod, not affiliated with or endorsed by Valve; Deadlock is a trademark of Valve Corporation. The retired desktop app is kept at tag <a href="https://github.com/rndaom/StreetBrawlCompanion/releases/tag/v0.8.0"><code>v0.8.0</code></a>.</sub>
 
 <p align="center">
-  <sub><a href="CONTRIBUTING.md">Contributing</a> · <a href="https://github.com/rndaom/deadlock-street-brawl-companion/releases">Releases</a> · <a href="SECURITY.md">Security</a> · <a href="LICENSE">MIT license</a> · Made by <a href="https://rndaom.com">Random</a></sub>
+  <sub><a href="CONTRIBUTING.md">Contributing</a> · <a href="https://github.com/rndaom/StreetBrawlCompanion/releases">Releases</a> · <a href="SECURITY.md">Security</a> · <a href="LICENSE">MIT license</a> · Made by <a href="https://rndaom.com">Random</a></sub>
 </p>

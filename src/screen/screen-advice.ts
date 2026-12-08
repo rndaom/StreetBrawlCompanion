@@ -68,10 +68,10 @@ interface OfferComparison { offer: ScreenOffer; main: ItemProfile | null; profil
 const READ_QUALITY_MINIMUM = 0.85;
 /** The game lets a player carry four active items, so a preference of four is no limit. */
 const ACTIVE_ITEM_SLOTS = 4;
-const PINNED_CLIENT = '6897';
-const PINNED_REVISION = '11308769';
+const PINNED_CLIENT = '6899';
+const PINNED_REVISION = '11312395';
 /**
- * Extracted from the saved client-6897 Valve-asset snapshot (items SHA-256
+ * Extracted from the saved client-6899 Valve-asset snapshot (items SHA-256
  * 540bd86c4d6e3f184ceeb1f60e10d884814076cc8bd5a8ed696d23ac7e26bb44).
  * Only positive own innate allowlisted properties, without upgrade requirements,
  * negative attributes, or conditional flags are retained. Fixed amounts also
@@ -504,8 +504,10 @@ function mechanicsNote(item: CatalogItem, facts: BaseFacts | null, traits: Set<s
       : traits.has('spirit-lifesteal') ? 'Spirit lifesteal rewards landing spirit damage.' : null;
   if (leech) return snippets.length ? `${leech} Base stats: ${snippets.slice(0, 2).join(', ')}.` : leech;
   const description = compactDescription(item.description);
-  // A bare label ("Spirit Power.") would only repeat the stat.
-  const label = description.split(/\s+/).length <= 3;
+  // A bare label ("Spirit Power.", "Health Regen; Out of Combat Regen.") would only repeat the stats.
+  const words = (t: string) => t.trim().split(/\s+/).length;
+  const label = words(description) <= 3
+    || (description.includes(';') && description.replace(/\.$/, '').split(';').every(part => words(part) <= 4));
   if (snippets.length && description.length < 75) return `Base stats: ${snippets.slice(0, 2).join(', ')}.${label ? '' : ` ${description}`}`;
   return description || (snippets.length ? `Base stats: ${snippets.slice(0, 2).join(', ')}.` : traitDescription(traits));
 }
@@ -526,7 +528,7 @@ function executionCondition(description: string, facts: BaseFacts | null): strin
   if (/below\s+\d+(?:\.\d+)?%?\s+health/i.test(description)) return 'Some benefits require low health; they are not always active.';
   if (/above\s+\d+(?:\.\d+)?%?\s+health/i.test(description)) return 'Some benefits require staying above its health threshold.';
   if (/dash.jump/i.test(description)) return 'Its bonuses require a dash-jump before the ability.';
-  if (/out\s+of\s+combat/i.test(description)) return 'Regeneration described as out of combat is not constant fight healing.';
+  if (/out\s+of\s+combat/i.test(description)) return 'Part of its regeneration only works out of combat.';
   if (/heavy\s+melee/i.test(description)) return 'Its conditional benefit requires a heavy melee connection.';
   if (/hero\s+dies|after\s+(?:a\s+)?kill|on\s+kill/i.test(description)) return 'Its kill-triggered payoff is conditional.';
   return facts?.active ? 'Requires manual activation and a suitable timing window.' : null;

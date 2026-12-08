@@ -41,7 +41,12 @@
   padding: 2px 16px 12px 14px;
   border-left: 2px solid #D4B47599;
   background-color: gradient( linear, 0% 0%, 100% 0%, from( #0E100CB3 ), color-stop( 0.7, #0E100C59 ), to( #0E100C00 ) );
+  transition-property: opacity;
+  transition-duration: 0.12s;
+  transition-timing-function: ease-out;
 }
+/* Cards are hidden or turning over: drop the previous call until the new cards land. */
+.SbcWait #SbcLeft, .SbcWait #SbcReroll { opacity: 0; }
 .SbcCat_weapon #SbcLeft { border-left: 2px solid #FFB13DB3; }
 .SbcCat_vitality #SbcLeft { border-left: 2px solid #8CE043B3; }
 .SbcCat_spirit #SbcLeft { border-left: 2px solid #D49EFFB3; }
@@ -50,15 +55,6 @@
 .SbcSwapB #SbcLeft { animation-name: SbcSlideInB; animation-duration: 0.2s; animation-timing-function: ease-out; }
 .SbcAnimReduced #SbcLeft, .SbcAnimOff #SbcLeft { animation-name: none; }
 
-#SbcVerb {
-  font-family: block;
-  font-size: 14px;
-  letter-spacing: 3px;
-  color: #D4B475;
-  text-transform: uppercase;
-  white-space: nowrap;
-  text-shadow: 0px 1px 4px 2.0 #0E100C;
-}
 #SbcItem {
   width: 100%;
   height: 48px;
@@ -151,7 +147,6 @@
   margin-top: 4px;
 }
 .SbcSection { width: 100%; flow-children: down; }
-#SbcBuildSection { margin-top: 16px; }
 
 #SbcDraftUpdate {
   width: 100%;
@@ -177,22 +172,6 @@
   text-transform: uppercase;
   color: #FFB13D;
 }
-
-/* your build: item icons on category-colored tiles matching Deadlock's item bar */
-#SbcBuild { width: 100%; flow-children: right-wrap; }
-.SbcTile {
-  width: 38px;
-  height: 38px;
-  margin: 0px 5px 5px 0px;
-  border-radius: 2px;
-  border: 1px solid #0E100C;
-  background-color: #FFEFD7;
-  box-shadow: #0E100CB3 0px 2px 5px 0px;
-}
-.SbcTile Image { width: 100%; height: 100%; }
-.SbcTile.SbcCat_weapon { background-color: gradient( linear, 0% 0%, 0% 100%, from( #E89C2A ), to( #B87414 ) ); }
-.SbcTile.SbcCat_vitality { background-color: gradient( linear, 0% 0%, 0% 100%, from( #84BE2C ), to( #5E901A ) ); }
-.SbcTile.SbcCat_spirit { background-color: gradient( linear, 0% 0%, 0% 100%, from( #B482E2 ), to( #8C5CC0 ) ); }
 
 /* ---- "RECOMMENDED" stamp above Deadlock's Re-Roll button ---- */
 #SbcReroll {
@@ -297,19 +276,9 @@
   text-shadow: 0px 1px 3px 2.0 #0E100C;
 }
 
-/* ---- everyone's items under top bar during draft (included on unconflicted citadel_hud_top_bar) ---- */
-.SbcDraft CitadelHudTopBarPlayer { height: 340px; }
-.SbcDraft #PlayerNameNWContainer { visibility: visible; opacity: 1; height: fit-children; world-blur: none; }
-.SbcDraft #PlayerNameNWContainer .PlayerInfoContainer,
-.SbcDraft #PlayerNameNWContainer CitadelTopBarPlayerDetails,
-.SbcDraft #PlayerNameNWContainer #PlayerAbilitiesContainer { visibility: collapse; }
-.SbcDraft #PlayerModsContainer {
-  margin-top: 120px;
-  ui-scale: 78%;
-  background-color: #0E100CB8;
-  border-radius: 4px;
-  padding: 3px 2px;
-}
+/* Smaller stock draft title while the items show, so it clears the top bar's item rows. */
+.SbcTopItems #DraftTitle { margin-top: 184px; }
+.SbcTopItems #DraftTitle Label { font-size: 60px; }
 
 /* ---- on each draft card (included on citadel_item_draft_option) ---- */
 /* Step passed-over cards back, and restore them fully on hover (preserve stock opacity-mask & transform transitions!) */
@@ -362,8 +331,8 @@
   opacity: 0.75;
 }
 /* Never show mod overlays while cards are hidden, anticipating, or dismissing */
-.hidden #SbcCardHalo, .anticipation #SbcCardHalo, .dismiss #SbcCardHalo,
-.hidden #SbcBadge, .anticipation #SbcBadge, .dismiss #SbcBadge {
+.hidden #SbcCardHalo, .anticipation #SbcCardHalo, .dismiss #SbcCardHalo, .selected #SbcCardHalo,
+.hidden #SbcBadge, .anticipation #SbcBadge, .dismiss #SbcBadge, .selected #SbcBadge {
   opacity: 0;
   animation-name: none;
 }
@@ -385,9 +354,9 @@
   transition-property: opacity;
   transition-duration: 0.16s;
 }
-/* Lift the stamp clear of Bonus! card art (#BonusIndicator at top:30px, #BonusItem1 at y:40px) */
-.hasBonus1 #SbcBadge { margin-top: -12px; }
-.hasBonus1.SbcBest #SbcBadge { margin-top: -18px; }
+/* Bonus! card art sits top-left (#BonusIndicator x:60-160px, #BonusItem1 x:40px): slide the stamp right of it.
+   Lifting it instead pushed it past the option's top edge, where the draft panel clips it. */
+.hasBonus1 #SbcBadge { margin-left: 180px; }
 .SbcBest #SbcBadge, .SbcOther #SbcBadge { opacity: 1; }
 #SbcBadgeText {
   font-family: oracle;

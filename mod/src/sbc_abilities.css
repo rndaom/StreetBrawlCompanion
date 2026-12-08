@@ -1,90 +1,21 @@
 /* Street Brawl Companion: native Tab ability upgrade highlights and unspent AP reminder.
    Included on unconflicted citadel_hud_ability_button, citadel_hud_ability_upgrade_pips,
    hud_ability_icon, and sbc_ap_nudge (zero conflict with CompLock HUD++).
-   Same occult-noir language as the draft overlay and Escape drawer: ink tags, brass hairlines,
-   soul-emerald when an upgrade is affordable, amber when it is worth saving for. */
+   Only the exact tier pill to buy next is marked: a cream ring when affordable, amber when it is worth saving for.
+   The pill already shows its cost, so there is no extra tag. */
 
-/* ---- Floating "NEXT · N AP" / "SAVE · +N AP" tag over the recommended ability column on Tab ---- */
-#SbcAbilityMark {
-  width: fit-children;
-  height: fit-children;
-  visibility: collapse;
-  ignore-parent-flow: true;
-  horizontal-align: center;
-  vertical-align: top;
-  margin-top: -30px;
-  padding: 3px 9px 2px 9px;
-  border-radius: 2px;
-  background-color: #0E100CF2;
-  border: 1px solid #D4B475B3;
-  box-shadow: #0E100CCC 0px 3px 10px 0px;
-  z-index: 60;
-}
-/* CitadelHudAbilityUpgradePips inside #hud_signature runs at ui-scale: 60% inside a clipped #abilities row,
-   so seat the NEXT tag right inside the top lip of the pips box where it is never clipped. */
-CitadelHudAbilities CitadelHudAbilityUpgradePips #SbcAbilityMark {
-  margin-top: 0px;
-  padding: 4px 12px 3px 12px;
-}
-CitadelHudAbilities CitadelHudAbilityUpgradePips #SbcAbilityMarkText {
-  font-size: 18px;
-  letter-spacing: 1.5px;
-}
-#SbcAbilityMark.SbcVisible {
-  visibility: visible;
-  animation-name: SbcMarkIn;
-  animation-duration: 0.16s;
-  animation-timing-function: ease-out;
-}
-.SbcAnimReduced #SbcAbilityMark.SbcVisible, .SbcAnimOff #SbcAbilityMark.SbcVisible {
-  animation-name: none;
-}
-#SbcAbilityMark.SbcAfford {
-  background-color: gradient( linear, 0% 0%, 0% 100%, from( #7EF0B2 ), to( #4DC280 ) );
-  border: 1px solid #0E100C;
-  box-shadow: #62E59B80 0px 0px 14px 0px;
-}
-#SbcAbilityMark.SbcSave {
-  background-color: #0E100CF2;
-  border: 1px solid #FFB13D;
-  box-shadow: #FFB13D40 0px 0px 10px 0px;
-}
-#SbcAbilityMarkText {
-  font-family: block;
-  font-size: 14px;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: #FFEFD7;
-}
-#SbcAbilityMark.SbcAfford #SbcAbilityMarkText {
-  color: #0E100C;
-}
-#SbcAbilityMark.SbcSave #SbcAbilityMarkText {
-  color: #FFB13D;
-}
-
-/* ---- Highlight the recommended ability column when Tab is held ---- */
+/* ---- Let the ring's glow draw past the recommended column's box when Tab is held ---- */
 CitadelHudAbilityButton.SbcUpgradeNext,
 CitadelAbilityIcon.SbcUpgradeNext,
 CitadelHudAbilityUpgradePips.SbcUpgradeNext {
   overflow: noclip;
 }
-CitadelHudAbilityButton.SbcUpgradeCanAfford,
-CitadelAbilityIcon.SbcUpgradeCanAfford,
-CitadelHudAbilityUpgradePips.SbcUpgradeCanAfford {
-  box-shadow: #62E59B5C 0px 0px 18px 0px;
-}
-CitadelHudAbilityButton.SbcUpgradeSave,
-CitadelAbilityIcon.SbcUpgradeSave,
-CitadelHudAbilityUpgradePips.SbcUpgradeSave {
-  box-shadow: #FFB13D40 0px 0px 14px 0px;
-}
 
-/* ---- Ring the exact #AbilityUnlock1..3 tier pill to click next (one-shot flash, no infinite repaint) ---- */
+/* ---- Ring the exact #AbilityUnlock1..3 tier pill to click next (one-shot flash, no infinite repaint).
+   Cream, because the game already paints every affordable pill green. ---- */
 .abilityUpgradeContainer.SbcTierNext {
-  border: 2px solid #62E59B;
-  box-shadow: #62E59BB3 0px 0px 14px 0px;
+  border: 2px solid #FFF7EA;
+  box-shadow: #FFEFD7B3 0px 0px 10px 1px;
   animation-name: SbcTierIn;
   animation-duration: 0.24s;
   animation-timing-function: ease-out;
@@ -95,11 +26,11 @@ CitadelHudAbilityUpgradePips.SbcUpgradeSave {
 }
 .abilityUpgradeContainer.SbcTierSave {
   border: 2px solid #FFB13D;
-  box-shadow: #FFB13D59 0px 0px 10px 0px;
+  box-shadow: #FFB13DA6 0px 0px 10px 1px;
 }
 .abilityUpgradeContainer.SbcTierNeutral {
-  border: 2px solid #D4B475B3;
-  box-shadow: #D4B47540 0px 0px 8px 0px;
+  border: 2px solid #D4B475;
+  box-shadow: #D4B47566 0px 0px 8px 0px;
 }
 
 /* ---- Compact unspent-AP reminder above #hud_signature (outside drafts & Tab) ---- */
@@ -175,8 +106,4 @@ CitadelHudAbilityUpgradePips.SbcUpgradeSave {
 @keyframes 'SbcTierIn' {
   0% { brightness: 1.5; }
   100% { brightness: 1.0; }
-}
-@keyframes 'SbcMarkIn' {
-  0% { opacity: 0; transform: translateY( 4px ); }
-  100% { opacity: 1; transform: translateY( 0px ); }
 }

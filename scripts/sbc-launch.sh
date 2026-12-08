@@ -10,8 +10,8 @@
 set -u
 
 SELF="$(readlink -f "${BASH_SOURCE[0]}")"
-DEFAULT_UPDATE_URL="https://rndaom.github.io/deadlock-street-brawl-companion/version.json"
-REPO_URL_PREFIX="https://github.com/rndaom/deadlock-street-brawl-companion/"
+DEFAULT_UPDATE_URL="https://rndaom.github.io/StreetBrawlCompanion/version.json"
+REPO_URL_PREFIX="https://github.com/rndaom/StreetBrawlCompanion/"
 MARK_MOD="street-brawl-companion-mod"
 MARK_POC="street-brawl-companion-poc"
 
