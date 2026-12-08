@@ -753,8 +753,10 @@
   }
 
   /** True while the HUD shows another hero: when we are dead the camera follows a teammate, and the HUD's item slots,
-   *  abilities and AP follow that hero. The stock top bar marks us Dead and the followed hero SpectatorTarget. */
-  var lastHudView = "";
+   *  abilities and AP follow that hero. The stock top bar marks us Dead and the followed hero SpectatorTarget.
+   *  Dead with the camera still on us (SpectatorTarget on our own panel) leaves the HUD on our hero. */
+  var lastHudView = "", hudOtherAt = 0;
+  var HUD_SETTLE_MS = 2000;
   function hudFollowsOther(side) {
     var dead = has(side.me, "Dead"), other = false;
     for (var i = 0; i < side.friends.length && !other; i++) other = has(side.friends[i], "SpectatorTarget");
@@ -762,7 +764,9 @@
       var view = (dead ? "dead" : "alive") + (has(side.me, "SpectatorTarget") ? ", camera on us" : "") + (other ? ", camera on a teammate" : "");
       if (view !== lastHudView) { lastHudView = view; $.Msg(TAG + "hud view: " + view); }
     }
-    return dead || other;
+    var follows = other || (dead && !has(side.me, "SpectatorTarget"));
+    if (follows) hudOtherAt = Date.now();
+    return follows;
   }
 
   function updateAbilityHud() {
@@ -923,7 +927,7 @@
   function styleBarPlayer(p) {
     var nw = find(p, "PlayerNameNWContainer");
     var mods = find(p, "PlayerModsContainer");
-    if (!ok(nw) || !ok(mods)) return;
+    if (!ok(nw) || !ok(mods)) return false;
     setBarStyle(byClass(nw, "PlayerInfoContainer")[0], "visibility", "collapse");
     setBarStyle(find(nw, "PlayerStatDetails"), "visibility", "collapse");
     setBarStyle(find(nw, "PlayerAbilitiesContainer"), "visibility", "collapse");
@@ -934,6 +938,7 @@
     setBarStyle(nw, "worldBlur", "none");
     setBarStyle(mods, "marginTop", "140px");
     setBarStyle(mods, "uiScale", "72%");
+    return true;
   }
   function markBar(bar, on) {
     var target = on && ok(bar) ? bar : null;
@@ -947,8 +952,8 @@
     var players = byType(target, "CitadelHudTopBarPlayer");
     for (var i = 0; i < players.length; i++) {
       if (barPlayers.indexOf(players[i]) >= 0) continue;
-      barPlayers.push(players[i]);
-      styleBarPlayer(players[i]);
+      // A player whose name or item panels are not built yet is tried again on the next poll.
+      if (styleBarPlayer(players[i])) barPlayers.push(players[i]);
     }
   }
 
@@ -1153,8 +1158,10 @@
     scanRecentPurchases();
     // The HUD shows only some item slots at a time (a bonus item can leave it after the next pick), and Street
     // Brawl has no selling, so an item seen there stays owned for the match unless an upgrade absorbs it.
+    // Because it stays, the HUD is trusted again only a moment after it stops following a teammate: the top bar
+    // classes can clear a frame before the item slots switch back to our hero.
     var hudOwned = readOwnHudItems();
-    if (hudFollowsOther(side)) hudOwned = [];
+    if (hudFollowsOther(side) || Date.now() - hudOtherAt < HUD_SETTLE_MS) hudOwned = [];
     for (var h = 0; h < hudOwned.length; h++) {
       var seen = hudOwned[h];
       if (hudSeen.indexOf(seen) >= 0 || taken.indexOf(seen) >= 0) continue;

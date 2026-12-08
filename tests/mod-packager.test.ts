@@ -472,6 +472,13 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
     allyPlayer!.RemoveClass('SpectatorTarget');
     env.fireGlobal('gScoreboardOpen', true);
     expect(env.sigButtons.some(b => b.BHasClass('SbcUpgradeNext'))).toBe(true);
+    // Dead with the camera still on us: the HUD shows our own hero, so the marks stay.
+    localPlayer!.AddClass('Dead');
+    localPlayer!.AddClass('SpectatorTarget');
+    env.fireGlobal('gScoreboardOpen', true);
+    expect(env.sigButtons.some(b => b.BHasClass('SbcUpgradeNext'))).toBe(true);
+    localPlayer!.RemoveClass('Dead');
+    localPlayer!.RemoveClass('SpectatorTarget');
 
     env.hud.AddClass('replay_playback');
     env.fireGlobal('gScoreboardOpen', true);
@@ -635,6 +642,16 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
     const spectating = ownAt('CHOICE 1 OF 3');
     expect(spectating).toContain('Headhunter');
     expect(spectating).not.toContain('Tankbuster');
+    // Respawned, but the item slots still show the teammate for a moment: nothing is taken from them yet.
+    localPlayer!.RemoveClass('Dead');
+    allyPlayer!.RemoveClass('SpectatorTarget');
+    expect(ownAt('CHOICE 2 OF 3')).not.toContain('Tankbuster');
+    // Once the HUD has settled on our hero, its items are read again.
+    vm.runInContext('(function () { var real = Date.now; Date.now = function () { return real() + 5000; }; })();', env.ctx);
+    showPassive('Extra Charge');
+    const settled = ownAt('CHOICE 3 OF 3');
+    expect(settled).toContain('Extra Charge');
+    expect(settled).not.toContain('Tankbuster');
   });
 
   it.skipIf(!hasVpk)('highlights Tab upgrades when CitadelHudAbilityUpgradePips are siblings of CitadelAbilityIcon (real Deadlock 6891 DOM) and wakes from #AbilitiesContainer StyleClassesChanged', () => {
@@ -668,13 +685,19 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
     const ringedTiers = [1, 2, 3].filter(t => siblingPips[markedPipsIdx]!.FindChildTraverse(`AbilityUnlock${t}`)!.BHasClass('SbcTierNext'));
     expect(ringedTiers).toHaveLength(1);
 
-    // Reopening the draft after Tab styles the rows again.
+    // Reopening the draft after Tab styles the rows again. A player whose item row is not built yet is styled on a
+    // later poll, once it exists.
     env.abilitiesContainer.RemoveClass('gScoreboardOpen');
     env.firePanelEvent(env.abilitiesContainer, 'StyleClassesChanged');
+    const mods = env.enemyHaze.FindChildTraverse('PlayerModsContainer')!;
+    const hazeNw = mods._parent!;
+    hazeNw._kids = hazeNw._kids.filter(k => k !== mods);
     env.setCards([env.card('Headshot Booster', ['isWeapon']), env.card('Extra Health', ['isArmor']), env.card('Extra Spirit', ['isTech'])]);
     env.fireGlobal('gItemDraftOpen', true);
     expect(env.bar.BHasClass('SbcDraft')).toBe(true);
-    const mods = env.enemyHaze.FindChildTraverse('PlayerModsContainer')!;
+    expect(env.enemyHaze.style.height).toBeUndefined();
+    hazeNw._kids.push(mods);
+    env.fireGlobal('gItemDraftOpen', true);
     expect(mods.style.marginTop).toBe('140px');
     // Holding Tab during the draft hands the rows back to the game's scoreboard, letting go styles them again.
     env.abilitiesContainer.AddClass('gScoreboardOpen');
