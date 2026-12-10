@@ -68,11 +68,11 @@ interface OfferComparison { offer: ScreenOffer; main: ItemProfile | null; profil
 const READ_QUALITY_MINIMUM = 0.85;
 /** The game lets a player carry four active items, so a preference of four is no limit. */
 const ACTIVE_ITEM_SLOTS = 4;
-const PINNED_CLIENT = '6899';
-const PINNED_REVISION = '11312395';
+const PINNED_CLIENT = '6905';
+const PINNED_REVISION = '11331222';
 /**
- * Extracted from the saved client-6899 Valve-asset snapshot (items SHA-256
- * 540bd86c4d6e3f184ceeb1f60e10d884814076cc8bd5a8ed696d23ac7e26bb44).
+ * Extracted from the saved client-6905 Valve-asset snapshot (items SHA-256
+ * f8b3e5248f548770d2d3adef7a3043534bec9284653b0f9aff45a1317c6ce223).
  * Only positive own innate allowlisted properties, without upgrade requirements,
  * negative attributes, or conditional flags are retained. Fixed amounts also
  * exclude scaling functions. Explicit Street Brawl values override normal ones.

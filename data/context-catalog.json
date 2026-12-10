@@ -1,105 +1,105 @@
 {
   "schemaVersion": 1,
-  "clientVersion": "6899",
-  "revision": "11312395",
-  "catalogSha256": "1ff74a9169f7ff59674afedc291d0be556eba250cc2b7f144255f087071b4325",
-  "sourceArchive": "catalog-sources/client-6899-d52d11c094707aaf",
+  "clientVersion": "6905",
+  "revision": "11331222",
+  "catalogSha256": "c0f9bfe3f329bc75a05b769a5f4f08dcdd65a5df36a96940bb388555a3ccbf06",
+  "sourceArchive": "catalog-sources/client-6905-f6dd09a210cdcd34",
   "sources": [
     {
       "name": "steam-info",
-      "file": "data/catalog-sources/client-6899-d52d11c094707aaf/steam-info.json",
-      "sha256": "761894536862deed78b357ee6cad9fd40b4bec9a367f43b5522caeb8bf2ee0b6",
-      "url": "https://api.deadlock-api.com/v1/assets/steam-info?client_version=6899"
+      "file": "data/catalog-sources/client-6905-f6dd09a210cdcd34/steam-info.json",
+      "sha256": "7b597a6c66b5e8fa0b53ca991cdd9878340a13ce04947c80ef151a2ec86e8803",
+      "url": "https://api.deadlock-api.com/v1/assets/steam-info?client_version=6905"
     },
     {
       "name": "items",
-      "file": "data/catalog-sources/client-6899-d52d11c094707aaf/items.json",
-      "sha256": "540bd86c4d6e3f184ceeb1f60e10d884814076cc8bd5a8ed696d23ac7e26bb44",
-      "url": "https://api.deadlock-api.com/v1/assets/items?language=english&client_version=6899"
+      "file": "data/catalog-sources/client-6905-f6dd09a210cdcd34/items.json",
+      "sha256": "f8b3e5248f548770d2d3adef7a3043534bec9284653b0f9aff45a1317c6ce223",
+      "url": "https://api.deadlock-api.com/v1/assets/items?language=english&client_version=6905"
     },
     {
       "name": "heroes",
-      "file": "data/catalog-sources/client-6899-d52d11c094707aaf/heroes.json",
+      "file": "data/catalog-sources/client-6905-f6dd09a210cdcd34/heroes.json",
       "sha256": "2ec3f88488cdd06eaf16b2ccc82a56e7d5cb3b97ab83f80e85632482b1db62cb",
-      "url": "https://api.deadlock-api.com/v1/assets/heroes?language=english&client_version=6899"
+      "url": "https://api.deadlock-api.com/v1/assets/heroes?language=english&client_version=6905"
     },
     {
       "name": "generic-data",
-      "file": "data/catalog-sources/client-6899-d52d11c094707aaf/generic-data.json",
-      "sha256": "d4e094b2c232beb834de4cdecac9c6a870c87d930092ac5584f73f58b1ff7dc9",
-      "url": "https://api.deadlock-api.com/v1/assets/generic-data?language=english&client_version=6899"
+      "file": "data/catalog-sources/client-6905-f6dd09a210cdcd34/generic-data.json",
+      "sha256": "7b87800da6c043aeac11201f887f0b739ad9d58c22f28cae2887904ff15e20b9",
+      "url": "https://api.deadlock-api.com/v1/assets/generic-data?language=english&client_version=6905"
     },
     {
       "name": "valve-convars.txt",
-      "file": "data/context-sources/steamtracking-741383d8ab9953c63d42ebff59b51ea180805e1f/convars.txt",
-      "sha256": "af1d9b88676f58aa8a0c60536e6e1c51433b3a1fbeab8e1b8dc7c3946009c949",
-      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/741383d8ab9953c63d42ebff59b51ea180805e1f/DumpSource2/convars.txt"
+      "file": "data/context-sources/steamtracking-37c2518b18fb51058f81f08dbe153e1a8cfa2e63/convars.txt",
+      "sha256": "36830f459b1896b8cddf700f41e2060f544659499a2734d1f1b4876eaebc64f9",
+      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/37c2518b18fb51058f81f08dbe153e1a8cfa2e63/DumpSource2/convars.txt"
     },
     {
       "name": "valve-abilities.vdata",
-      "file": "data/context-sources/steamtracking-741383d8ab9953c63d42ebff59b51ea180805e1f/abilities.vdata",
-      "sha256": "86873cef8d0e4f0e4b1a990e3c103c21578f0c79f7e4aa046bb0abafff7a4615",
-      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/741383d8ab9953c63d42ebff59b51ea180805e1f/game/citadel/pak01_dir/scripts/abilities.vdata"
+      "file": "data/context-sources/steamtracking-37c2518b18fb51058f81f08dbe153e1a8cfa2e63/abilities.vdata",
+      "sha256": "db66b1dd5b11b1a008c2123ade1281c5399348081b45595de82f9e86b8a165dd",
+      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/37c2518b18fb51058f81f08dbe153e1a8cfa2e63/game/citadel/pak01_dir/scripts/abilities.vdata"
     },
     {
       "name": "valve-citadel_hud_ability_upgrade_button.xml",
-      "file": "data/context-sources/steamtracking-741383d8ab9953c63d42ebff59b51ea180805e1f/citadel_hud_ability_upgrade_button.xml",
+      "file": "data/context-sources/steamtracking-37c2518b18fb51058f81f08dbe153e1a8cfa2e63/citadel_hud_ability_upgrade_button.xml",
       "sha256": "3e33eb188e1e63efe13bac9567c644561b3547897de06ef9dbf359be2fe7fe06",
-      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/741383d8ab9953c63d42ebff59b51ea180805e1f/game/citadel/pak01_dir/panorama/layout/citadel_hud_ability_upgrade_button.xml"
+      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/37c2518b18fb51058f81f08dbe153e1a8cfa2e63/game/citadel/pak01_dir/panorama/layout/citadel_hud_ability_upgrade_button.xml"
     },
     {
       "name": "valve-citadel_hud_ability_upgrade_pips.xml",
-      "file": "data/context-sources/steamtracking-741383d8ab9953c63d42ebff59b51ea180805e1f/citadel_hud_ability_upgrade_pips.xml",
+      "file": "data/context-sources/steamtracking-37c2518b18fb51058f81f08dbe153e1a8cfa2e63/citadel_hud_ability_upgrade_pips.xml",
       "sha256": "374c8afa3261a3cdad6f7826f0110bec45a5745862dace86952802ab18a92517",
-      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/741383d8ab9953c63d42ebff59b51ea180805e1f/game/citadel/pak01_dir/panorama/layout/citadel_hud_ability_upgrade_pips.xml"
+      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/37c2518b18fb51058f81f08dbe153e1a8cfa2e63/game/citadel/pak01_dir/panorama/layout/citadel_hud_ability_upgrade_pips.xml"
     },
     {
       "name": "valve-steam.inf",
-      "file": "data/context-sources/steamtracking-741383d8ab9953c63d42ebff59b51ea180805e1f/steam.inf",
-      "sha256": "cd188d51c5e0870f4e1aded246f0b67d9fd0d194c436d75fb2185b3900e533b0",
-      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/741383d8ab9953c63d42ebff59b51ea180805e1f/game/citadel/steam.inf"
+      "file": "data/context-sources/steamtracking-37c2518b18fb51058f81f08dbe153e1a8cfa2e63/steam.inf",
+      "sha256": "cbc7415e4f4ff219540ae290704141db503d4800a61759e6e23fd84204ead145",
+      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/37c2518b18fb51058f81f08dbe153e1a8cfa2e63/game/citadel/steam.inf"
     },
     {
       "name": "installed-steam.inf",
       "file": "data/context-sources/installed-client-6745-11078118/steam.inf",
       "sha256": "39baf9fa7b984073b870ee7e554b1fcb469abcddc4094b7a262d692fb0aa3969",
-      "url": "valve-resource://6899/steam.inf"
+      "url": "valve-resource://6905/steam.inf"
     },
     {
       "name": "installed-ability_upgrade_check_psd.vtex_c",
       "file": "data/context-sources/installed-client-6745-11078118/raw/ability_upgrade_check_psd.vtex_c",
       "sha256": "c5341049cccc2fe2631b221e9d65564c36d508dc666a4f3c543c3221743a2dc1",
-      "url": "valve-resource://6899/panorama/images/hud/ability_upgrade_check_psd.vtex_c"
+      "url": "valve-resource://6905/panorama/images/hud/ability_upgrade_check_psd.vtex_c"
     },
     {
       "name": "installed-hero_ability_pip_psd.vtex_c",
       "file": "data/context-sources/installed-client-6745-11078118/raw/hero_ability_pip_psd.vtex_c",
       "sha256": "fa3188d229869ea781ebfe14aaa69cc3d5f2c586834a778bafdb68c5312e3767",
-      "url": "valve-resource://6899/panorama/images/hud/hero_ability_pip_psd.vtex_c"
+      "url": "valve-resource://6905/panorama/images/hud/hero_ability_pip_psd.vtex_c"
     },
     {
       "name": "installed-hero_ability_pip_empty_psd.vtex_c",
       "file": "data/context-sources/installed-client-6745-11078118/raw/hero_ability_pip_empty_psd.vtex_c",
       "sha256": "9f320cc3b82e83b41d899129d7506a73efb60f72a3d4bbd95eef3d6b7d3c6605",
-      "url": "valve-resource://6899/panorama/images/hud/hero_ability_pip_empty_psd.vtex_c"
+      "url": "valve-resource://6905/panorama/images/hud/hero_ability_pip_empty_psd.vtex_c"
     },
     {
       "name": "installed-ap_icon.vsvg_c",
       "file": "data/context-sources/installed-client-6745-11078118/raw/ap_icon.vsvg_c",
       "sha256": "908504ad8dddc0fe8657cb4d830b8a95a72083fb68ad702bb833bd8a5c087a4c",
-      "url": "valve-resource://6899/panorama/images/hud/ap_icon.vsvg_c"
+      "url": "valve-resource://6905/panorama/images/hud/ap_icon.vsvg_c"
     },
     {
       "name": "installed-spec_icon_png.vtex_c",
       "file": "data/context-sources/installed-client-6745-11078118/raw/spec_icon_png.vtex_c",
       "sha256": "6c708a320da55fd0d3554274e227f6ea39abd290a16c335d8c902ce2f9492937",
-      "url": "valve-resource://6899/panorama/images/hud/spec_icon_png.vtex_c"
+      "url": "valve-resource://6905/panorama/images/hud/spec_icon_png.vtex_c"
     },
     {
       "name": "installed-citadel_hud_top_bar_player.vxml_c",
       "file": "data/context-sources/installed-client-6745-11078118/raw/citadel_hud_top_bar_player.vxml_c",
       "sha256": "032d3756da12107a81c63c8cf577db42bb47fe1fa8bae31eb4d11eb1ea0badb1",
-      "url": "valve-resource://6899/panorama/layout/citadel_hud_top_bar_player.vxml_c"
+      "url": "valve-resource://6905/panorama/layout/citadel_hud_top_bar_player.vxml_c"
     }
   ],
   "heroes": [
@@ -28747,7 +28747,7 @@
       "slot": 1,
       "sourceSlot": "signature2",
       "name": "Stalker's Mark",
-      "description": "Send out a mark that bleeds the first target it hits, dealing spirit damage over time. While the enemy is bleeding you can re-activate Stalker's Mark to instantly appear behind their back.",
+      "description": "Send out a mark that bleeds the first target it hits, dealing spirit damage over time based on their current health. While the enemy is bleeding you can re-activate Stalker's Mark to instantly appear behind their back.",
       "summary": "",
       "iconFile": "abilities/drifter_shadow_mark.png",
       "imageUrl": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/drifter/drifter_stalkersmark.png",
@@ -28935,14 +28935,14 @@
         },
         {
           "name": "DotHealthPercent",
-          "label": "Bleed Damage",
+          "label": "Current Health per second",
           "normalValue": "2.0",
           "streetBrawlValue": null,
           "effectiveValue": "2.0",
           "modeOverride": false,
           "numericValue": 2,
-          "unit": "source",
-          "postfix": "% DPS",
+          "unit": "percent",
+          "postfix": "%",
           "displayUnits": null,
           "section": null,
           "providedPropertyType": null,
@@ -29207,7 +29207,7 @@
               "name": "DotHealthPercent",
               "bonus": 1.5,
               "numericBonus": 1.5,
-              "unit": "source",
+              "unit": "percent",
               "upgradeType": null,
               "scaleStatFilter": null,
               "sourcePointer": "items.json#/402/upgrades/2/property_upgrades/0"
@@ -29235,7 +29235,7 @@
       ],
       "tooltipSections": [
         {
-          "text": "Send out a mark that bleeds the first target it hits, dealing spirit damage over time. While the enemy is bleeding you can re-activate Stalker's Mark to instantly appear behind their back.",
+          "text": "Send out a mark that bleeds the first target it hits, dealing spirit damage over time based on their current health. While the enemy is bleeding you can re-activate Stalker's Mark to instantly appear behind their back.",
           "requiredPropertyUpgrade": null
         },
         {

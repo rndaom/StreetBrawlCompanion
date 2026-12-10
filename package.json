@@ -1,6 +1,6 @@
 {
   "name": "deadlock-street-brawl-companion",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "description": "In-game Deadlock Street Brawl mod for live draft recommendations, team/enemy build tracking, Tab ability upgrade guidance, and Escape-menu settings",
   "author": "Street Brawl Companion",
   "private": true,
