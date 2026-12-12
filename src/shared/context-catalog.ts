@@ -92,6 +92,8 @@ export interface ContextItem {
   /** Relative to the existing offline reader-icons cache. */
   iconFile: string;
   active: boolean | null;
+  baseStats: string;
+  enhancedStats: string;
   properties: ContextProperty[];
   upgrades: ContextUpgradeDefinition[];
   /** Source shop recipe references; no Street Brawl replacement inference. */

@@ -1,10 +1,10 @@
 {
-  "version": "0.9.2",
-  "tag": "v0.9.2",
-  "clientVersion": "6905",
+  "version": "0.9.3",
+  "tag": "v0.9.3",
+  "clientVersion": "6913",
   "releaseUrl": "https://github.com/rndaom/StreetBrawlCompanion/releases/latest",
   "assetName": "street_brawl_companion_dir.vpk",
-  "downloadUrl": "https://github.com/rndaom/StreetBrawlCompanion/releases/download/v0.9.2/street_brawl_companion_dir.vpk",
-  "sha256": "9978d481dbed7cf8864ab4eac77930798cee6b3aec67b2af597250857139775c",
-  "notes": "In-game Street Brawl mod for Deadlock client 6905."
+  "downloadUrl": "https://github.com/rndaom/StreetBrawlCompanion/releases/download/v0.9.3/street_brawl_companion_dir.vpk",
+  "sha256": "287aaae448d36d4fb19e9fdaec3db116e8c6de0a16a099e2d747a0676ffd35c2",
+  "notes": "Updated Street Brawl statistics for client 6913. Inspect bonus items, Enhanced stats and Legendary effects, and see which ability to imbue."
 }

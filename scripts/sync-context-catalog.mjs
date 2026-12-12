@@ -10,7 +10,7 @@ import { verifyStaticContextGlyphs } from './sync-context-glyphs.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUTPUT = 'data/context-catalog.json';
 const PINNED_NAMES = ['steam-info', 'items', 'heroes', 'generic-data'];
-const AUX_COMMIT = '37c2518b18fb51058f81f08dbe153e1a8cfa2e63';
+const AUX_COMMIT = 'f01138fa6ce761352d3e3cc76661d6b9731602ad';
 const AUX_ARCHIVE = `context-sources/steamtracking-${AUX_COMMIT}`;
 function ensure(value, message) { if (!value) throw new Error(message); }
 export function contextHash(bytes) { return createHash('sha256').update(bytes).digest('hex'); }
@@ -80,6 +80,26 @@ function propertiesFor(record, pointer) {
       || Number(property.scale_function?.stat_scale ?? 0) !== 0
       || numeric !== 0 && effective !== property.disable_value;
   }).map(([name, property]) => normalizeContextProperty(name, property, `${pointer}/properties/${name}`));
+}
+// The first item upgrade is the Enhanced roll. Keep the Brawl baseline visible
+// and leave out unlabeled internals, scaling formulas and corruption penalties.
+function draftStats(properties, upgrades) {
+  const base = new Set(), enhanced = new Set();
+  const changes = new Map((upgrades[0]?.properties ?? []).map(change => [change.name, change]));
+  // Changed stats first so the one-line card preview highlights an upgrade.
+  const ordered = [...properties].sort((a, b) => Number(changes.has(b.name)) - Number(changes.has(a.name)));
+  for (const p of ordered) {
+    const change = changes.get(p.name);
+    if (!p.label || p.numericValue === null || (!change && !p.section)) continue;
+    const label = /^(MovementSpeedSlow|SlowPercent)$/.test(p.name) ? 'Move Slow'
+      : p.name === 'FireRateSlow' ? 'Fire Rate Slow' : p.label;
+    const unit = p.unit === 'meters-per-second' || (p.postfix === 'm' && /speed/i.test(label)) ? 'm/s' : p.postfix ?? '';
+    if (p.numericValue) base.add(`${label} ${p.numericValue}${unit}`);
+    if (!change || change.numericBonus === null || change.upgradeType || change.scaleStatFilter) continue;
+    const value = Math.round((p.numericValue + change.numericBonus) * 1000) / 1000;
+    enhanced.add(`${label} ${p.numericValue}→${value}${unit}`);
+  }
+  return { baseStats: [...base].join(' · '), enhancedStats: [...enhanced].join(' · ') };
 }
 function indexRecords(records, name) {
   ensure(Array.isArray(records) && records.length > 0 && records.length <= 1000, `Invalid ${name} source records`);
@@ -173,9 +193,10 @@ export function buildContextCatalog({ catalog, manifest, raw, auxiliary, staticG
     const entry = itemIndex.get(base.id); ensure(entry && String(entry.record.id) === base.numericId && entry.record.type === 'upgrade', 'Item ID mapping mismatch');
     const { record, index } = entry; const pointer = `items.json#/${index}`;
     const components = strings(record.component_items);
+    const properties = propertiesFor(record, pointer), upgrades = upgradesFor(record, pointer, false);
     return { id: base.id, numericId: String(record.id), name: base.name, category: base.category, tier: base.tier, tags: base.tags, description: base.description,
       iconFile: `icons/${base.id}.png`, active: typeof record.is_active_item === 'boolean' ? record.is_active_item : null,
-      properties: propertiesFor(record, pointer), upgrades: upgradesFor(record, pointer, false), componentIds: components.filter(id => selectedIds.has(id)), unresolvedComponentIds: components.filter(id => !selectedIds.has(id)),
+      properties, upgrades, ...draftStats(properties, upgrades), componentIds: components.filter(id => selectedIds.has(id)), unresolvedComponentIds: components.filter(id => !selectedIds.has(id)),
       tooltipSections: (record.tooltip_sections ?? []).flatMap(section => (section.section_attributes ?? []).map(attribute => ({ kind: section.section_type ?? 'unknown', text: readable(attribute.loc_string) })).filter(section => section.text)),
       corruptedProperties: (record.corrupted_info?.property_upgrades ?? []).map((property, position) => propertyUpgrade(property, record, `${pointer}/corrupted_info/property_upgrades/${position}`)),
       corruptedExcludedPenalties: strings(record.corrupted_info?.excluded_penalties), sourcePointer: pointer };

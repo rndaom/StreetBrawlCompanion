@@ -48,7 +48,7 @@ function sameCards(offers: readonly ScreenOffer[], shown: readonly ScreenOffer[]
   const now = ids(offers), before = ids(shown);
   return offers.length === 3 && shown.length === 3 && now.every((id, index) => id !== null && id === before[index]);
 }
-function unconfirmed(offer: ScreenOffer): boolean { return offer.bonusIds === null || offer.variant === 'unknown'; }
+function unconfirmed(offer: ScreenOffer): boolean { return offer.bonusIds === null || !!offer.unreadBonuses || offer.variant === 'unknown'; }
 function details(offer: ScreenOffer | undefined): string {
-  return offer ? JSON.stringify([offer.variant, !!offer.bonusExpected, offer.bonusIds === null ? null : [...offer.bonusIds].sort()]) : '';
+  return offer ? JSON.stringify([offer.variant, !!offer.bonusExpected, offer.unreadBonuses, offer.bonusEnhanced, offer.bonusIds === null ? null : [...offer.bonusIds].sort()]) : '';
 }

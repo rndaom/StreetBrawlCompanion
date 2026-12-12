@@ -1,3 +1,4 @@
+import { itemDetails } from './card-details';
 import { APP_CATALOG } from '../app/catalog';
 import { evaluateScreenOffers, resetDraftMemory, type TeamBuildSummary } from '../screen/screen-advice';
 import type { ScreenOffer } from '../shared/screen-reading';
@@ -21,7 +22,9 @@ export interface ModCard {
   enhanced?: boolean; legendary?: boolean; rare?: boolean;
   /** The card carries a free bonus item (which one is not read unless passed in bonusNames). */
   bonus?: boolean;
+  /** One entry per visible bonus slot. Empty while the icon is unresolved. */
   bonusNames?: readonly string[];
+  bonusEnhanced?: readonly boolean[];
 }
 export interface ModInput {
   /** Left, middle, right. */
@@ -44,6 +47,7 @@ export interface ModInput {
   enemyBuildSummary?: TeamBuildSummary | null;
   allyBuildSummary?: TeamBuildSummary | null;
   round?: number | null; choice?: number | null; rerolls?: number | null;
+  draftAbilityChart?: boolean;
   /** Upgrade tiers (0-3) you have on abilities 1-4, when the mod could read them. */
   abilityRanks?: readonly (number | null)[] | null;
   /** Live unspent ability points read from #APContainer, if available. */
@@ -94,6 +98,10 @@ export interface ModCardAdvice {
   /** Win-rate points above the average card of this draft's tier for this hero; absent without hero data. */
   edge: number | null; percentile: number | null;
   reasons: string[];
+  main: ReturnType<typeof itemDetails> | null;
+  bonuses: ((ReturnType<typeof itemDetails> & { edge: number | null }) | null)[];
+  bonusEdge: number | null;
+  absorbs: string[];
 }
 export interface ModAdvice {
   /** Zero-based position of the card to take, or null when no card could be judged. */
@@ -119,6 +127,7 @@ const key = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '');
 const ITEMS_BY_NAME = new Map(APP_CATALOG.items.map(item => [key(item.name), item]));
 const ITEMS_BY_ID = new Map(APP_CATALOG.items.map(item => [item.id, item]));
 const ITEMS_BY_NUMBER = new Map(APP_CATALOG.items.map(item => [String(item.numericId), item]));
+const ITEMS_BY_ICON = new Map(APP_CATALOG.items.map(item => [gameIcon(item.imageUrl), item]));
 const HEROES_BY_NUMBER = new Map(APP_CATALOG.heroes.map(hero => [String(hero.numericId), hero]));
 const HEROES_BY_ID = new Map(APP_CATALOG.heroes.map(hero => [hero.id, hero]));
 
@@ -192,8 +201,17 @@ export function resolveItem(nameOrId: string | number | null | undefined): { id:
   if (nameOrId === null || nameOrId === undefined) return null;
   const raw = String(nameOrId).trim();
   if (!raw || raw === '0') return null;
-  const item = ITEMS_BY_ID.get(raw) ?? ITEMS_BY_NUMBER.get(raw) ?? ITEMS_BY_NAME.get(key(raw)) ?? null;
+  const path = raw.match(/(?:^|\/)(items\/(?:weapon|spirit|vitality|brawl)\/[a-z0-9_]+?)(?:_psd\.vtex(?:_c)?|\.png|\.psd)$/i);
+  const item = path ? ITEMS_BY_ICON.get(`s2r://panorama/images/${path[1]!.toLowerCase()}_psd.vtex`)
+    : ITEMS_BY_ID.get(raw) ?? ITEMS_BY_NUMBER.get(raw) ?? ITEMS_BY_NAME.get(key(raw));
   return item ? { id: item.id, name: item.name, category: item.category, icon: gameIcon(item.imageUrl) } : null;
+}
+
+/** Lower-tier icons for manually identifying a bonus the HUD could not name. */
+export function bonusOptions(category: string, mainId: string) {
+  const tier = ITEMS_BY_ID.get(mainId)?.tier ?? 5;
+  return APP_CATALOG.items.filter(item => item.category === category && item.tier && item.tier < tier)
+    .sort((a, b) => a.tier! - b.tier!).map(item => ({ name: item.name, icon: gameIcon(item.imageUrl) }));
 }
 
 /** Resolve a hero by numeric id (HeroBadge.heroid) or catalog id (`hero_bebop`). */
@@ -338,19 +356,27 @@ export function advise(input: ModInput): ModAdvice {
   const allyItemRes = resolveItemList(input.allyItemIds, input.allyItemNames, false);
   const ownedIds = ownedRes.resolved.map(item => item.id);
 
-  const cards = input.cards.slice(0, 3).map((card, position) => ({ card, position, item: ITEMS_BY_NAME.get(key(card.name)) ?? null }));
-  const offers: ScreenOffer[] = cards.filter(entry => entry.item !== null).map(({ card, position, item }) => {
-    const absorbsIds = absorbedComponents(item!.id, ownedIds);
-    const knownBonuses = (card.bonusNames ?? [])
-      .map(name => ITEMS_BY_NAME.get(key(name))?.id)
-      .filter((id): id is string => !!id);
-    const bonusIds = knownBonuses.length ? knownBonuses : card.bonus ? null : [];
+  const cards = input.cards.slice(0, 3).map((card, position) => {
+    const item = ITEMS_BY_NAME.get(key(card.name)) ?? null;
+    const bonusNames = card.bonusNames?.length ? card.bonusNames.slice(0, 2) : card.bonus ? [''] : [];
+    const bonuses = bonusNames.map((raw, i) => {
+      const bonus = resolveItem(raw);
+      return bonus ? itemDetails(bonus.id, bonus.name, !!card.bonusEnhanced?.[i], hero?.id ?? null) : null;
+    });
+    const absorbsIds = item ? absorbedComponents(item.id, ownedIds) : [];
+    return { card, position, item, bonuses, absorbsIds };
+  });
+  const offers: ScreenOffer[] = cards.filter(entry => entry.item !== null).map(({ card, position, item, bonuses, absorbsIds }) => {
+    const known = bonuses.filter(bonus => bonus !== null);
+    const unreadBonuses = bonuses.length - known.length;
     return {
       position, itemId: item!.id, name: item!.name,
-      bonusIds, bonusExpected: card.bonus === true || knownBonuses.length > 0,
+      bonusIds: known.length || !unreadBonuses ? known.map(bonus => bonus.id) : null,
+      bonusEnhanced: known.map(bonus => bonus.enhanced), unreadBonuses, bonusExpected: bonuses.length > 0,
       ...(absorbsIds.length ? { absorbsIds } : {}),
-      variant: card.legendary ? 'legendary' : card.enhanced ? 'enhanced' : 'base',
-      rare: card.rare === true, confidence: 1, warning: null,
+      variant: card.enhanced ? 'enhanced' : item!.tier === 5 || card.legendary ? 'legendary' : 'base',
+      variantRead: !card.legendary || item!.tier === 5,
+      rare: card.rare === true || item!.tier === 5, confidence: 1, warning: null,
     };
   });
 
@@ -383,10 +409,14 @@ export function advise(input: ModInput): ModAdvice {
     reasons: advice?.reasons ?? [], caveat: advice?.caveat ?? null, imbue: advice?.imbue ?? null,
     reroll: advice?.rerollSuggested === true, rerollReason: advice?.rerollReason ?? '',
     rerollTargets: advice?.rerollTargets ?? [],
-    cards: cards.map(({ card, position, item }) => {
+    cards: cards.map(({ card, position, item, bonuses, absorbsIds }) => {
       const entry = ranked.get(position);
+      let knownIndex = 0;
       return {
         position, name: item?.name ?? card.name, known: item !== null,
+        main: item ? itemDetails(item.id, item.name, !!card.enhanced, hero?.id ?? null, card.rare) : null,
+        bonuses: bonuses.map(bonus => bonus && { ...bonus, edge: entry?.bonusEdges?.[knownIndex++] ?? null }),
+        bonusEdge: entry?.bonusEdge ?? null, absorbs: absorbsIds.map(id => ITEMS_BY_ID.get(id)!.name),
         edge: entry?.edge ?? null, percentile: entry?.tierPercentile ?? null, reasons: entry?.reasons ?? [],
       };
     }),
@@ -398,7 +428,7 @@ export function advise(input: ModInput): ModAdvice {
     allyItems: allyItemRes.resolved.map(item => item.name),
     pickCategory: cards.find(entry => entry.position === advice?.preferredPosition)?.item?.category ?? null,
     build: ownedRes.resolved.map(item => ({ name: item.name, category: item.category, icon: gameIcon(item.imageUrl) })),
-    abilityAdvice: abilityAdvice(hero?.id ?? null, input.abilityRanks, input.abilityPoints),
+    abilityAdvice: input.draftAbilityChart === false ? null : abilityAdvice(hero?.id ?? null, input.abilityRanks, input.abilityPoints),
     unknownOwned: ownedRes.unknown,
     catalogClient: APP_CATALOG.clientVersion,
   };

@@ -17,18 +17,18 @@
   transition-timing-function: ease-out;
 }
 .SbcOn #Sbc { opacity: 1; }
-.SbcDisabled #Sbc, .SbcDisabled #SbcBadge, .SbcDisabled #SbcCardHalo { visibility: collapse; }
+.SbcDisabled #SbcCardNotes, .SbcDisabled #Sbc, .SbcDisabled #SbcBadge, .SbcDisabled #SbcCardHalo { visibility: collapse; }
 .SbcEmpty { visibility: collapse; }
 
 /* UI scale presets from Escape settings (every 5% step 85-120%) */
-.SbcScale85 #SbcLeft, .SbcScale85 #SbcRight, .SbcScale85 #SbcReroll, .SbcScale85 #SbcBadge { ui-scale: 85%; }
-.SbcScale90 #SbcLeft, .SbcScale90 #SbcRight, .SbcScale90 #SbcReroll, .SbcScale90 #SbcBadge { ui-scale: 90%; }
-.SbcScale95 #SbcLeft, .SbcScale95 #SbcRight, .SbcScale95 #SbcReroll, .SbcScale95 #SbcBadge { ui-scale: 95%; }
-.SbcScale100 #SbcLeft, .SbcScale100 #SbcRight, .SbcScale100 #SbcReroll, .SbcScale100 #SbcBadge { ui-scale: 100%; }
-.SbcScale105 #SbcLeft, .SbcScale105 #SbcRight, .SbcScale105 #SbcReroll, .SbcScale105 #SbcBadge { ui-scale: 105%; }
-.SbcScale110 #SbcLeft, .SbcScale110 #SbcRight, .SbcScale110 #SbcReroll, .SbcScale110 #SbcBadge { ui-scale: 110%; }
-.SbcScale115 #SbcLeft, .SbcScale115 #SbcRight, .SbcScale115 #SbcReroll, .SbcScale115 #SbcBadge { ui-scale: 115%; }
-.SbcScale120 #SbcLeft, .SbcScale120 #SbcRight, .SbcScale120 #SbcReroll, .SbcScale120 #SbcBadge { ui-scale: 120%; }
+.SbcScale85 #SbcLeft, .SbcScale85 #SbcRight, .SbcScale85 #SbcDetails, .SbcScale85 #SbcReroll, .SbcScale85 #SbcBadge { ui-scale: 85%; }
+.SbcScale90 #SbcLeft, .SbcScale90 #SbcRight, .SbcScale90 #SbcDetails, .SbcScale90 #SbcReroll, .SbcScale90 #SbcBadge { ui-scale: 90%; }
+.SbcScale95 #SbcLeft, .SbcScale95 #SbcRight, .SbcScale95 #SbcDetails, .SbcScale95 #SbcReroll, .SbcScale95 #SbcBadge { ui-scale: 95%; }
+.SbcScale100 #SbcLeft, .SbcScale100 #SbcRight, .SbcScale100 #SbcDetails, .SbcScale100 #SbcReroll, .SbcScale100 #SbcBadge { ui-scale: 100%; }
+.SbcScale105 #SbcLeft, .SbcScale105 #SbcRight, .SbcScale105 #SbcDetails, .SbcScale105 #SbcReroll, .SbcScale105 #SbcBadge { ui-scale: 105%; }
+.SbcScale110 #SbcLeft, .SbcScale110 #SbcRight, .SbcScale110 #SbcDetails, .SbcScale110 #SbcReroll, .SbcScale110 #SbcBadge { ui-scale: 110%; }
+.SbcScale115 #SbcLeft, .SbcScale115 #SbcRight, .SbcScale115 #SbcDetails, .SbcScale115 #SbcReroll, .SbcScale115 #SbcBadge { ui-scale: 115%; }
+.SbcScale120 #SbcLeft, .SbcScale120 #SbcRight, .SbcScale120 #SbcDetails, .SbcScale120 #SbcReroll, .SbcScale120 #SbcBadge { ui-scale: 120%; }
 
 /* ---- left column: the call, continuing "SELECT ITEMS / CHOICE 1 OF 3" ----
    A brass margin rule and a smoked wash behind the type, like a column pasted onto a poster. */
@@ -46,7 +46,7 @@
   transition-timing-function: ease-out;
 }
 /* Cards are hidden or turning over: drop the previous call until the new cards land. */
-.SbcWait #SbcLeft, .SbcWait #SbcReroll { opacity: 0; }
+.SbcWait #SbcDetails, .SbcWait #SbcCardNotes, .SbcWait #SbcLeft, .SbcWait #SbcReroll { opacity: 0; }
 .SbcCat_weapon #SbcLeft { border-left: 2px solid #FFB13DB3; }
 .SbcCat_vitality #SbcLeft { border-left: 2px solid #8CE043B3; }
 .SbcCat_spirit #SbcLeft { border-left: 2px solid #D49EFFB3; }
@@ -85,6 +85,15 @@
   text-transform: uppercase;
   white-space: nowrap;
   text-overflow: shrink;
+  text-shadow: 0px 1px 4px 2.0 #0E100C;
+}
+#SbcImbue {
+  width: 100%;
+  margin-top: 5px;
+  font-family: sans;
+  font-size: 16px;
+  font-weight: bold;
+  color: #91F2C0;
   text-shadow: 0px 1px 4px 2.0 #0E100C;
 }
 #SbcReason {
@@ -208,6 +217,37 @@
   text-transform: uppercase;
   text-shadow: 0px 1px 6px 2.0 #FC48FC;
 }
+
+/* Inspect a card without replacing the pick on the left. */
+.SbcInspect #SbcRight { visibility: collapse; }
+#SbcDetails {
+  horizontal-align: right;
+  vertical-align: top;
+  margin: 350px 18px 0px 0px;
+  width: 288px;
+  flow-children: down;
+  padding: 6px 12px 12px 12px;
+  background-color: #0E100CD9;
+  border-radius: 4px;
+}
+#SbcDetails Label {
+  width: 100%;
+  margin-top: 5px;
+  font-family: sans;
+  font-size: 15px;
+  line-height: 115%;
+  color: #FFEFD7;
+}
+#SbcDetails .SbcDetailName {
+  font-family: oracle;
+  font-weight: bold;
+  font-size: 21px;
+  color: #FFD790;
+  white-space: nowrap;
+  text-overflow: shrink;
+}
+#SbcDetails .SbcDetailImbue { color: #91F2C0; font-weight: semi-bold; }
+#SbcDetails .SbcDetailResult { color: #DFD6C5; font-size: 13px; }
 
 /* ---- right column: optional ability order chart (off by default once Tab guidance is active) ---- */
 #SbcRight {
@@ -337,6 +377,31 @@
   animation-name: none;
 }
 
+/* The stock tier and Enhanced labels end at y=336 on the 400px wheel. */
+#SbcCardNotes {
+  horizontal-align: center;
+  vertical-align: top;
+  margin-top: 337px;
+  flow-children: down;
+  width: 324px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background-color: #0E100CE6;
+}
+#SbcCardNotes Label {
+  width: 100%;
+  height: 19px;
+  font-family: sans;
+  font-weight: semi-bold;
+  font-size: 15px;
+  color: #FFEFD7;
+  white-space: nowrap;
+  text-overflow: shrink;
+  text-align: center;
+}
+#SbcCardNotes #SbcMainNote { color: #91F2C0; }
+.hidden #SbcCardNotes, .anticipation #SbcCardNotes, .dismiss #SbcCardNotes, .selected #SbcCardNotes { visibility: collapse; }
+
 /* Poster stamp above each card: an ink tag with the win-rate edge, and a cream "BEST PICK" / "LEAN" stamp */
 #SbcBadge {
   width: fit-children;
@@ -420,3 +485,36 @@
   0% { opacity: 0; pre-transform-scale2d: 1.16; transform: rotateZ( -3deg ); }
   100% { opacity: 1; pre-transform-scale2d: 1.0; transform: rotateZ( -1.5deg ); }
 }
+
+/* Manual identification when the bonus icon has no readable name. */
+.SbcWait #SbcBonusPicker, .SbcWait #SbcBonusButtons,
+.SbcChoosing #SbcDetails, .SbcChoosing #SbcRight { visibility: collapse; }
+#SbcBonusButtons { width: 100%; flow-children: down; }
+#SbcBonusPicker {
+  horizontal-align: right;
+  vertical-align: top;
+  margin: 350px 18px 0px 0px;
+  width: 288px;
+  padding: 8px;
+  flow-children: down;
+  background-color: #0E100CF5;
+}
+.SbcPickerTabs { width: 100%; flow-children: right; }
+.SbcBonusButton {
+  padding: 5px;
+  margin: 2px;
+  background-color: #39372D;
+  border-radius: 3px;
+}
+.SbcBonusButton:hover, .SbcBonusButton.SbcChosen { background-color: #786544; }
+#SbcBonusPicker Label, .SbcBonusButton Label {
+  font-family: sans;
+  font-size: 14px;
+  color: #FFEFD7;
+  white-space: nowrap;
+  text-overflow: shrink;
+}
+#SbcBonusPicker .SbcDetailName { margin: 6px; font-weight: bold; }
+#SbcBonusGrid { width: 100%; flow-children: right-wrap; }
+#SbcBonusGrid .SbcBonusButton { width: 36px; height: 36px; padding: 2px; margin: 1px; }
+#SbcBonusGrid Image { width: 100%; height: 100%; }

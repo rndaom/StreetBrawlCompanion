@@ -1,105 +1,105 @@
 {
   "schemaVersion": 1,
-  "clientVersion": "6905",
-  "revision": "11331222",
-  "catalogSha256": "c0f9bfe3f329bc75a05b769a5f4f08dcdd65a5df36a96940bb388555a3ccbf06",
-  "sourceArchive": "catalog-sources/client-6905-f6dd09a210cdcd34",
+  "clientVersion": "6913",
+  "revision": "11337474",
+  "catalogSha256": "8c5a7cb12896fd994f2df8a36c6631fb6c880b20973a17b38f09b333cf6b85db",
+  "sourceArchive": "catalog-sources/client-6913-6febf301116f7b29",
   "sources": [
     {
       "name": "steam-info",
-      "file": "data/catalog-sources/client-6905-f6dd09a210cdcd34/steam-info.json",
-      "sha256": "7b597a6c66b5e8fa0b53ca991cdd9878340a13ce04947c80ef151a2ec86e8803",
-      "url": "https://api.deadlock-api.com/v1/assets/steam-info?client_version=6905"
+      "file": "data/catalog-sources/client-6913-6febf301116f7b29/steam-info.json",
+      "sha256": "792e8a140fc2a7fff3023f565f6aa67c05470c7a30ec727f52ed15b12ff0df80",
+      "url": "https://api.deadlock-api.com/v1/assets/steam-info?client_version=6913"
     },
     {
       "name": "items",
-      "file": "data/catalog-sources/client-6905-f6dd09a210cdcd34/items.json",
+      "file": "data/catalog-sources/client-6913-6febf301116f7b29/items.json",
       "sha256": "f8b3e5248f548770d2d3adef7a3043534bec9284653b0f9aff45a1317c6ce223",
-      "url": "https://api.deadlock-api.com/v1/assets/items?language=english&client_version=6905"
+      "url": "https://api.deadlock-api.com/v1/assets/items?language=english&client_version=6913"
     },
     {
       "name": "heroes",
-      "file": "data/catalog-sources/client-6905-f6dd09a210cdcd34/heroes.json",
+      "file": "data/catalog-sources/client-6913-6febf301116f7b29/heroes.json",
       "sha256": "2ec3f88488cdd06eaf16b2ccc82a56e7d5cb3b97ab83f80e85632482b1db62cb",
-      "url": "https://api.deadlock-api.com/v1/assets/heroes?language=english&client_version=6905"
+      "url": "https://api.deadlock-api.com/v1/assets/heroes?language=english&client_version=6913"
     },
     {
       "name": "generic-data",
-      "file": "data/catalog-sources/client-6905-f6dd09a210cdcd34/generic-data.json",
+      "file": "data/catalog-sources/client-6913-6febf301116f7b29/generic-data.json",
       "sha256": "7b87800da6c043aeac11201f887f0b739ad9d58c22f28cae2887904ff15e20b9",
-      "url": "https://api.deadlock-api.com/v1/assets/generic-data?language=english&client_version=6905"
+      "url": "https://api.deadlock-api.com/v1/assets/generic-data?language=english&client_version=6913"
     },
     {
       "name": "valve-convars.txt",
-      "file": "data/context-sources/steamtracking-37c2518b18fb51058f81f08dbe153e1a8cfa2e63/convars.txt",
+      "file": "data/context-sources/steamtracking-f01138fa6ce761352d3e3cc76661d6b9731602ad/convars.txt",
       "sha256": "36830f459b1896b8cddf700f41e2060f544659499a2734d1f1b4876eaebc64f9",
-      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/37c2518b18fb51058f81f08dbe153e1a8cfa2e63/DumpSource2/convars.txt"
+      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/f01138fa6ce761352d3e3cc76661d6b9731602ad/DumpSource2/convars.txt"
     },
     {
       "name": "valve-abilities.vdata",
-      "file": "data/context-sources/steamtracking-37c2518b18fb51058f81f08dbe153e1a8cfa2e63/abilities.vdata",
+      "file": "data/context-sources/steamtracking-f01138fa6ce761352d3e3cc76661d6b9731602ad/abilities.vdata",
       "sha256": "db66b1dd5b11b1a008c2123ade1281c5399348081b45595de82f9e86b8a165dd",
-      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/37c2518b18fb51058f81f08dbe153e1a8cfa2e63/game/citadel/pak01_dir/scripts/abilities.vdata"
+      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/f01138fa6ce761352d3e3cc76661d6b9731602ad/game/citadel/pak01_dir/scripts/abilities.vdata"
     },
     {
       "name": "valve-citadel_hud_ability_upgrade_button.xml",
-      "file": "data/context-sources/steamtracking-37c2518b18fb51058f81f08dbe153e1a8cfa2e63/citadel_hud_ability_upgrade_button.xml",
+      "file": "data/context-sources/steamtracking-f01138fa6ce761352d3e3cc76661d6b9731602ad/citadel_hud_ability_upgrade_button.xml",
       "sha256": "3e33eb188e1e63efe13bac9567c644561b3547897de06ef9dbf359be2fe7fe06",
-      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/37c2518b18fb51058f81f08dbe153e1a8cfa2e63/game/citadel/pak01_dir/panorama/layout/citadel_hud_ability_upgrade_button.xml"
+      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/f01138fa6ce761352d3e3cc76661d6b9731602ad/game/citadel/pak01_dir/panorama/layout/citadel_hud_ability_upgrade_button.xml"
     },
     {
       "name": "valve-citadel_hud_ability_upgrade_pips.xml",
-      "file": "data/context-sources/steamtracking-37c2518b18fb51058f81f08dbe153e1a8cfa2e63/citadel_hud_ability_upgrade_pips.xml",
+      "file": "data/context-sources/steamtracking-f01138fa6ce761352d3e3cc76661d6b9731602ad/citadel_hud_ability_upgrade_pips.xml",
       "sha256": "374c8afa3261a3cdad6f7826f0110bec45a5745862dace86952802ab18a92517",
-      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/37c2518b18fb51058f81f08dbe153e1a8cfa2e63/game/citadel/pak01_dir/panorama/layout/citadel_hud_ability_upgrade_pips.xml"
+      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/f01138fa6ce761352d3e3cc76661d6b9731602ad/game/citadel/pak01_dir/panorama/layout/citadel_hud_ability_upgrade_pips.xml"
     },
     {
       "name": "valve-steam.inf",
-      "file": "data/context-sources/steamtracking-37c2518b18fb51058f81f08dbe153e1a8cfa2e63/steam.inf",
-      "sha256": "cbc7415e4f4ff219540ae290704141db503d4800a61759e6e23fd84204ead145",
-      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/37c2518b18fb51058f81f08dbe153e1a8cfa2e63/game/citadel/steam.inf"
+      "file": "data/context-sources/steamtracking-f01138fa6ce761352d3e3cc76661d6b9731602ad/steam.inf",
+      "sha256": "1273ea8cc4eb41bd337fe66f5e5c42fa6aa7478012e0ca8c49e42f7fe80593a8",
+      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/f01138fa6ce761352d3e3cc76661d6b9731602ad/game/citadel/steam.inf"
     },
     {
       "name": "installed-steam.inf",
       "file": "data/context-sources/installed-client-6745-11078118/steam.inf",
       "sha256": "39baf9fa7b984073b870ee7e554b1fcb469abcddc4094b7a262d692fb0aa3969",
-      "url": "valve-resource://6905/steam.inf"
+      "url": "valve-resource://6913/steam.inf"
     },
     {
       "name": "installed-ability_upgrade_check_psd.vtex_c",
       "file": "data/context-sources/installed-client-6745-11078118/raw/ability_upgrade_check_psd.vtex_c",
       "sha256": "c5341049cccc2fe2631b221e9d65564c36d508dc666a4f3c543c3221743a2dc1",
-      "url": "valve-resource://6905/panorama/images/hud/ability_upgrade_check_psd.vtex_c"
+      "url": "valve-resource://6913/panorama/images/hud/ability_upgrade_check_psd.vtex_c"
     },
     {
       "name": "installed-hero_ability_pip_psd.vtex_c",
       "file": "data/context-sources/installed-client-6745-11078118/raw/hero_ability_pip_psd.vtex_c",
       "sha256": "fa3188d229869ea781ebfe14aaa69cc3d5f2c586834a778bafdb68c5312e3767",
-      "url": "valve-resource://6905/panorama/images/hud/hero_ability_pip_psd.vtex_c"
+      "url": "valve-resource://6913/panorama/images/hud/hero_ability_pip_psd.vtex_c"
     },
     {
       "name": "installed-hero_ability_pip_empty_psd.vtex_c",
       "file": "data/context-sources/installed-client-6745-11078118/raw/hero_ability_pip_empty_psd.vtex_c",
       "sha256": "9f320cc3b82e83b41d899129d7506a73efb60f72a3d4bbd95eef3d6b7d3c6605",
-      "url": "valve-resource://6905/panorama/images/hud/hero_ability_pip_empty_psd.vtex_c"
+      "url": "valve-resource://6913/panorama/images/hud/hero_ability_pip_empty_psd.vtex_c"
     },
     {
       "name": "installed-ap_icon.vsvg_c",
       "file": "data/context-sources/installed-client-6745-11078118/raw/ap_icon.vsvg_c",
       "sha256": "908504ad8dddc0fe8657cb4d830b8a95a72083fb68ad702bb833bd8a5c087a4c",
-      "url": "valve-resource://6905/panorama/images/hud/ap_icon.vsvg_c"
+      "url": "valve-resource://6913/panorama/images/hud/ap_icon.vsvg_c"
     },
     {
       "name": "installed-spec_icon_png.vtex_c",
       "file": "data/context-sources/installed-client-6745-11078118/raw/spec_icon_png.vtex_c",
       "sha256": "6c708a320da55fd0d3554274e227f6ea39abd290a16c335d8c902ce2f9492937",
-      "url": "valve-resource://6905/panorama/images/hud/spec_icon_png.vtex_c"
+      "url": "valve-resource://6913/panorama/images/hud/spec_icon_png.vtex_c"
     },
     {
       "name": "installed-citadel_hud_top_bar_player.vxml_c",
       "file": "data/context-sources/installed-client-6745-11078118/raw/citadel_hud_top_bar_player.vxml_c",
       "sha256": "032d3756da12107a81c63c8cf577db42bb47fe1fa8bae31eb4d11eb1ea0badb1",
-      "url": "valve-resource://6905/panorama/layout/citadel_hud_top_bar_player.vxml_c"
+      "url": "valve-resource://6913/panorama/layout/citadel_hud_top_bar_player.vxml_c"
     }
   ],
   "heroes": [
@@ -104338,6 +104338,8 @@
           ]
         }
       ],
+      "baseStats": "Bullet Lifesteal 16% · Fire Rate 25% · Max Ammo 20% · Move Speed 0.75m/s · Cooldown 12s · Duration 7s",
+      "enhancedStats": "Bullet Lifesteal 16→28% · Fire Rate 25→40% · Max Ammo 20→30% · Move Speed 0.75→3.75m/s",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -104765,6 +104767,8 @@
           ]
         }
       ],
+      "baseStats": "Damage Per Second 31.5 · Max DPS 66.5 · Bullet Resist -7% · Spirit Power 10 · Cooldown 30s · Duration 5s · Radius 10m",
+      "enhancedStats": "Damage Per Second 31.5→61.5 · Max DPS 66.5→96.5 · Bullet Resist -7→-15% · Spirit Power 10→25",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -105155,6 +105159,8 @@
           ]
         }
       ],
+      "baseStats": "Ability Duration 15% · Spirit Power 20 · Radius 12% · Ability Range 12% · Stamina 1 · Stamina Recovery 12% · Cast Window 7s",
+      "enhancedStats": "Ability Duration 15→30% · Spirit Power 20→45 · Radius 12→27% · Ability Range 12→27% · Stamina 1→2 · Stamina Recovery 12→26%",
       "componentIds": [
         "upgrade_improved_stamina"
       ],
@@ -105552,6 +105558,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 24s · Damage 175 · Spirit Resist 10% · Freeze Duration 1s · End Radius 16m",
+      "enhancedStats": "Cooldown 24→12s · Damage 175→325 · Spirit Resist 10→25% · Freeze Duration 1→1.25s",
       "componentIds": [
         "upgrade_cold_front"
       ],
@@ -105802,6 +105810,8 @@
           ]
         }
       ],
+      "baseStats": "Bullet Velocity 60% · Proc Chance 60% · Weapon Damage 8%",
+      "enhancedStats": "Bullet Velocity 60→115% · Proc Chance 60→80% · Weapon Damage 8→38%",
       "componentIds": [
         "upgrade_high_velocity_mag"
       ],
@@ -106092,6 +106102,8 @@
           ]
         }
       ],
+      "baseStats": "Ability Range 22% · Radius 22% · Weapon Damage per Stack 20% · Duration 20s · Non-Hero Weapon Damage 5% · Non-Hero Stack Limit 8",
+      "enhancedStats": "Ability Range 22→37% · Radius 22→37% · Weapon Damage per Stack 20→35%",
       "componentIds": [
         "upgrade_magic_reach"
       ],
@@ -106399,6 +106411,8 @@
           ]
         }
       ],
+      "baseStats": "Bullet Resist 18% · Out of Combat Regen 3 · Weapon Damage 22% · Fire Rate 7%",
+      "enhancedStats": "Bullet Resist 18→30% · Out of Combat Regen 3→6 · Weapon Damage 22→37% · Fire Rate 7→15%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -106636,6 +106650,8 @@
           ]
         }
       ],
+      "baseStats": "Weapon Damage per Stack 7% · Max Stacks 10 · Bullet Resist 8%",
+      "enhancedStats": "Weapon Damage per Stack 7→10% · Max Stacks 10→18 · Bullet Resist 8→16%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -106983,6 +106999,8 @@
           ]
         }
       ],
+      "baseStats": "Spirit Resist 8% · Health Drain 50/s · Fire Rate 35% · Out of Combat Regen 4 · Debuff Resist 35% · Debuff Resist 8% · Move Speed 2m/s",
+      "enhancedStats": "Spirit Resist 8→22% · Health Drain 50→30/s · Fire Rate 35→65% · Out of Combat Regen 4→12",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -107263,6 +107281,8 @@
           ]
         }
       ],
+      "baseStats": "Spirit Power 30 · Bonus Health 75 · Out of Combat Regen 4 · Spirit Power 15%",
+      "enhancedStats": "Spirit Power 30→55 · Bonus Health 75→175 · Out of Combat Regen 4→8 · Spirit Power 15→25%",
       "componentIds": [
         "upgrade_soaring_spirit"
       ],
@@ -107484,6 +107504,8 @@
           ]
         }
       ],
+      "baseStats": "Bullet Lifesteal 15% · Bonus Health 90 · Weapon Damage 10%",
+      "enhancedStats": "Bullet Lifesteal 15→31% · Bonus Health 90→210",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [],
@@ -107687,6 +107709,8 @@
           ]
         }
       ],
+      "baseStats": "Bullet Resist 35% · Bullet Resist 15% · Out of Combat Regen 5",
+      "enhancedStats": "Bullet Resist 35→45% · Bullet Resist 15→25%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -107939,6 +107963,8 @@
           ]
         }
       ],
+      "baseStats": "Bullet Resist -10% · Weapon Damage 9% · Bullet Resist 9% · Duration 8s",
+      "enhancedStats": "Bullet Resist -10→-21% · Weapon Damage 9→24% · Bullet Resist 9→16%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -108223,6 +108249,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 9s · Fire Rate 10% · Fire Rate 32% · Slide Distance 50% · Move Speed 1.25m/s",
+      "enhancedStats": "Cooldown 9→8s · Fire Rate 10→24% · Fire Rate 32→47% · Slide Distance 50→100% · Move Speed 1.25→2.75m/s",
       "componentIds": [
         "upgrade_rapid_rounds"
       ],
@@ -108715,6 +108743,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 40s · Shock Damage 37 · Proc Chance 20% · Damage 100 · Fire Rate 5% · Max Frequency 0.2s · Jump Radius 10m · Max Jumps 6 · Max Move Speed 60% · Slow Duration 3s",
+      "enhancedStats": "Cooldown 40→8s · Shock Damage 37→62 · Proc Chance 20→25% · Damage 100→125 · Fire Rate 5→20%",
       "componentIds": [
         "upgrade_chain_lightning"
       ],
@@ -109095,6 +109125,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 30s · Min. Heal 400 · Buff Duration 6s · Heal Amount 60% · Stamina Recovery 100% · Move Speed 5m/s",
+      "enhancedStats": "Cooldown 30→10s · Min. Heal 400→600 · Buff Duration 6→8s",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -109403,6 +109435,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 105s · Death Immunity Duration 4.5s · Damage Reduction -60% · Incoming Healing -60% · Bonus Health 200 · Bullet Resist 15%",
+      "enhancedStats": "Cooldown 105→85s · Death Immunity Duration 4.5→5s · Damage Reduction -60→30% · Incoming Healing -60→30%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -109687,6 +109721,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 12s · Barrier 500 · Move Speed 3m/s · Buff Duration 6s · Unstoppable Duration 4s",
+      "enhancedStats": "Cooldown 12→8s · Barrier 500→800 · Move Speed 3→7m/s",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -109870,6 +109906,8 @@
           ]
         }
       ],
+      "baseStats": "Weapon Damage 20% · Melee Resist 20% · Close Range 15m",
+      "enhancedStats": "Weapon Damage 20→35% · Melee Resist 20→30%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -110233,6 +110271,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 25s · Damage 95 · Spirit Resist 6% · Duration 4s · End Radius 10m · Move Slow 48%",
+      "enhancedStats": "Cooldown 25→12s · Damage 95→155 · Spirit Resist 6→14%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -110664,6 +110704,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 37s · Base Health 25% · Bullet Resist 35% · Spirit Resist 35% · Model Scale 20% · Duration 7s · Weapon Damage 15% · Move Slow 24% · Radius 14m · Melee Damage 30%",
+      "enhancedStats": "Cooldown 37→30s · Base Health 25→40% · Bullet Resist 35→45% · Spirit Resist 35→45% · Model Scale 20→40%",
       "componentIds": [
         "upgrade_health"
       ],
@@ -110897,6 +110939,8 @@
           ]
         }
       ],
+      "baseStats": "Ability Cooldown Reduction 18%",
+      "enhancedStats": "Ability Cooldown Reduction 18→28%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -111228,6 +111272,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 23s · Spirit Power 20 · Move Speed 1.75m/s · Bonus Health 50 · Healing 150 · Buff Duration 6s · Spell Parry Duration 0.8s · Spirit Power 5",
+      "enhancedStats": "Cooldown 23→15s · Spirit Power 20→40 · Move Speed 1.75→3.75m/s · Bonus Health 50→200 · Healing 150→400",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -111606,6 +111652,8 @@
           ]
         }
       ],
+      "baseStats": "Bonus Health 125 · Bullet Resist -16% · Spirit Resist -16% · Incoming Healing -40% · Debuff Duration 12s",
+      "enhancedStats": "Bonus Health 125→275 · Bullet Resist -16→-28% · Spirit Resist -16→-28% · Incoming Healing -40→-65%",
       "componentIds": [
         "upgrade_headshot_booster2"
       ],
@@ -112067,6 +112115,8 @@
           ]
         }
       ],
+      "baseStats": "Bullet Resist 12% · Melee Damage 22% · Heavy Melee Distance 60% · Bonus Heavy Damage 25% · Bullet Resist -5% · Cooldown 5s · Max Stacks 6 · Debuff Duration 8s · Stun Duration 0.75s · Ammo 15%",
+      "enhancedStats": "Bullet Resist 12→24% · Melee Damage 22→37% · Heavy Melee Distance 60→100% · Bonus Heavy Damage 25→40% · Bullet Resist -5→-9%",
       "componentIds": [
         "upgrade_melee_charge"
       ],
@@ -112579,6 +112629,8 @@
           ]
         }
       ],
+      "baseStats": "Weapon Damage vs. NPCs 30% · Bullet Resist vs. NPCs 30% · Bonus Health 50 · Weapon Damage 10% · Ability Range 12% · Radius 12% · Cooldown 270s · Duration 160s · Out of Combat Regen 2",
+      "enhancedStats": "Weapon Damage vs. NPCs 30→60% · Bullet Resist vs. NPCs 30→60% · Bonus Health 50→350 · Weapon Damage 10→57% · Ability Range 12→52% · Radius 12→52%",
       "componentIds": [
         "upgrade_non_player_bonus"
       ],
@@ -112933,6 +112985,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 55s · Duration 2.75s · Cast Range 20m · Damage Penalty -25%",
+      "enhancedStats": "Cooldown 55→15s · Duration 2.75→3s",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -113125,6 +113179,8 @@
           ]
         }
       ],
+      "baseStats": "Debuff Resist 25% · Bonus Health 90",
+      "enhancedStats": "Debuff Resist 25→40%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -113517,6 +113573,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 30s · Spirit Power 8 · Incoming Healing -55% · Bleed Damage 1.95% DPS · Bonus Health 65 · Duration 12s · Cast Range 20m",
+      "enhancedStats": "Cooldown 30→20s · Spirit Power 8→20 · Incoming Healing -55→-75% · Bleed Damage 1.95→2.325% DPS · Bonus Health 65→155",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -113873,6 +113931,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 16s · Bonus Health 75 · Bullet Resist -13% · Duration 4.25s · Cast Range 32m · Sprint Speed 0.75m/s",
+      "enhancedStats": "Cooldown 16→8s · Bonus Health 75→250 · Bullet Resist -13→-20%",
       "componentIds": [
         "upgrade_withering_whip"
       ],
@@ -114173,6 +114233,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 52s · Spirit Resist 10% · Heal Amount 250 · Move Speed 2m/s · Buff Duration 3s",
+      "enhancedStats": "Cooldown 52→27s · Spirit Resist 10→30% · Heal Amount 250→400",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -114573,6 +114635,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 55s · Ability Range 10% · Radius 10% · Cast Range 40m · Out of Combat Regen 1.5 · Buff Duration 6s · Barrier 600 · Move Speed 2.75m/s",
+      "enhancedStats": "Cooldown 55→28s · Ability Range 10→20% · Radius 10→20%",
       "componentIds": [
         "upgrade_guardian_ward"
       ],
@@ -114904,6 +114968,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 40s · Spirit Power 40 · Barrier 1000 · Ability Duration 15% · Buff Duration 20s · Ultimate Cooldown Reduction 10%",
+      "enhancedStats": "Cooldown 40→26s · Spirit Power 40→95 · Barrier 1000→1500 · Ability Duration 15→30%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -115081,6 +115147,8 @@
           ]
         }
       ],
+      "baseStats": "Ability Duration 22%",
+      "enhancedStats": "Ability Duration 22→34%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -115320,6 +115388,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 30s · Spirit Resist 5% · Bullet Resist 5% · Imbued Ability Cooldown 100%",
+      "enhancedStats": "Cooldown 30→20s · Spirit Resist 5→10% · Bullet Resist 5→10%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -115674,6 +115744,8 @@
           ]
         }
       ],
+      "baseStats": "Damage 100 · Evasion While Sliding 60 · Stamina 2 · Fire Rate While Sliding 60% · Radius 12m · Max Frequency 0.3s · Slide Distance 80%",
+      "enhancedStats": "Damage 100→150 · Evasion While Sliding 60→75 · Stamina 2→4 · Fire Rate While Sliding 60→80%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -115922,6 +115994,8 @@
           ]
         }
       ],
+      "baseStats": "Spirit Power 15 · Spirit Resist 18% · Out of Combat Regen 2 · Ability Cooldown Reduction 5%",
+      "enhancedStats": "Spirit Power 15→30 · Spirit Resist 18→31% · Out of Combat Regen 2→5 · Ability Cooldown Reduction 5→12%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -116114,6 +116188,8 @@
           ]
         }
       ],
+      "baseStats": "Move Speed 2m/s · Slow Resist 25% · Out of Combat Regen 2",
+      "enhancedStats": "Move Speed 2→4m/s · Slow Resist 25→55% · Out of Combat Regen 2→10",
       "componentIds": [
         "upgrade_sprint_booster"
       ],
@@ -116390,6 +116466,8 @@
           ]
         }
       ],
+      "baseStats": "Spirit Amp per Stack 4.5% · Spirit Resist 17% · Max Stacks 12 · Spirit Resist On Spirit Damage -8% · Duration 12s · Max Frequency Per Target 0.7s",
+      "enhancedStats": "Spirit Amp per Stack 4.5→6% · Spirit Resist 17→25% · Max Stacks 12→18 · Spirit Resist On Spirit Damage -8→-18%",
       "componentIds": [
         "upgrade_magic_vulnerability"
       ],
@@ -116716,6 +116794,8 @@
           ]
         }
       ],
+      "baseStats": "Max Bullet Resist 30% · Bullet Resist per Stack 2% · Bonus Health 75 · Max Ammo 35% · Stack Duration 24s · Weapon Damage 18%",
+      "enhancedStats": "Weapon Damage 0→10% · Max Bullet Resist 30→50% · Bullet Resist per Stack 2→4% · Bonus Health 75→200 · Max Ammo 35→65%",
       "componentIds": [
         "upgrade_clip_size"
       ],
@@ -116950,6 +117030,8 @@
           ]
         }
       ],
+      "baseStats": "Buff Frequency 2s · Cooldown 165s · Respawn Time -70%",
+      "enhancedStats": "Buff Frequency 2→1.5s",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -117318,6 +117400,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 37s · Duration 4s · Spirit Resist 30% · Spirit Power 20 · Float Speed 2.5m/s · Move Speed 3m/s · Buff Duration 5s",
+      "enhancedStats": "Cooldown 37→27s · Duration 4→6s · Spirit Resist 30→40% · Spirit Power 20→50 · Float Speed 2.5→6m/s · Move Speed 3→5m/s",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -117674,6 +117758,8 @@
           ]
         }
       ],
+      "baseStats": "Bullet Velocity 60% · Weapon Damage 8% · Weapon Damage 125% · Secondary Fire Weapon Damage 38% · Cooldown 8s · Extra Ammo Consumed 2 · Bullet Velocity 100%",
+      "enhancedStats": "Bullet Velocity 60→105% · Weapon Damage 8→23% · Weapon Damage 125→200% · Secondary Fire Weapon Damage 38→63%",
       "componentIds": [
         "upgrade_high_velocity_mag"
       ],
@@ -117883,6 +117969,8 @@
           ]
         }
       ],
+      "baseStats": "Max Ammo 30% · Weapon Damage 8%",
+      "enhancedStats": "Max Ammo 30→60%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [],
@@ -118039,6 +118127,8 @@
           ]
         }
       ],
+      "baseStats": "Bonus Ability Charges 1 · Bonus Spirit Power for Charged Abilities 7",
+      "enhancedStats": "Bonus Ability Charges 1→2 · Bonus Spirit Power for Charged Abilities 7→14",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [],
@@ -118184,6 +118274,8 @@
           ]
         }
       ],
+      "baseStats": "Bonus Health 210",
+      "enhancedStats": "Bonus Health 210→325",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [],
@@ -118331,6 +118423,8 @@
           ]
         }
       ],
+      "baseStats": "Health Regen 2.5 · Out of Combat Regen 1.5",
+      "enhancedStats": "Health Regen 2.5→11.5",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [],
@@ -118457,6 +118551,8 @@
           ]
         }
       ],
+      "baseStats": "Spirit Power 10",
+      "enhancedStats": "Spirit Power 10→20",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [],
@@ -118613,6 +118709,8 @@
           ]
         }
       ],
+      "baseStats": "Stamina 1 · Stamina Recovery 12%",
+      "enhancedStats": "Stamina 1→2 · Stamina Recovery 12→26%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [],
@@ -118945,6 +119043,8 @@
           "properties": []
         }
       ],
+      "baseStats": "Move Speed 3m/s · Bullet Resist 6% · Slow Resist 40% · Cooldown 16s · Duration 5s · Slide Distance 35% · Weapon Damage 6%",
+      "enhancedStats": "Move Speed 3→6m/s · Bullet Resist 6→18% · Slow Resist 40→70%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -119310,6 +119410,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 40s · Duration 4.5s · Damage On Expire 35% · Fire Rate 10% · Spirit Resist -9% · Spirit Power -30 · Cast Range 25m · Resist Reduction Duration 12s",
+      "enhancedStats": "Cooldown 40→28s · Duration 4.5→4.75s · Damage On Expire 35→55% · Fire Rate 10→30% · Spirit Resist -9→-21% · Spirit Power -30→-56",
       "componentIds": [
         "upgrade_spirit_sap"
       ],
@@ -119622,6 +119724,8 @@
           ]
         }
       ],
+      "baseStats": "Restore Delay 10s · Max Health Regen 2.25% · Move Speed 1.5m/s · Bonus Health 375",
+      "enhancedStats": "Restore Delay 10→4s · Max Health Regen 2.25→3.25% · Move Speed 1.5→2.5m/s · Bonus Health 375→750",
       "componentIds": [
         "upgrade_health"
       ],
@@ -120022,6 +120126,8 @@
           ]
         }
       ],
+      "baseStats": "Bonus Health 160 · Move Speed 4m/s · Fire Rate 40% · Debuff Resist 40% · Cooldown 16s · Duration 10s · Fire Rate 15% · Bullet Lifesteal 10%",
+      "enhancedStats": "Bonus Health 160→285 · Move Speed 4→7m/s · Fire Rate 40→60% · Debuff Resist 40→55%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -120337,6 +120443,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 10s · Imbued Ability Cooldown Reduction 50% · Imbued Ability Spirit Power 70 · Damage 200 · Freeze Duration 1s",
+      "enhancedStats": "Cooldown 10→8s · Imbued Ability Cooldown Reduction 50→65% · Imbued Ability Spirit Power 70→110 · Damage 200→300 · Freeze Duration 1→1.3s",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -120681,6 +120789,8 @@
           ]
         }
       ],
+      "baseStats": "Bullet Lifesteal 15% · Fire Rate 32% · Spirit Resist 40% · Bonus Health 100 · Cooldown 18s · Duration 6.5s · Weapon Damage 10% · Move Speed 1.5m/s",
+      "enhancedStats": "Bullet Lifesteal 15→43% · Fire Rate 32→57% · Spirit Resist 40→60% · Bonus Health 100→210",
       "componentIds": [
         "upgrade_vampire"
       ],
@@ -121079,6 +121189,8 @@
           ]
         }
       ],
+      "baseStats": "Weapon Damage 85% · Fire Rate per Kill 7% · Max Health -13%",
+      "enhancedStats": "Weapon Damage 85→145% · Fire Rate per Kill 7→15%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -121420,6 +121532,8 @@
           ]
         }
       ],
+      "baseStats": "Damage Penalty -12% · Sprint Speed 1m/s · Out of Combat Regen 1 · Soul Value per Minute 80",
+      "enhancedStats": "Damage Penalty -12→8% · Sprint Speed 1→6m/s · Out of Combat Regen 1→11",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -121614,6 +121728,8 @@
           ]
         }
       ],
+      "baseStats": "Ability Range 25% · Radius 25% · Spirit Resist 10%",
+      "enhancedStats": "Ability Range 25→45% · Radius 25→45% · Spirit Resist 10→20%",
       "componentIds": [
         "upgrade_magic_reach"
       ],
@@ -121865,6 +121981,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 60s · Barrier 200 · Out of Combat Regen 1 · Barrier Duration 4s",
+      "enhancedStats": "Cooldown 60→35s · Barrier 200→450 · Out of Combat Regen 1→11",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -122236,6 +122354,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 60s · Barrier 250 · Ability Range 8% · Radius 8% · Cast Range 40m · Out of Combat Regen 1.5 · Buff Duration 6s · Move Speed 2.75m/s",
+      "enhancedStats": "Cooldown 60→48s · Barrier 250→500 · Ability Range 8→20% · Radius 8→20%",
       "componentIds": [
         "upgrade_grit"
       ],
@@ -122677,6 +122797,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 2.5s · Current Health Damage 10% · Damage Penalty -40% · Incoming Healing -40% · Move Slow 32% · Dash Distance -36%",
+      "enhancedStats": "Cooldown 2.5→1.5s · Current Health Damage 10→15% · Damage Penalty -40→-55% · Incoming Healing -40→-55% · Move Slow 32→40% · Dash Distance -36→-45%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -122991,6 +123113,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 8s · Head Shot Bonus Damage 75 · Heal Per Headshot 4% · Weapon Damage 5% · Bonus Health 50 · Move Speed 1.75m/s · Move Speed Duration 3s",
+      "enhancedStats": "Cooldown 8→5s · Head Shot Bonus Damage 75→150 · Heal Per Headshot 4→8%",
       "componentIds": [
         "upgrade_headshot_booster"
       ],
@@ -123255,6 +123379,8 @@
           ]
         }
       ],
+      "baseStats": "Head Shot Bonus Damage 45 · Cooldown 9s · Bonus Health 30",
+      "enhancedStats": "Head Shot Bonus Damage 45→100",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -123532,6 +123658,8 @@
           ]
         }
       ],
+      "baseStats": "Spirit Power 7 · Incoming Healing -35% · Heal On Hero Kill 170 · Duration 8s",
+      "enhancedStats": "Spirit Power 7→18 · Incoming Healing -35→-55% · Heal On Hero Kill 170→295",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -123714,6 +123842,8 @@
           ]
         }
       ],
+      "baseStats": "Outgoing Healing 20% · Out of Combat Regen 2",
+      "enhancedStats": "Outgoing Healing 20→35%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -124054,6 +124184,8 @@
           ]
         }
       ],
+      "baseStats": "Total HP Regen 325 · Ability Range 5% · Radius 5% · Cooldown 60s · Regen Duration 2s · Radius 18m · Spirit Power 8",
+      "enhancedStats": "Spirit Power 0→12 · Total HP Regen 325→750 · Ability Range 5→17% · Radius 5→17%",
       "componentIds": [
         "upgrade_health_stimpak"
       ],
@@ -124370,6 +124502,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 70s · Total HP Regen 300 · Sprint Speed 2m/s · Cast Range 30m · Regen Duration 20s",
+      "enhancedStats": "Cooldown 70→10s · Total HP Regen 300→900 · Sprint Speed 2→8m/s",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -124745,6 +124879,8 @@
           ]
         }
       ],
+      "baseStats": "Fire Rate 35% · Move Speed 1.25m/s · Spirit Resist 10% · Health Regen 6 · Outgoing Healing 25% · Out of Combat Regen 4",
+      "enhancedStats": "Fire Rate 35→55% · Move Speed 1.25→3.25m/s · Spirit Resist 10→20% · Health Regen 6→12 · Outgoing Healing 25→35%",
       "componentIds": [
         "upgrade_healing_booster"
       ],
@@ -125149,6 +125285,8 @@
           ]
         }
       ],
+      "baseStats": "Fire Rate 26% · Active Radius 35m · Move Speed 2.25m/s · Bullet Resist 17% · Cooldown 22s · Duration 7s · Radius 35m · Sprint Speed 1.5m/s",
+      "enhancedStats": "Fire Rate 26→60% · Active Radius 35→50m · Move Speed 2.25→5.25m/s · Bullet Resist 17→27%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -125390,6 +125528,8 @@
           ]
         }
       ],
+      "baseStats": "Bullet Velocity 45% · Weapon Damage 8%",
+      "enhancedStats": "Bullet Velocity 45→90% · Weapon Damage 8→23%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [],
@@ -125647,6 +125787,8 @@
           ]
         }
       ],
+      "baseStats": "Weapon Damage 35% · Bonus Health 125 · Bullet Resist -10% · Out of Combat Regen 4.5 · Debuff Duration 8s",
+      "enhancedStats": "Weapon Damage 35→60% · Bonus Health 125→275 · Bullet Resist -10→-22%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -125973,6 +126115,8 @@
           ]
         }
       ],
+      "baseStats": "Bonus Health 100 · Bullet Resist -10% · Fire Rate Slow 15% · Sprint Speed 0.75m/s · Radius 15m",
+      "enhancedStats": "Bonus Health 100→225 · Bullet Resist -10→-16% · Fire Rate Slow 15→20% · Sprint Speed 0.75→3.75m/s",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -126216,6 +126360,8 @@
           ]
         }
       ],
+      "baseStats": "Spirit Power 18 · Out of Combat Regen 1.5",
+      "enhancedStats": "Spirit Power 18→40 · Out of Combat Regen 1.5→4.5",
       "componentIds": [
         "upgrade_improved_spirit"
       ],
@@ -126514,6 +126660,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 55s · Bullet Resist 10% · Spirit Resist 10% · Barrier 325 · Out of Combat Regen 2",
+      "enhancedStats": "Cooldown 55→20s · Bullet Resist 10→24% · Spirit Resist 10→24% · Barrier 325→775",
       "componentIds": [
         "upgrade_vex_barrier"
       ],
@@ -126753,6 +126901,8 @@
           ]
         }
       ],
+      "baseStats": "Bullet Velocity 200% · Proc Chance 65% · Fire Rate 35%",
+      "enhancedStats": "Bullet Velocity 200→300% · Proc Chance 65→75% · Fire Rate 35→55%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -127116,6 +127266,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 30s · Bonus Health 100 · Spirit Power 30 · Spirit Resist 10% · Spirit Lifesteal 15% · Duration 7s · Spirit Power 8 · Spirit Lifesteal 75%",
+      "enhancedStats": "Cooldown 30→20s · Bonus Health 100→150 · Spirit Power 30→60 · Spirit Resist 10→20% · Spirit Lifesteal 15→31%",
       "componentIds": [
         "upgrade_health_stealing_magic"
       ],
@@ -127510,6 +127662,8 @@
           ]
         }
       ],
+      "baseStats": "Bonus Health 150 · Damage Penalty -30% · Weapon Damage 10% · Incoming Healing -40% · Debuff Duration 5s · Buildup Per Shot 0.77%",
+      "enhancedStats": "Bonus Health 150→275 · Damage Penalty -30→-50% · Weapon Damage 10→30% · Incoming Healing -40→-60%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -127761,6 +127915,8 @@
           ]
         }
       ],
+      "baseStats": "Max Ammo 20% · Max Weapon Damage 45% · Time for Max Damage 2.5s",
+      "enhancedStats": "Max Ammo 20→60% · Max Weapon Damage 45→100%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -128040,6 +128196,8 @@
           ]
         }
       ],
+      "baseStats": "Melee Resist 25% · Slow Resist 50% · Fire Rate Slow 40% · Health Regen 15 · Move Speed 2.5m/s",
+      "enhancedStats": "Melee Resist 25→40% · Slow Resist 50→65% · Fire Rate Slow 40→60% · Health Regen 15→23 · Move Speed 2.5→6m/s",
       "componentIds": [
         "upgrade_cardio_calibrator"
       ],
@@ -128339,6 +128497,8 @@
           ]
         }
       ],
+      "baseStats": "Fire Rate 25% · Temporary Ammo 6 · Stamina 1 · Stamina Recovery 12% · Duration 7s",
+      "enhancedStats": "Fire Rate 25→45% · Temporary Ammo 6→12 · Stamina 1→2 · Stamina Recovery 12→26%",
       "componentIds": [
         "upgrade_improved_stamina"
       ],
@@ -128721,6 +128881,8 @@
           ]
         }
       ],
+      "baseStats": "Stun Duration 0.5s · Bonus Health 75 · Ability Range 5% · Radius 5% · Cast Range 45m",
+      "enhancedStats": "Stun Duration 0.5→1.25s · Bonus Health 75→150 · Ability Range 5→11% · Radius 5→11%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -129028,6 +129190,8 @@
           ]
         }
       ],
+      "baseStats": "Spirit Power 12 · Spirit Lifesteal 30% · Bullet Lifesteal 30% · Weapon Damage 12% · Bonus Health 180",
+      "enhancedStats": "Spirit Power 12→27 · Spirit Lifesteal 30→45% · Bullet Lifesteal 30→45% · Weapon Damage 12→27% · Bonus Health 180→380",
       "componentIds": [
         "upgrade_vampire",
         "upgrade_health_stealing_magic"
@@ -129408,6 +129572,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 4s · Melee Damage 16% · Bonus Health 125 · Move Slow 48% · Slow Duration 2.5s · Heal on Melee Hit 120 · Melee Hit Heal 35%",
+      "enhancedStats": "Cooldown 4→1s · Melee Damage 16→26% · Bonus Health 125→250",
       "componentIds": [
         "upgrade_lifestrike_gauntlets"
       ],
@@ -129817,6 +129983,8 @@
           ]
         }
       ],
+      "baseStats": "Damage 150 · Bonus Health 50 · Stun Duration 0.75s · Sprint Speed 0.75m/s · Delay Before Effect 3s · Move Slow 24%",
+      "enhancedStats": "Damage 150→250 · Bonus Health 50→150 · Stun Duration 0.75→1.5s · Sprint Speed 0.75→5.75m/s",
       "componentIds": [
         "upgrade_magic_slow"
       ],
@@ -130096,6 +130264,8 @@
           ]
         }
       ],
+      "baseStats": "Weapon Damage 40% · Weapon Fall-off Range 8% · Min. Distance 15m · Sprint Speed 0.75m/s",
+      "enhancedStats": "Weapon Damage 40→70% · Weapon Fall-off Range 8→16%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -130312,6 +130482,8 @@
           ]
         }
       ],
+      "baseStats": "Proc Chance 25% · Bonus Weapon Damage 100% · Max Ammo 30%",
+      "enhancedStats": "Proc Chance 25→30% · Bonus Weapon Damage 100→130% · Max Ammo 30→70%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -130718,6 +130890,8 @@
           ]
         }
       ],
+      "baseStats": "Duration 12s · Spirit Power 14 · Summon Duration 1.3s · Bonus Fly Speed 7m/s · Ability Duration 15% · Air Control 25% · Gravity Scale -15% · Bonus Health 125",
+      "enhancedStats": "Duration 12→20s · Spirit Power 14→60 · Summon Duration 1.3→1s · Bonus Fly Speed 7→13m/s · Ability Duration 15→30%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -131273,6 +131447,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 45s · Interrupt Cooldown 5s · Barrier 200 · Air Control 50% · Barrier Duration 8s",
+      "enhancedStats": "Cooldown 45→10s · Interrupt Cooldown 5→2s · Barrier 200→475",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -131597,6 +131773,8 @@
           ]
         }
       ],
+      "baseStats": "Bullet Resist 6% · Heavy Melee Distance 50% · Bonus Heavy Damage 25% · Cooldown 5s · Melee Damage 10%",
+      "enhancedStats": "Bullet Resist 6→18% · Heavy Melee Distance 50→80% · Bonus Heavy Damage 25→40%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -131830,6 +132008,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 8s · Melee Damage 12% · Heal on Melee Hit 100",
+      "enhancedStats": "Cooldown 8→2s · Melee Damage 12→24%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -132180,6 +132360,8 @@
           ]
         }
       ],
+      "baseStats": "Spirit Power 7 · Fire Rate 22% · Damage 60 · Base Bullet Damage 20% · Max Ammo 20% · Bullets Reloaded 100% · Charge-Up Time 14s",
+      "enhancedStats": "Spirit Power 7→22 · Fire Rate 22→42% · Damage 60→180 · Base Bullet Damage 20→40% · Max Ammo 20→80%",
       "componentIds": [
         "upgrade_quick_silver"
       ],
@@ -132489,6 +132671,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 24s · Bullet Resist 12% · Active Movespeed Penalty -1.5m/s · Dash Distance -20% · Duration 5s · Gravity Scale 20%",
+      "enhancedStats": "Cooldown 24→22s · Bullet Resist 12→17% · Active Movespeed Penalty -1.5→5m/s · Dash Distance -20→40%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -132712,6 +132896,8 @@
           ]
         }
       ],
+      "baseStats": "Weapon Damage vs. NPCs 25% · Out of Combat Regen 1 · Bullet Resist vs. NPCs 25%",
+      "enhancedStats": "Weapon Damage vs. NPCs 25→60% · Out of Combat Regen 1→2 · Bullet Resist vs. NPCs 25→60%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [],
@@ -132905,6 +133091,8 @@
           ]
         }
       ],
+      "baseStats": "Bonus Damage 40 · Charge-Up Time 14s",
+      "enhancedStats": "Bonus Damage 40→100",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -133284,6 +133472,8 @@
           ]
         }
       ],
+      "baseStats": "Ability Range 40% · Radius 40% · Ability Cooldown Reduction 40% · Cooldown 25s · Radius 25m · Ally Percentage 50% · Heal Amount 700 · Heal Radius 35m · Damage Threshold 300",
+      "enhancedStats": "Ability Range 40→50% · Radius 40→50% · Ability Cooldown Reduction 40→50%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -133449,6 +133639,8 @@
           ]
         }
       ],
+      "baseStats": "Ability Range 16% · Radius 16%",
+      "enhancedStats": "Ability Range 16→31% · Radius 16→31%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -133638,6 +133830,8 @@
           ]
         }
       ],
+      "baseStats": "Regeneration 4HP/s · Bonus Health 50 · Regeneration Duration 7s",
+      "enhancedStats": "Regeneration 4→12HP/s · Bonus Health 50→200",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -133978,6 +134172,8 @@
           "properties": []
         }
       ],
+      "baseStats": "Damage 50% · Spirit Lifesteal 8% · Cooldown 6.25s · Delay Duration 3s · Radius 16m · Imbued Lifesteal 22% · Move Slow 32%",
+      "enhancedStats": "Damage 50→70% · Spirit Lifesteal 8→33%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -134283,6 +134479,8 @@
           ]
         }
       ],
+      "baseStats": "Spirit Damage 40 · Spirit Power 7",
+      "enhancedStats": "Spirit Damage 40→149 · Spirit Power 7→21",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -134534,6 +134732,8 @@
           ]
         }
       ],
+      "baseStats": "Move Slow 24% · Dash Distance -12% · Sprint Speed 0.75m/s · Bonus Health 50 · Duration 2s",
+      "enhancedStats": "Move Slow 24→36% · Dash Distance -12→-22% · Sprint Speed 0.75→1.75m/s · Bonus Health 50→150",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -134725,6 +134925,8 @@
           ]
         }
       ],
+      "baseStats": "Spirit Resist -8% · Spirit Resist 8% · Duration 7s",
+      "enhancedStats": "Spirit Resist -8→-18% · Spirit Resist 8→16%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -135033,6 +135235,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 23s · Radius 12m · Stun Delay 1.7s · Daze Duration 2s",
+      "enhancedStats": "Cooldown 23→8s · Radius 12→15m",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -135381,6 +135585,8 @@
           ]
         }
       ],
+      "baseStats": "End Radius 20m · Damage 250 · Bonus Health 300 · Debuff Resist 40% · Cooldown 18s · Duration 7s",
+      "enhancedStats": "End Radius 20→26m · Damage 250→450 · Bonus Health 300→600 · Debuff Resist 40→60%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -135644,6 +135850,8 @@
           ]
         }
       ],
+      "baseStats": "Faster Time Between Charges 70% · Charged Ability 4 · Cooldown Reduction For Charged Abilities 30% · Bonus Spirit Power for Charged Abilities 50 · Non Charged Ability 2",
+      "enhancedStats": "Faster Time Between Charges 70→75% · Charged Ability 4→6 · Cooldown Reduction For Charged Abilities 30→40% · Bonus Spirit Power for Charged Abilities 50→80",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -135889,6 +136097,8 @@
           ]
         }
       ],
+      "baseStats": "Spirit Power 7 · Bullet Velocity 60% · Weapon Damage 8% · Weapon Damage 25%",
+      "enhancedStats": "Spirit Power 7→25 · Bullet Velocity 60→105% · Weapon Damage 8→23% · Weapon Damage 25→50%",
       "componentIds": [
         "upgrade_high_velocity_mag"
       ],
@@ -136217,6 +136427,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 35s · Spirit Power 8 · Weapon Damage 15% · Impact Damage 75 · Cast Range 25m · Move Slow 40% · Debuff Duration 3s",
+      "enhancedStats": "Cooldown 35→15s · Spirit Power 8→30 · Weapon Damage 15→35% · Impact Damage 75→175",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -136498,6 +136710,8 @@
           ]
         }
       ],
+      "baseStats": "Deflection Percent 30% · On-Hit Prevention Percent 50% · Bonus Health 130",
+      "enhancedStats": "Deflection Percent 30→45% · On-Hit Prevention Percent 50→65%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -136798,6 +137012,8 @@
           ]
         }
       ],
+      "baseStats": "Weapon Damage 50% · Move Slow 20% · Melee Resist 30% · Bonus Health 75 · Slow Duration 2.5s · Close Range 15m",
+      "enhancedStats": "Weapon Damage 50→80% · Move Slow 20→24% · Melee Resist 30→60% · Bonus Health 75→225",
       "componentIds": [
         "upgrade_close_range"
       ],
@@ -137152,6 +137368,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 40s · Duration 6s · Damage Per Second 270",
+      "enhancedStats": "Cooldown 40→30s · Duration 6→8s",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -137425,6 +137643,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 18s · Fire Rate 10% · Damage 44 · Charge-Up Time 18s · Bullets Reloaded 100%",
+      "enhancedStats": "Cooldown 18→14s · Fire Rate 10→30% · Damage 44→100 · Charge-Up Time 18→14s",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -137730,6 +137950,8 @@
           ]
         }
       ],
+      "baseStats": "Healing on Ability Cast 40 · Move Speed 1.75m/s · Regeneration 4HP/s · Bonus Health 90 · Regeneration Duration 7s",
+      "enhancedStats": "Healing on Ability Cast 40→100 · Move Speed 1.75→2.75m/s · Regeneration 4→13HP/s · Bonus Health 90→200",
       "componentIds": [
         "upgrade_mystic_regeneration"
       ],
@@ -138003,6 +138225,8 @@
           ]
         }
       ],
+      "baseStats": "Faster Time Between Charges 30% · Bonus Ability Charges 2 · Cooldown Reduction For Charged Abilities 14% · Bonus Spirit Power for Charged Abilities 14",
+      "enhancedStats": "Faster Time Between Charges 30→35% · Bonus Ability Charges 2→4 · Cooldown Reduction For Charged Abilities 14→29% · Bonus Spirit Power for Charged Abilities 14→34",
       "componentIds": [
         "upgrade_extra_charge"
       ],
@@ -138168,6 +138392,8 @@
           ]
         }
       ],
+      "baseStats": "Fire Rate 9%",
+      "enhancedStats": "Fire Rate 9→24%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [],
@@ -138381,6 +138607,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 55s · Barrier 325 · Duration 10s · Out of Combat Regen 1",
+      "enhancedStats": "Cooldown 55→40s · Barrier 325→700",
       "componentIds": [
         "upgrade_grit"
       ],
@@ -138656,6 +138884,8 @@
           ]
         }
       ],
+      "baseStats": "Bonus Health 75 · Parry Cooldown 1.25s · Bonus Damage 30% · Melee Resist 18% · Buff Duration 6s · Damage Parried as Heal 100%",
+      "enhancedStats": "Bonus Health 75→225 · Parry Cooldown 1.25→1.75s · Bonus Damage 30→50% · Melee Resist 18→40%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -138893,6 +139123,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 25s · Max Ammo 20% · Weapon Damage 10%",
+      "enhancedStats": "Cooldown 25→13s · Max Ammo 20→50% · Weapon Damage 10→40%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -139093,6 +139325,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 300s",
+      "enhancedStats": "Cooldown 300→90s",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -139450,6 +139684,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 60s · Heal Amount 20% · Ability Range 6% · Radius 6% · Cast Range 35m · Channel Duration 2.5s · Sprint Speed 0.75m/s",
+      "enhancedStats": "Cooldown 60→15s · Heal Amount 20→35% · Ability Range 6→26% · Radius 6→26%",
       "componentIds": [
         "upgrade_health_stimpak"
       ],
@@ -139855,6 +140091,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 20s · Spirit Resist 8% · Heal Per Stack 16 · Max Stamina Restore 3 · Max Stacks 25",
+      "enhancedStats": "Cooldown 20→12s · Spirit Resist 8→18% · Heal Per Stack 16→46 · Min Stamina Restore 0→2 · Max Stamina Restore 3→5",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -140116,6 +140354,8 @@
           ]
         }
       ],
+      "baseStats": "Healing From Heroes 50 · Healing From NPCs / Orbs 20 · Weapon Damage 6%",
+      "enhancedStats": "Healing From Heroes 50→150 · Healing From NPCs / Orbs 20→60",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -140366,6 +140606,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 23s · Bullet Damage Returned 65% · Spirit Damage Returned 25% · Bullet Resist 10% · Duration 6.5s",
+      "enhancedStats": "Cooldown 23→13s · Bullet Damage Returned 65→90% · Spirit Damage Returned 25→40% · Bullet Resist 10→26%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -140573,6 +140815,8 @@
           ]
         }
       ],
+      "baseStats": "Ricochet Damage 65% · Fire Rate 18%",
+      "enhancedStats": "Ricochet Damage 65→80% · Fire Rate 18→43%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -140872,6 +141116,8 @@
           ]
         }
       ],
+      "baseStats": "Heavy Melee Distance 150% · Melee Resist 50% · Cooldown Reduction on Hit 16% · Cooldown 10s · Melee Damage 30% · Min Reduction 4s",
+      "enhancedStats": "Heavy Melee Distance 150→200% · Melee Resist 50→65% · Cooldown Reduction on Hit 16→22%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -141197,6 +141443,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 16s · Fire Rate Slow 32% · Bonus Health 60 · Bullet Resist -8% · Duration 5s · Cast Range 32m · Sprint Speed 0.5m/s",
+      "enhancedStats": "Cooldown 16→8s · Fire Rate Slow 32→52% · Bonus Health 60→190 · Bullet Resist -8→-12%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -141603,6 +141851,8 @@
           ]
         }
       ],
+      "baseStats": "Duration 10s · Max Health per second 2.3% · Bonus Health 100 · Debuff Resist 20% · Cooldown 35s · Cast Range 35m · Radius 10m · Spirit Resist 40%",
+      "enhancedStats": "Duration 10→13s · Max Health per second 2.3→4.3% · Barrier 0→300 · Bonus Health 100→225 · Debuff Resist 20→40%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -141905,6 +142155,8 @@
           ]
         }
       ],
+      "baseStats": "In Air Damage 40% · In Air Damage Received -40% · Stamina Recovery 120% · Gravity Scale -70% · Air Control 100% · Air Acceleration 50%",
+      "enhancedStats": "In Air Damage 40→50% · In Air Damage Received -40→-50% · Stamina Recovery 120→150%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -142316,6 +142568,8 @@
           ]
         }
       ],
+      "baseStats": "Invisibility Duration 3s · Resist Stolen 40% · Damage Per Second 125 · Stamina 3 · Bonus Health 350 · Fade Time 0.2s · Steal Duration 6s",
+      "enhancedStats": "Invisibility Duration 3→6s · Resist Stolen 40→60% · Damage Per Second 125→250 · Stamina 3→4 · Bonus Health 350→600",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -142806,6 +143060,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 37s · Ambush Weapon Damage 50% · Ambush Spirit Power 25 · Out of Combat Regen 5 · Stealth Duration 13s · Invis Sprint Speed 5m/s · Spot Radius 20m · Ambush Duration 5s · Time to Full Ambush 6s · Sprint Speed 2m/s",
+      "enhancedStats": "Cooldown 37→20s · Ambush Weapon Damage 50→85% · Ambush Spirit Power 25→60 · Out of Combat Regen 5→25",
       "componentIds": [
         "upgrade_sprint_booster"
       ],
@@ -143202,6 +143458,8 @@
           ]
         }
       ],
+      "baseStats": "Weapon Damage 10% · Weapon Damage 60% · Weapon Fall-off Range 18% · Bullet Velocity 60% · Min. Distance 15m · Weapon Zoom 25% · Move Speed -0.7m/s · Sprint Speed 1m/s",
+      "enhancedStats": "Weapon Damage 10→25% · Weapon Damage 60→100% · Weapon Fall-off Range 18→28% · Bullet Velocity 60→105%",
       "componentIds": [
         "upgrade_long_range",
         "upgrade_high_velocity_mag"
@@ -143587,6 +143845,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 30s · Move Speed 5m/s · Model Scale -50% · Fire Rate 20% · Cast Range 40m · Shrink Duration 60s",
+      "enhancedStats": "Cooldown 30→15s · Move Speed 5→7m/s · Model Scale -50→-65% · Fire Rate 20→40%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -143943,6 +144203,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 42s · Bonus Health 90 · Damage 75 · Cast Range 40m",
+      "enhancedStats": "Cooldown 42→32s · Bonus Health 90→165 · Damage 75→200",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -144291,6 +144553,8 @@
           ]
         }
       ],
+      "baseStats": "Spirit Resist 12% · Spirit Damage Reduction -25% · Silence Duration 2.5s · Debuff Duration 6s · Immunity Duration 10s · Buildup Per Shot 1.04%",
+      "enhancedStats": "Spirit Resist 12→27% · Spirit Damage Reduction -25→-40% · Silence Duration 2.5→3.75s",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -144668,6 +144932,8 @@
           ]
         }
       ],
+      "baseStats": "Bullet Resist 10% · Max HP Steal 2.5% · Weapon Damage 15% · Steal Duration 17s · Max Frequency 1.2s",
+      "enhancedStats": "Bullet Resist 10→20% · Max HP Steal 2.5→4%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -144943,6 +145209,8 @@
           ]
         }
       ],
+      "baseStats": "Move Slow 24% · Dash Distance -20% · Slow Duration 3.5s · Buildup Per Shot 0.7%",
+      "enhancedStats": "Move Slow 24→40% · Dash Distance -20→-28%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -145235,6 +145503,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 29s · Move Slow 16% · Dash Distance -26% · Duration 3.5s · Cast Range 25m · Sprint Speed 0.5m/s",
+      "enhancedStats": "Cooldown 29→11s · Move Slow 16→24% · Dash Distance -26→-32%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -145494,6 +145764,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 9s · Spirit Resist 18% · Debuff Resist 25% · Damage Threshold 175 · Spirit Damage Reduction 65% · Bonus Health 90",
+      "enhancedStats": "Cooldown 9→6s · Spirit Resist 18→33% · Debuff Resist 25→40%",
       "componentIds": [
         "upgrade_debuff_reducer"
       ],
@@ -145782,6 +146054,8 @@
           ]
         }
       ],
+      "baseStats": "Ability Cooldown Reduction 5% · Fire Rate 11% · Reload Time -10% · Buff Duration 18s · Max Stacks 6",
+      "enhancedStats": "Ability Cooldown Reduction 5→13% · Fire Rate 11→17% · Reload Time -10→-13%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -146265,6 +146539,8 @@
           ]
         }
       ],
+      "baseStats": "Ability Range 6% · Radius 6% · Explosion Damage 50 · Damage Per Second 24 · Immunity Duration 20s · Damage Threshold 500 · Debuff Duration 7s · Incoming Healing -70%",
+      "enhancedStats": "Ability Range 6→18% · Radius 6→18% · Explosion Damage 50→210 · Damage Per Second 24→44 · Immunity Duration 20→14s",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -146548,6 +146824,8 @@
           ]
         }
       ],
+      "baseStats": "Spirit Power 8 · Spirit Lifesteal 15% · Bonus Health 90",
+      "enhancedStats": "Spirit Power 8→17 · Spirit Lifesteal 15→29% · Bonus Health 90→170",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [],
@@ -146835,6 +147113,8 @@
           ]
         }
       ],
+      "baseStats": "Spirit Lifesteal 10% · Spirit Resist on Headshot -7% · Spirit Resist -8% · Max Frequency 2s · Bonus Health 75 · Max Stacks 4 · Debuff Duration 8s",
+      "enhancedStats": "Spirit Lifesteal 10→20% · Spirit Resist on Headshot -7→-12% · Spirit Resist -8→-18%",
       "componentIds": [
         "upgrade_tech_defense_shredders"
       ],
@@ -147113,6 +147393,8 @@
           ]
         }
       ],
+      "baseStats": "Spirit Resist 30% · Spirit Resist 15% · Out of Combat Regen 3",
+      "enhancedStats": "Spirit Resist 30→40% · Spirit Resist 15→25%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -147450,6 +147732,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 22s · Spirit Resist -9% · Bonus Health 50 · Spirit Power -30 · Duration 12s · Cast Range 35m",
+      "enhancedStats": "Cooldown 22→10s · Spirit Resist -9→-21% · Bonus Health 50→200 · Spirit Power -30→-56",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -147751,6 +148035,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 45s · Barrier 300 · Out of Combat Regen 2.5 · Spirit Resist 15% · Time Frame 3.5s · Damage Threshold 225 · Barrier Duration 8s",
+      "enhancedStats": "Cooldown 45→25s · Barrier 300→475 · Out of Combat Regen 2.5→5.5 · Spirit Resist 15→35%",
       "componentIds": [
         "upgrade_grit"
       ],
@@ -147948,6 +148234,8 @@
           ]
         }
       ],
+      "baseStats": "Spirit Resist -8% · Spirit Lifesteal 10% · Debuff Duration 8s",
+      "enhancedStats": "Spirit Resist -8→-18% · Spirit Lifesteal 10→20%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -148327,6 +148615,8 @@
           ]
         }
       ],
+      "baseStats": "Spirit Damage 50 · Spirit Resist -12% · Spirit Resist Steal 12% · Spirit Power -25 · Spirit Power Steal 25 · Cooldown 6s · Duration 10s · Melee Damage 7% · Bonus Health 75",
+      "enhancedStats": "Spirit Damage 50→100 · Spirit Resist -12→-17% · Spirit Resist Steal 12→17% · Spirit Power -25→-60 · Spirit Power Steal 25→60",
       "componentIds": [
         "upgrade_acolytes_glove"
       ],
@@ -148633,6 +148923,8 @@
           ]
         }
       ],
+      "baseStats": "Spirit Damage 40 · Spirit Resist -6% · Cooldown 8s · Duration 6s",
+      "enhancedStats": "Spirit Damage 40→120 · Spirit Resist -6→-11%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -149043,6 +149335,8 @@
           ]
         }
       ],
+      "baseStats": "Spirit Power 8 · Spirit Lifesteal 15% · Bonus Health 90 · Fire Rate 25% · Spirit Power 30 · Ability Duration 13% · Duration 15s · Spirit Lifesteal 10% · Buildup Per Shot 1.08%",
+      "enhancedStats": "Spirit Power 8→17 · Spirit Lifesteal 15→30% · Bonus Health 90→170 · Fire Rate 25→45% · Spirit Power 30→60 · Ability Duration 13→28%",
       "componentIds": [
         "upgrade_health_stealing_magic"
       ],
@@ -149398,6 +149692,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 27s · Weapon Multishot 5 · Weapon Damage per Stack 8% · Buff Duration 5s · Stack Duration 12s · Max Stacks 5",
+      "enhancedStats": "Cooldown 27→19s · Weapon Multishot 5→9 · Weapon Damage per Stack 8→16%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -149559,6 +149855,8 @@
           ]
         }
       ],
+      "baseStats": "Sprint Speed 2m/s · Out of Combat Regen 2",
+      "enhancedStats": "Sprint Speed 2→14m/s · Out of Combat Regen 2→10",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [],
@@ -149945,6 +150243,8 @@
           ]
         }
       ],
+      "baseStats": "Damage Per Second 17 · Bullet Resist -6% · Move Speed 1.5m/s · Footstep Sound Distance -50% · Bonus Health 50",
+      "enhancedStats": "Damage Per Second 17→37 · Bullet Resist -6→-16% · Move Speed 1.5→3.5m/s · Footstep Sound Distance -50→-100%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -150136,6 +150436,8 @@
           ]
         }
       ],
+      "baseStats": "Stamina 2 · Stamina Recovery 18% · Air Jump/Dash Distance 23%",
+      "enhancedStats": "Stamina 2→4 · Stamina Recovery 18→33% · Air Jump/Dash Distance 23→63%",
       "componentIds": [
         "upgrade_improved_stamina"
       ],
@@ -150328,6 +150630,8 @@
           ]
         }
       ],
+      "baseStats": "Ability Cooldown Reduction 20% · Out of Combat Regen 4",
+      "enhancedStats": "Ability Cooldown Reduction 20→30% · Out of Combat Regen 4→10",
       "componentIds": [
         "upgrade_magic_tempo"
       ],
@@ -150513,6 +150817,8 @@
           ]
         }
       ],
+      "baseStats": "Ability Duration 28% · Bullet Resist 8%",
+      "enhancedStats": "Ability Duration 28→40% · Bullet Resist 8→16%",
       "componentIds": [
         "upgrade_arcane_extension"
       ],
@@ -150753,6 +151059,8 @@
           ]
         }
       ],
+      "baseStats": "Spirit Power 6 · Fire Rate Slow 28% · Bullet Resist 8% · Duration 4.5s",
+      "enhancedStats": "Spirit Power 6→18 · Fire Rate Slow 28→48% · Bullet Resist 8→24%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -151043,6 +151351,8 @@
           ]
         }
       ],
+      "baseStats": "Imbued Ability Spirit Power 28 · Fire Rate Bonus 20% · Move Speed 1.75m/s · Cooldown 14s · Move Speed Duration 8s",
+      "enhancedStats": "Imbued Ability Spirit Power 28→60 · Fire Rate Bonus 20→38% · Move Speed 1.75→3.75m/s",
       "componentIds": [
         "upgrade_improved_spirit"
       ],
@@ -151254,6 +151564,8 @@
           ]
         }
       ],
+      "baseStats": "Fire Rate 20% · Sprint Speed 0.75m/s",
+      "enhancedStats": "Fire Rate 20→35% · Sprint Speed 0.75→4.75m/s",
       "componentIds": [
         "upgrade_rapid_rounds"
       ],
@@ -151551,6 +151863,8 @@
           ]
         }
       ],
+      "baseStats": "Current Health Bonus Damage 7.5% · Damage 40 · Bonus Health 50 · Charge-Up Time 14s",
+      "enhancedStats": "Current Health Bonus Damage 7.5→12.5% · Damage 40→100 · Bonus Health 50→150",
       "componentIds": [
         "upgrade_magic_burst"
       ],
@@ -151883,6 +152197,8 @@
           ]
         }
       ],
+      "baseStats": "Shock Damage 33 · Damage on Jump 33 · Max Frequency 0.2s · Jump Radius 8m · Proc Chance 15% · Max Jumps 4",
+      "enhancedStats": "Shock Damage 33→58 · Damage on Jump 33→58",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -152099,6 +152415,8 @@
           ]
         }
       ],
+      "baseStats": "Max Ammo 100% · Weapon Damage 14%",
+      "enhancedStats": "Max Ammo 100→170% · Weapon Damage 14→32%",
       "componentIds": [
         "upgrade_clip_size"
       ],
@@ -152334,6 +152652,8 @@
           ]
         }
       ],
+      "baseStats": "Bonus Health 100 · Pulse Damage 25 · Cooldown 1.4s · Pulse Radius 9m · Melee Resist 22%",
+      "enhancedStats": "Bonus Health 100→175 · Pulse Damage 25→55",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -152695,6 +153015,8 @@
           ]
         }
       ],
+      "baseStats": "Bleed Damage 1.9% DPS · Incoming Healing -40%",
+      "enhancedStats": "Bleed Damage 1.9→2.6% DPS · Incoming Healing -40→-70%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -152942,6 +153264,8 @@
           ]
         }
       ],
+      "baseStats": "Ability Cooldown Reduction 25% · Item Cooldown Reduction 25% · Out of Combat Regen 4",
+      "enhancedStats": "Ability Cooldown Reduction 25→40% · Item Cooldown Reduction 25→35% · Out of Combat Regen 4→14",
       "componentIds": [
         "upgrade_cooldown_reduction"
       ],
@@ -153307,6 +153631,8 @@
           ]
         }
       ],
+      "baseStats": "Sprint Speed 2m/s · Out of Combat Regen 2 · Ability Range 0.75% · Max Stacks 16 · Sprint Speed 0.15m/s · Souls per Minute 16 · Weapon Damage vs. NPCs -15%",
+      "enhancedStats": "Sprint Speed 2→14m/s · Out of Combat Regen 2→8 · Ability Range 0.75→3.75% · Max Stacks 16→99",
       "componentIds": [
         "upgrade_sprint_booster"
       ],
@@ -153677,6 +154003,8 @@
           ]
         }
       ],
+      "baseStats": "Spirit Power 150 · Bonus Health 3000 · Weapon Damage 150% · Stun Duration 3s · Duration 4s · Move Speed 10m/s · Max Health Damage 30% · Radius 22m",
+      "enhancedStats": "Spirit Power 150→200 · Bonus Health 3000→4300 · Weapon Damage 150→200% · Stun Duration 3→3.5s",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -153906,6 +154234,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 60s · Duration 5.5s · Bonus Health 125 · Debuff Resist 25%",
+      "enhancedStats": "Cooldown 60→25s · Duration 5.5→6.75s · Bonus Health 125→200 · Debuff Resist 25→40%",
       "componentIds": [
         "upgrade_debuff_reducer"
       ],
@@ -154302,6 +154632,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 30s · Fire Rate 34% · Bonus Health 100 · Bullet Resist 10% · Bullet Lifesteal 15% · Duration 5s · Bullet Lifesteal 75% · Ammo 75% · Weapon Damage 10%",
+      "enhancedStats": "Cooldown 30→20s · Fire Rate 34→59% · Bonus Health 100→210 · Bullet Resist 10→20% · Bullet Lifesteal 15→31%",
       "componentIds": [
         "upgrade_vampire"
       ],
@@ -154884,6 +155216,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 15s · Spirit Power 6 · Invisibility Duration 8s · Invis Move Speed 3.5m/s · Heal 85 · Bonus Health 125",
+      "enhancedStats": "Cooldown 15→6s · Invis Sprint Speed 0→6m/s · Sprint Speed 0→12m/s · Out of Combat Regen 0→8 · Spirit Power 6→31 · Invisibility Duration 8→12s · Invis Move Speed 3.5→7.5m/s · Heal 85→335",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -155390,6 +155724,8 @@
           "properties": []
         }
       ],
+      "baseStats": "Cooldown 42s · Move Slow 28% · Ability Range 8% · Radius 8% · Sprint Speed 0.75m/s · Duration 4s · Capture Radius 12m · Tether Duration 0.5s · Dash Distance -36%",
+      "enhancedStats": "Cooldown 42→20s · Move Slow 28→40% · Ability Range 8→18% · Radius 8→18% · Sprint Speed 0.75→9.75m/s",
       "componentIds": [
         "upgrade_containment"
       ],
@@ -155682,6 +156018,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 16s · Teleport Range 11m · Bullet Resist 30% · Buff Duration 6s",
+      "enhancedStats": "Cooldown 16→13s · Teleport Range 11→20m · Bullet Resist 30→50%",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -155929,6 +156267,8 @@
           ]
         }
       ],
+      "baseStats": "Bullet Resist -12% · Bonus Health 60 · Debuff Duration 12s",
+      "enhancedStats": "Bullet Resist -12→-19% · Bonus Health 60→185",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [
@@ -156230,6 +156570,8 @@
           ]
         }
       ],
+      "baseStats": "Cooldown 35s · Barrier 300 · Out of Combat Regen 2.5 · Bullet Resist 18% · Time Frame 4s · Damage Threshold 250 · Barrier Duration 8s",
+      "enhancedStats": "Cooldown 35→15s · Barrier 300→525 · Out of Combat Regen 2.5→5.5 · Bullet Resist 18→33%",
       "componentIds": [
         "upgrade_grit"
       ],
@@ -156571,6 +156913,8 @@
           ]
         }
       ],
+      "baseStats": "Weapon Damage 30% · Debuff Resist 22% · Move Slow 24% · Dash Distance -20% · Stamina Recovery -14% · Slow Duration 3.5s · Move Speed -0.5m/s · Buildup Per Shot 0.7%",
+      "enhancedStats": "Weapon Damage 30→65% · Debuff Resist 22→32% · Move Slow 24→40% · Dash Distance -20→-28%",
       "componentIds": [
         "upgrade_slowing_bullets"
       ],
@@ -156887,6 +157231,8 @@
           ]
         }
       ],
+      "baseStats": "Spirit Power 14 · Spirit Resist 22% · Cooldown Reduction per Hit 4s",
+      "enhancedStats": "Spirit Power 14→40 · Spirit Resist 22→27% · Cooldown Reduction per Hit 4→6s",
       "componentIds": [],
       "unresolvedComponentIds": [],
       "tooltipSections": [

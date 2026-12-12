@@ -101,17 +101,20 @@ export function draftPanels() {
   return [
     P('Panel', 'Sbc', null, [
       P('Panel', 'SbcLeft', null, [
-        L('SbcItem'), L('SbcAlt'), L('SbcReason'), P('Panel', 'SbcReasons'),
+        L('SbcItem'), L('SbcAlt'), L('SbcImbue', 'SbcEmpty'), L('SbcReason'), P('Panel', 'SbcReasons'),
+        P('Panel', 'SbcBonusButtons'),
         P('Panel', 'SbcDraftUpdate', 'SbcEmpty', [
           P('Panel', 'SbcDraftUpdateDot'),
           L('SbcDraftUpdateText', null, ''),
         ]),
       ]),
       P('Panel', 'SbcReroll', null, [L('SbcRerollText', null, 'Recommended')]),
+      P('Panel', 'SbcDetails', 'SbcEmpty'),
+      P('Panel', 'SbcBonusPicker', 'SbcEmpty'),
       P('Panel', 'SbcRight', null, [
         title('Ability order'), P('Panel', 'SbcAbilities'), L('SbcAbilityNext'), L('SbcAbilityNote', 'SbcNote'),
       ]),
-    ], { hittestchildren: 'false' }),
+    ], { hittestchildren: 'true' }),
   ];
 }
 
@@ -120,7 +123,10 @@ export function optionFirstPanels() {
 }
 
 export function optionLastPanels() {
-  return [P('Panel', 'SbcBadge', null, [L('SbcBadgeText', null, 'Best pick'), L('SbcBadgeEdge')])];
+  return [
+    P('Panel', 'SbcBadge', null, [L('SbcBadgeText', null, 'Best pick'), L('SbcBadgeEdge')]),
+    P('Panel', 'SbcCardNotes', 'SbcEmpty', [L('SbcMainNote'), L('SbcBonusOne'), L('SbcBonusTwo')]),
+  ];
 }
 
 export function settingsLayoutAst() {
@@ -254,7 +260,8 @@ export function patchLayout(stockBuf, panelName, { last = [], first = [], styles
 }
 
 // ---- esbuild data-trimming plugin for minimal HUD footprint ---------------------------------------------
-const IMBUE_PROP_RE = /^(AbilityCooldown|AbilityCooldownBetweenCharge|AbilityDuration|AbilityCastRange|AbilityCharges|Damage|DPS|ProcDamage)$|(?:Radius|Damage)$/;
+const IMBUE_PROP_RE = /^(AbilityCooldown|AbilityCooldownBetweenCharge|AbilityCharges|AbilityCastRange|Radius)$|Duration$|Damage$|DPS|DamagePer|ProcDamageBase/;
+const IMBUE_SCALES = new Set(['ETechPower', 'ETechDuration', 'ETechRange', 'ETechRadius']);
 
 /** Exact pre-aggregation of 100% of a hero's abilityOrders into <=255 rank states + 12 usual positions. */
 export function packAbilityTable(rows) {
@@ -315,6 +322,8 @@ const trimDataPlugin = {
         hero.usualPos = table.usualPos;
         hero.abilityOrders = [];
         // Drop fields never read by src/mod/core.ts (~116 KB saved for matchups alone).
+        // Counter scoring reads only the smoothed delta and sample size.
+        for (const stat of Object.values(hero.versusItemStats ?? {})) delete stat.winRate;
         delete hero.matchups;
         delete hero.winRate;
         delete hero.matches;
@@ -328,14 +337,16 @@ const trimDataPlugin = {
       const data = JSON.parse(fs.readFileSync(args.path, 'utf8'));
       // Mod uses APP_CATALOG.heroes; stripping context-catalog.heroes saves ~171 KB.
       data.heroes = [];
-      data.items = data.items.map(({ id, name, tier, componentIds }) => ({ id, name, tier, componentIds }));
+      data.items = data.items.map(({ id, tier, componentIds, baseStats, enhancedStats, tooltipSections }) => ({
+        id, tier, componentIds, baseStats, enhancedStats, tooltipSections: tooltipSections.slice(0, 1),
+      }));
       data.abilities = data.abilities.map(({ id, heroId, slot, name, abilityType, imageUrl, properties }) => ({
         id, heroId, slot, name, abilityType, imageUrl,
         properties: (properties ?? [])
-          .filter(p => IMBUE_PROP_RE.test(p.name) || p.scale?.specific_stat_scale_type === 'ETechPower')
+          .filter(p => IMBUE_PROP_RE.test(p.name) || IMBUE_SCALES.has(p.scale?.specific_stat_scale_type))
           .map(({ name: pName, numericValue, scale }) => ({
             name: pName, numericValue,
-            scale: scale?.specific_stat_scale_type === 'ETechPower' ? { specific_stat_scale_type: 'ETechPower' } : null,
+            scale: IMBUE_SCALES.has(scale?.specific_stat_scale_type) ? { specific_stat_scale_type: scale.specific_stat_scale_type } : null,
           })),
       }));
       delete data.researchEvidence;

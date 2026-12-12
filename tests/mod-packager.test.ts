@@ -231,6 +231,8 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
     }
     const L = (id: string, text: string, cls: string[] = []) => { const l = P('Label', id, cls); l.text = text; return l; };
     const card = (name: string, cls: string[] = []) => P('CitadelItemDraftOption', '', cls, [
+      P('Image', 'BonusItem1'), P('Image', 'BonusItem2'),
+      P('Panel', 'SbcCardNotes', [], [L('SbcMainNote', ''), L('SbcBonusOne', ''), L('SbcBonusTwo', '')]),
       P('Panel', 'SbcCardHalo'), L('ItemName', name), P('Panel', 'SbcBadge', [], [L('SbcBadgeText', 'Best pick'), L('SbcBadgeEdge', '')]),
     ]);
     // Real Deadlock 6891 #hud_signature uses CitadelAbilityIcon wrapping CitadelHudAbilityUpgradePips.
@@ -265,8 +267,10 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
     const rerollLbl = L('ReRollCount', '1 Re-Roll Remaining');
     const roundLbl = L('', 'ROUND 2');
     const sbcTree = P('Panel', 'Sbc', [], [
+      P('Panel', 'SbcDetails', ['SbcEmpty']), P('Panel', 'SbcBonusPicker', ['SbcEmpty']),
       P('Panel', 'SbcLeft', [], [
-        L('SbcItem', ''), L('SbcAlt', ''), L('SbcReason', ''), P('Panel', 'SbcReasons'),
+        P('Panel', 'SbcBonusButtons'),
+        L('SbcItem', ''), L('SbcAlt', ''), L('SbcImbue', ''), L('SbcReason', ''), P('Panel', 'SbcReasons'),
         P('Panel', 'SbcDraftUpdate', ['SbcEmpty'], [P('Panel', 'SbcDraftUpdateDot'), L('SbcDraftUpdateText', '')]),
       ]),
       P('Panel', 'SbcReroll', [], [L('SbcRerollText', 'Recommended')]),
@@ -369,6 +373,74 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
       setCards: (cs: FakePanel[]) => { optBox._kids = cs; cs.forEach(c => { c._parent = optBox; }); },
     };
   }
+
+  it.skipIf(!hasVpk)('shows two independent bonuses, keeps their imbue targets and commits the full card', () => {
+    const env = makeFakePanorama();
+    for (const script of ['sbc_core', 'sbc_store', 'sbc_draft']) vm.runInContext(extractScript(script), env.ctx);
+    vm.runInContext('SbcStore.set(null, { debugProbe: true });', env.ctx);
+    const card = env.card('Headhunter', ['hasBonus1', 'hasBonus2', 'hover']);
+    const hp = card.FindChildTraverse('BonusItem1')!;
+    hp.AddClass('isIconEnhanced');
+    hp.SetAttributeString('src', 's2r://panorama/images/items/vitality/extra_health_psd.vtex');
+    card.FindChildTraverse('BonusItem2')!.SetAttributeString('ability_id', 'upgrade_quick_silver');
+    const other = env.card('Frostbite Charm', ['isLegendary', 'isEnhanced']);
+    env.setCards([card, other, env.card('Extra Spirit')]);
+    env.fireGlobal('gItemDraftOpen', true);
+    expect(card.FindChildTraverse('SbcBonusOne')!.text).toContain('Enhanced Extra Health · Bonus Health 210→325');
+    expect(card.FindChildTraverse('SbcBonusTwo')!.text).toContain('Quicksilver Reload · Imbue 2 · Sticky Bomb');
+    expect(other.FindChildTraverse('SbcMainNote')!.text).toMatch(/Imbue 4 · Hyper Beam/);
+    const details = () => env.draftPanel.FindChildTraverse('SbcDetails')!._kids.map(p => p.text).join(' ');
+    expect(details()).toContain('Estimated bonus edge');
+    expect(details()).toMatch(/Extra Health · Enhanced T1 · \+\d/);
+    card.RemoveClass('hover');
+    other.AddClass('hover');
+    env.fireGlobal('gItemDraftOpen', true);
+    expect(details()).toContain('Enhanced Legendary T5');
+    expect(details()).toContain('Freeze Duration 1→1.3s');
+    card.AddClass('selected');
+    env.fireGlobal('gItemDraftOpen', true);
+    env.setCards([env.card('Extra Stamina'), env.card('Sprint Boots'), env.card('Extra Spirit')]);
+    env.fireGlobal('gItemDraftOpen', true);
+    expect(env.logs.filter(l => l.includes('own=[')).at(-1)).toContain('Headhunter, Extra Health, Quicksilver Reload');
+    expect(env.draftPanel.FindChildTraverse('SbcImbue')!.text).toContain('Quicksilver Reload · Imbue 2 · Sticky Bomb');
+    env.setCards([]);
+    env.fireGlobal('gItemDraftOpen', false);
+    env.fireGlobal('gScoreboardOpen', false);
+    expect(env.abilitiesContainer.FindChildTraverse('SbcApNudgeText')!.text).toContain('Quicksilver Reload · Imbue 2 · Sticky Bomb');
+    expect(env.logs.some(l => /failed/i.test(l))).toBe(false);
+  });
+
+  it.skipIf(!hasVpk)('only accepts a matching visible tooltip group and clears the read on a reroll', () => {
+    const env = makeFakePanorama();
+    for (const script of ['sbc_core', 'sbc_store', 'sbc_draft']) vm.runInContext(extractScript(script), env.ctx);
+    const card = env.card('Headhunter', ['hasBonus1']);
+    const others = [env.card('Extra Health'), env.card('Sprint Boots')];
+    env.setCards([card, ...others]);
+    const tip = (name: string) => env.P('CitadelTooltipModDetails', '', ['TooltipVisible'], [env.L('ModName', name)]);
+    env.tooltipManager._kids.push(tip('Extra Spirit'), tip('Knockdown'));
+    const note = card.FindChildTraverse('SbcBonusOne')!;
+    env.fireGlobal('gItemDraftOpen', true);
+    expect(note.text).toContain('unread');
+    env.tooltipManager._kids = [tip('Headhunter'), tip('Extra Spirit')];
+    env.fireGlobal('gItemDraftOpen', true);
+    expect(note.text).toContain('Extra Spirit');
+    env.tooltipManager._kids = [];
+    env.fireGlobal('gItemDraftOpen', true);
+    expect(note.text).toContain('Extra Spirit');
+    env.setCards([card, env.card('Mystic Burst'), others[1]!]);
+    env.fireGlobal('gItemDraftOpen', true);
+    expect(note.text).toContain('unread');
+    env.draftPanel.FindChildTraverse('SbcBonusButtons')!._kids[0]!._events.onactivate![0]!();
+    const tile = env.draftPanel.FindChildrenWithClassTraverse('SbcBonusGrid')[0]!._kids[0]!;
+    tile._events.onmouseover![0]!();
+    const name = env.draftPanel.FindChildTraverse('SbcBonusPicker')!._kids[1]!.text;
+    tile._events.onactivate![0]!();
+    expect(note.text).toContain(name);
+    expect(card.BHasClass('selected')).toBe(false);
+    card.RemoveClass('hasBonus1');
+    env.fireGlobal('gItemDraftOpen', true);
+    expect(note.text).toBe('');
+  });
 
   it.skipIf(!hasVpk)('loads all 4 compiled VPK scripts in ICU-less V8, tracks everyone\'s items (incl. CompLock topbar, active items, tooltips, negative resists), highlights Tab upgrades, and guards 6v6/spectator/0-AP', () => {
     const env = makeFakePanorama();

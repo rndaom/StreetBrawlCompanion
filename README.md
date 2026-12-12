@@ -25,10 +25,11 @@ Street Brawl Companion shows draft picks, builds and ability order inside Deadlo
 
 It only reads the game's own HUD panels. It never clicks or buys anything, sends no match data anywhere, and keeps its settings on your PC.
 
-## New in 0.9.1
+## New in 0.9.3
 
-- **Ready for the December 4 patch:** hero and item data and Street Brawl statistics are refreshed for Deadlock client 6897 (44 heroes, 173 items).
-- **Safer auto-updates:** the Steam launch updaters now keep your current version when the published SHA-256 is missing or doesn't match.
+- Refreshed Street Brawl stats for 44 heroes and 173 items on Deadlock client 6913.
+- Hover a card to see its stats, Enhanced changes, Legendary effects and up to two bonus items. If a bonus stays unread, use **Identify bonus** to match its icon. The estimate updates without picking the card.
+- Imbue items show a suggested ability number and name, with a reminder for eight seconds after you pick. The suggestion uses the item effect and your hero’s ability stats.
 
 Every release is in the [changelog](https://github.com/rndaom/StreetBrawlCompanion/releases).
 

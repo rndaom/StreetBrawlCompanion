@@ -95,30 +95,37 @@ export function buildItemPairs(pairRows: readonly PairRow[], itemRows: readonly 
 /** One stored pair: lift in win-rate points (as a fraction) and the player-matches holding both. */
 export interface PairStat { lift: number; matches: number }
 
-const lookups = new WeakMap<ItemPairs, Map<string, Map<string, PairStat>>>();
+// Index the packed rows directly. A symmetric offset table avoids building
+// two maps and two result objects per pair on the first draft.
+interface PairIndex { slots: Map<string, number>; offsets: Uint32Array }
+const lookups = new WeakMap<ItemPairs, PairIndex>();
 
-function lookup(pairs: ItemPairs): Map<string, Map<string, PairStat>> {
-  let table = lookups.get(pairs);
-  if (table) return table;
-  table = new Map();
+function lookup(pairs: ItemPairs): PairIndex {
+  const cached = lookups.get(pairs);
+  if (cached) return cached;
   const { items, rows } = pairs;
+  const n = items.length;
+  const slots = new Map(items.map((id, i) => [id, i]));
+  const offsets = new Uint32Array(n * n);
   for (let at = 0; at + 3 < rows.length; at += 4) {
-    const a = items[rows[at]!], b = items[rows[at + 1]!], lift = rows[at + 2]! / 10_000, matches = rows[at + 3]!;
-    // A damaged row is skipped rather than turning card values into NaN.
-    if (typeof a !== 'string' || typeof b !== 'string' || !Number.isFinite(lift) || !(matches > 0)) continue;
-    for (const [own, other] of [[a, b], [b, a]] as const) {
-      const row = table.get(own) ?? new Map<string, PairStat>();
-      row.set(other, { lift, matches });
-      table.set(own, row);
-    }
+    const a = rows[at]!, b = rows[at + 1]!;
+    if (!items[a] || !items[b] || !Number.isFinite(rows[at + 2]) || !(rows[at + 3]! > 0)) continue;
+    offsets[a * n + b] = offsets[b * n + a] = at + 2;
   }
+  const table = { slots, offsets };
   lookups.set(pairs, table);
   return table;
 }
 
 /** The stored (unshrunk) pair result, or null without data. */
 export function pairStat(itemId: string, otherId: string, data: StreetBrawlData): PairStat | null {
-  return data.itemPairs ? lookup(data.itemPairs).get(itemId)?.get(otherId) ?? null : null;
+  const pairs = data.itemPairs;
+  if (!pairs) return null;
+  const { slots, offsets } = lookup(pairs);
+  const a = slots.get(itemId), b = slots.get(otherId);
+  if (a === undefined || b === undefined) return null;
+  const at = offsets[a * pairs.items.length + b];
+  return at ? { lift: pairs.rows[at]! / 10_000, matches: pairs.rows[at + 1]! } : null;
 }
 
 /**

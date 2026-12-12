@@ -211,6 +211,11 @@ export interface ScreenOffer {
   position: number; itemId: string; name: string;
   /** Null is unread/unknown bonus coverage; [] is a confirmed no-bonus card. */
   bonusIds: string[] | null;
+  /** Parallel to bonusIds, with unread slots counted separately. */
+  bonusEnhanced?: boolean[];
+  unreadBonuses?: number;
+  /** Stock HUD supplied a known variant with catalogued stats. */
+  variantRead?: boolean;
   variant: 'base' | 'enhanced' | 'legendary' | 'corrupted' | 'unknown';
   /** The card showed "RARE!": a higher tier than this choice normally offers. */
   rare?: boolean;

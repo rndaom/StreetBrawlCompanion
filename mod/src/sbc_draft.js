@@ -38,6 +38,7 @@
   var candidate = null, shownNames = "", shownStage = "", sawDraftThisMatch = false;
   var heroFeedItems = {};     // heroId (string) -> string[] of exact resolved item names
   var lastApValue = 0, apStandingSince = 0;
+  var imbueReminder = "", imbueUntil = 0;
 
   // Cached top-bar build summaries so 100ms draft polls don't re-walk 120 ModIcons when unchanged.
   var cachedSummaryAt = 0, cachedSummaryStage = "", cachedEnemySummary = null, cachedAllySummary = null;
@@ -223,14 +224,69 @@
     if (!ok(optBoxCache)) optBoxCache = find(root, "OptionsContainer");
     return ok(optBoxCache) ? kids(optBoxCache) : [];
   }
+  // The stock bonus slots are Image panels. Never inspect an unflagged
+  // slot: Panorama reuses the panel and can leave an old texture on it.
+  function bonusName(icon) {
+    if (!ok(icon)) return "";
+    var name = resolveCatalogName(textOf(find(icon, "ItemName")));
+    try { name = name || resolveCatalogName(icon.src) || resolveCatalogName(icon.GetImage && icon.GetImage()); } catch (e) {}
+    var attrs = ["src", "ability_id", "item_id", "mod_name"];
+    for (var i = 0; !name && i < attrs.length; i++) {
+      try { name = resolveCatalogName(icon.GetAttributeString(attrs[i], "")); } catch (e) {}
+    }
+    return name || "";
+  }
   function card(p) {
+    var names = [], enhanced = [];
+    for (var n = 1; n <= 2; n++) {
+      if (!has(p, "hasBonus" + n)) continue;
+      var icon = find(p, "BonusItem" + n);
+      names.push(bonusName(icon));
+      enhanced.push(has(icon, "isIconEnhanced"));
+    }
     return {
       name: textOf(find(p, "ItemName")),
-      enhanced: has(p, "isEnhanced"),
+      enhanced: has(p, "isEnhanced") || has(find(p, "Item"), "isIconEnhanced"),
       legendary: has(p, "isLegendary"),
       rare: has(p, "isRare"),
-      bonus: has(p, "hasBonus1") || has(p, "hasBonus2")
+      bonus: names.length > 0, bonusNames: names, bonusEnhanced: enhanced
     };
+  }
+
+  // Some clients expose only the tooltip text. Accept a complete group
+  // with a matching main item, never an unrelated or pooled tooltip.
+  var bonusStage = "", bonusReads = [], manualBonuses = {};
+  function readBonusTooltips(cards, stage) {
+    var key = stage + "|" + cards.map(function (c) { return c.name + ":" + c.bonusEnhanced.join(","); }).join("|");
+    if (key !== bonusStage) { bonusStage = key; bonusReads = []; manualBonuses = {}; closePicker(); }
+    var tips = null;
+    cards.forEach(function (c, index) {
+      if (!c.bonus) return;
+      var cached = bonusReads[index];
+      if (cached) c.bonusNames = c.bonusNames.map(function (name, i) { return name || cached[i] || ""; });
+      if (c.bonusNames.indexOf("") >= 0) {
+        if (!tips) tips = byClass(find(windowRoot(), "TooltipManager"), "TooltipVisible")
+          .filter(function (tip) { return tip.visible !== false && tip.paneltype === "CitadelTooltipModDetails"; })
+          .map(function (tip) { return { name: resolveCatalogName(textOf(find(tip, "ModName"))), enhanced: has(tip, "IsEnhanced") }; });
+        var main = resolveCatalogName(c.name);
+        var extras = tips.filter(function (tip) { return tip.name !== main; });
+        if (main && tips.length === c.bonusNames.length + 1 && extras.length === c.bonusNames.length &&
+            extras.every(function (tip) { return !!tip.name; })) {
+          var matching = extras.slice();
+          var names = c.bonusNames.map(function (name, i) {
+            var at = matching.findIndex(function (tip) { return tip.enhanced === c.bonusEnhanced[i] && (!name || tip.name === name); });
+            return at < 0 ? "" : matching.splice(at, 1)[0].name;
+          });
+          if (names.indexOf("") < 0) c.bonusNames = names;
+        }
+      }
+      bonusReads[index] = c.bonusNames.slice();
+      c.bonusNames.forEach(function (name, i) {
+        var slot = index + "-" + i;
+        if (name) delete manualBonuses[slot];
+        else if (manualBonuses[slot]) c.bonusNames[i] = manualBonuses[slot];
+      });
+    });
   }
   function heroOf(player) {
     var badge = find(player, "HeroBadge"), id = null;
@@ -544,8 +600,19 @@
     if (names !== shownNames) { commitCandidate(); shownNames = names; }
     for (var i = 0; i < opts.length; i++) {
       if (cards[i] && cards[i].name && (has(opts[i], "selected") || has(opts[i], "Selected"))) {
-        if (candidate !== cards[i].name && settings().debugProbe) $.Msg(TAG + "selected " + cards[i].name);
-        candidate = cards[i].name;
+        if (candidate && candidate.name === cards[i].name &&
+            candidate.bonusNames.filter(Boolean).length >= cards[i].bonusNames.filter(Boolean).length) continue;
+        if (settings().debugProbe) $.Msg(TAG + "selected " + cards[i].name);
+        candidate = cards[i];
+        var chosen = lastAdvice && lastAdvice.cards[i];
+        if (chosen && chosen.name === candidate.name) {
+          var targets = [chosen.main].concat(chosen.bonuses).filter(function (item) { return item && item.imbue; });
+          if (targets.length) {
+            imbueReminder = targets.map(function (item) { return item.name + " · " + imbueLine(item); }).join("   /   ");
+            imbueUntil = Date.now() + 8000;
+            lastAbilityKey = null;
+          }
+        }
       }
     }
   }
@@ -557,10 +624,14 @@
   }
   function commitCandidate() {
     if (!candidate) return;
-    taken = pruneAbsorbed(taken, candidate);
-    hudSeen = pruneAbsorbed(hudSeen, candidate);
-    if (taken.indexOf(candidate) < 0) taken.push(candidate);
-    if (settings().debugProbe) $.Msg(TAG + "took " + candidate + "; taken=[" + taken.join(", ") + "]");
+    [candidate.name].concat(candidate.bonusNames).forEach(function (name) {
+      if (!name) return;
+      taken = pruneAbsorbed(taken, name);
+      hudSeen = pruneAbsorbed(hudSeen, name);
+      if (takenHero && heroFeedItems[takenHero]) heroFeedItems[takenHero] = pruneAbsorbed(heroFeedItems[takenHero], name);
+      if (taken.indexOf(name) < 0) taken.push(name);
+    });
+    if (settings().debugProbe) $.Msg(TAG + "took " + candidate.name + "; taken=[" + taken.join(", ") + "]");
     candidate = null;
   }
   function hasMatchState() {
@@ -577,6 +648,7 @@
     candidate = null;
     shownNames = "";
     shownStage = "";
+    bonusStage = "";
     lastStage = 0;
     lastKey = null;
     lastAbilityKey = null;
@@ -586,6 +658,7 @@
     cachedSummaryStage = "";
     cachedEnemySummary = null;
     cachedAllySummary = null;
+    imbueUntil = 0;
     takenHero = heroId;
     lastEnemySig = enemySig;
     if (typeof SbcCore !== "undefined" && SbcCore.resetMatch) SbcCore.resetMatch();
@@ -791,7 +864,7 @@
     }
 
     // Fast path during live combat (not holding Tab, not drafting, no AP standing, no nudge visible): avoid walking TopBar/abilities!
-    if (!tabOpen && !draftActive && (!ap || ap <= 0) && !ok(apNudgeHost)) {
+    if (!tabOpen && !draftActive && (!ap || ap <= 0) && !ok(apNudgeHost) && Date.now() >= imbueUntil) {
       lastApValue = 0;
       apStandingSince = 0;
       return;
@@ -835,6 +908,12 @@
       draftActive ? 1 : 0, interstitial ? 1 : 0, slots.length,
       s.tabAbilityGuide ? 1 : 0, s.apReminder ? 1 : 0, s.animations, s.uiScale].join("|");
     var nudgeExpired = apStandingSince > 0 && (now - apStandingSince) > AP_NUDGE_MS;
+    if (canShowNudgeNow && now < imbueUntil && side.hero === takenHero) {
+      clearAbilityMarks(slots);
+      setApNudge(true, imbueReminder, true, s.uiScale);
+      lastAbilityKey = null;
+      return;
+    }
     if (abKey === lastAbilityKey && (!ap || nudgeExpired)) {
       if (nudgeExpired) setApNudge(false, "", false, s.uiScale);
       return;
@@ -1011,6 +1090,97 @@
     }
   }
 
+  // Only needed when the game supplies an opaque Image without item text.
+  // A selection changes local advice for this draft and never activates the card.
+  function closePicker() {
+    flag(root, "SbcChoosing", false);
+    flag(find(root, "SbcBonusPicker"), "SbcEmpty", true);
+  }
+  function bonusButton(parent, label, click) {
+    var button = make("Button", parent, "SbcBonusButton");
+    button.hittest = true;
+    button.SetPanelEvent("onactivate", click);
+    if (label) make("Label", button, "", label);
+    return button;
+  }
+  function openPicker(c, slot, category) {
+    var box = find(root, "SbcBonusPicker"), stage = bonusStage;
+    if (!box) return;
+    empty(box);
+    flag(root, "SbcChoosing", true);
+    flag(box, "SbcEmpty", false);
+    var tabs = make("Panel", box, "SbcPickerTabs");
+    CATEGORIES.forEach(function (key) {
+      var tab = bonusButton(tabs, key, function () { openPicker(c, slot, key); });
+      flag(tab, "SbcChosen", key === category);
+    });
+    bonusButton(tabs, "Close", closePicker);
+    var preview = make("Label", box, "SbcDetailName", c.name + " bonus");
+    var grid = make("Panel", box, "SbcBonusGrid");
+    SbcCore.bonusOptions(category, c.main.id).forEach(function (item) {
+      var tile = bonusButton(grid, "", function () {
+        if (stage !== bonusStage) return;
+        manualBonuses[slot] = item.name;
+        closePicker();
+        scheduleDraft();
+      });
+      image(tile, item.icon);
+      tile.SetPanelEvent("onmouseover", function () { preview.text = item.name; });
+    });
+  }
+  function showBonusButtons(advice, s) {
+    var box = find(root, "SbcBonusButtons");
+    if (!box) return;
+    empty(box);
+    if (!advice || !s.enabled) { closePicker(); return; }
+    advice.cards.forEach(function (c) {
+      if (!c.main) return;
+      c.bonuses.forEach(function (bonus, i) {
+        var slot = c.position + "-" + i;
+        if (bonus && !manualBonuses[slot]) return;
+        var label = (bonus ? "Change" : "Identify") + " bonus " + (i + 1) + " · " + c.name;
+        bonusButton(box, label, function () { openPicker(c, slot, "weapon"); });
+      });
+    });
+  }
+
+  function imbueLine(item) {
+    return "Imbue " + (item.imbue.slot + 1) + " · " + item.imbue.ability;
+  }
+
+  // Hovering changes only the details, never the recommendation or its animation.
+  var lastAdvice = null, detailCard = null;
+  function showDetails(advice, opts, s) {
+    var hovered = opts.findIndex(isHoveringPanel);
+    var index = hovered >= 0 ? hovered : advice.pick;
+    var c = index === null ? null : advice.cards[index];
+    if (!s.enabled || s.reasonDetail === "pick" || !c || !c.main ||
+        (hovered < 0 && (s.draftAbilityChart || !(c.main.special || c.bonuses.length || c.main.imbue)))) c = null;
+    if (detailCard === c) return;
+    detailCard = c;
+    var box = find(root, "SbcDetails");
+    flag(box, "SbcEmpty", !c);
+    flag(root, "SbcInspect", !!c);
+    if (!box || !c) return;
+    empty(box);
+    function row(style, text) { if (text) make("Label", box, style, text); }
+    row("SbcDetailName", c.name + " · " + c.main.variant);
+    if (c.main.imbue) row("SbcDetailImbue", imbueLine(c.main) + " — " + c.main.imbue.reason);
+    if (c.main.effect.length <= 160 || !c.bonuses.length) row("SbcDetailText", c.main.effect);
+    row("SbcDetailText", c.main.stats);
+    if (s.reasonDetail === "full") row("SbcDetailResult", c.main.result);
+    if (c.absorbs.length) row("SbcDetailResult", "Replaces " + c.absorbs.join(", "));
+    if (c.bonusEdge !== null) row("SbcDetailImbue", "Estimated bonus edge " + signed(c.bonusEdge));
+    c.bonuses.forEach(function (b) {
+      if (!b) { row("SbcDetailText", "Bonus item unread · estimated by tier"); return; }
+      var edge = c.bonuses.length > 1 && b.edge !== null ? " · " + signed(b.edge) : "";
+      row("SbcDetailName", b.name + " · " + b.variant + edge);
+      if (b.imbue) row("SbcDetailImbue", imbueLine(b) + " — " + b.imbue.reason);
+      row("SbcDetailText", b.stats);
+      if (s.reasonDetail === "full") row("SbcDetailResult", b.result);
+    });
+  }
+
   function showCards(advice, opts, s) {
     var wantReroll = !!(advice && advice.reroll && s.showReroll);
     var closeCall = !!(advice && advice.closeCall && !wantReroll);
@@ -1029,6 +1199,20 @@
       flag(p, "SbcAnimReduced", s.animations === "reduced");
       flag(p, "SbcStampA", best && swapParity);
       flag(p, "SbcStampB", best && !swapParity);
+      var notes = c ? c.bonuses : [];
+      var main = c && c.main;
+      var line = main && main.imbue ? imbueLine(main)
+        : main && main.special && s.reasonDetail !== "pick" ? main.variant + " · " + main.stats.split(" · ")[0] : "";
+      flag(find(p, "SbcCardNotes"), "SbcEmpty", !line && !notes.some(function (b) { return s.reasonDetail !== "pick" || (b && b.imbue); }));
+      setText(p, "SbcMainNote", line);
+      flag(find(p, "SbcMainNote"), "SbcEmpty", !line);
+      for (var n = 0; n < 2; n++) {
+        var id = n ? "SbcBonusTwo" : "SbcBonusOne", b = notes[n];
+        var label = b ? (b.enhanced ? "Enhanced " : "") + b.name + " · " + (b.imbue ? imbueLine(b) : b.stats.split(" · ")[0]) : "Item unread";
+        var visible = n < notes.length && (s.reasonDetail !== "pick" || (b && b.imbue));
+        setText(p, id, visible ? "Bonus · " + label : "");
+        flag(find(p, id), "SbcEmpty", !visible);
+      }
       setText(p, "SbcBadgeText", wantReroll ? "Best here" : closeCall ? "Lean" : "Best pick");
       setText(p, "SbcBadgeEdge", !c ? "" : edge !== null ? signed(edge) : c.known ? "" : "?");
     }
@@ -1066,7 +1250,7 @@
       rows.push(["SbcInfo", "Reroll for: " + advice.rerollTargets.join(", ")]);
     }
     for (var i = 0; i < rawReasons.length; i++) rows.push(["", rawReasons[i]]);
-    if (advice.imbue) rows.push(["SbcInfo", advice.imbue]);
+
     if (!wantReroll && s.showReroll && advice.rerollReason) rows.push(["SbcInfo", advice.rerollReason]);
     if (advice.caveat) rows.push(["SbcWarn", advice.caveat]);
     var limit = s.reasonDetail === "compact" ? 1 : 2;
@@ -1122,6 +1306,7 @@
   function show(advice, opts, s) {
     applyVisualSettings(s);
     showCards(advice, opts, s);
+    showBonusButtons(advice, s);
     flag(root, "SbcOn", !!advice && s.enabled);
     syncDraftUpdate();
     if (!advice || !s.enabled) return;
@@ -1129,6 +1314,7 @@
       showBanner(advice, s);
       showWhy(advice, s);
       showAbilities(advice, s);
+      showDetails(advice, opts, s);
     } catch (e) {
       $.Msg(TAG + "show failed: " + e);
       setText(root, "SbcReason", "Street Brawl Companion: could not draw advice (" + e + ")");
@@ -1200,8 +1386,9 @@
       allyItemNames: allyItems,
       enemyBuildSummary: cachedEnemySummary,
       allyBuildSummary: cachedAllySummary,
-      abilityRanks: readAbilityRanks(side.me),
-      abilityPoints: readAbilityPoints(),
+      draftAbilityChart: s.draftAbilityChart,
+      abilityRanks: s.draftAbilityChart ? readAbilityRanks(side.me) : null,
+      abilityPoints: s.draftAbilityChart ? readAbilityPoints() : null,
       round: round,
       choice: choice,
       rerolls: rerolls ? rerolls.value : null,
@@ -1219,6 +1406,7 @@
     var closed = !opts.length || has(root, "Waiting") || has(root, "Finish") || has(root, "ShowLogo") || has(root, "NoDraftsAvailable");
     if (closed) {
       commitCandidate();
+      bonusStage = "";
       shownNames = "";
       markBar(markedBar, false);
       if (lastKey !== null) { lastKey = null; show(null, opts, s); }
@@ -1256,7 +1444,11 @@
         commitCandidate();
       }
       if (pickNo !== null) shownStage = stage;
+      readBonusTooltips(cards, stage);
       trackDraftPick(opts, cards);
+      var remind = s.enabled && Date.now() < imbueUntil;
+      flag(find(root, "SbcImbue"), "SbcEmpty", !remind);
+      if (remind) setText(root, "SbcImbue", imbueReminder);
 
       var showTopItems = s.enabled && s.showTeamItems && !scoreboardUp(side.me || bar, w);
       markBar(bar, showTopItems);
@@ -1268,7 +1460,10 @@
       return true;
     }
 
-    if (key === lastKey) return true;
+    if (key === lastKey) {
+      if (lastAdvice) showDetails(lastAdvice, opts, s);
+      return true;
+    }
     lastKey = key;
     swapParity = !swapParity;
     if (typeof SbcCore === "undefined" || !SbcCore.advise) {
@@ -1282,8 +1477,10 @@
         + "] allyFeed=[" + input.allyItemNames.join(", ")
         + "] enemyBar=" + input.enemyBuildSummary.weaponItems + "W/" + input.enemyBuildSummary.spiritItems + "S/" + input.enemyBuildSummary.vitalityItems + "V"
         + " res=" + input.enemyBuildSummary.avgBulletResist + "/" + input.enemyBuildSummary.avgSpiritResist
+        + " bonuses=" + JSON.stringify(cards.map(function (c) { return c.bonusNames; }))
         + " draft=R" + input.round + "C" + input.choice + " (" + textOf(find(root, "CountLabel")) + ")");
     }
+    lastAdvice = advice;
     show(advice, opts, s);
     return true;
   }

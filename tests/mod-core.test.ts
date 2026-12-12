@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { abilityAdvice, absorbedNames, advise, DEFAULT_MOD_SETTINGS, normalizeModSettings, resetMatch, resolveItem } from '../src/mod/core';
+import { CONTEXT_CATALOG } from '../src/shared/context-catalog';
+import { imbueTarget, isImbueItem } from '../src/screen/imbue-advice';
 import { APP_CATALOG } from '../src/app/catalog';
 import { bestOfThree, type PoolCard } from '../src/screen/street-brawl-fit';
 
@@ -62,6 +64,61 @@ describe('mod pick advice', () => {
     } finally {
       (globalThis as { Intl?: unknown }).Intl = intl;
       spies.forEach(spy => spy.mockRestore());
+    }
+  });
+
+  it('resolves every stock icon and shows Brawl stats for all Enhanced and Legendary cards', () => {
+    for (const item of APP_CATALOG.items) {
+      const icon = resolveItem(item.id)!.icon;
+      expect(resolveItem(icon)?.name).toBe(item.name);
+      const main = advise({ heroId: null, cards: [{ name: item.name, enhanced: true }] }).cards[0]!.main!;
+      expect(main.stats).toContain('→');
+      if (item.tier === 5) {
+        expect(main.effect).toBeTruthy();
+        expect(main.variant).toBe('Enhanced Legendary T5');
+      }
+    }
+    const cards = [{ name: 'Mystic Expansion', enhanced: true }, { name: 'Headhunter', rare: true }];
+    const advice = advise({ ...draft, cards });
+    expect(advice.caveat).toBeNull();
+    expect(advice.cards[0]!.main!.stats).toContain('Radius 16→31%');
+    expect(advice.cards[1]!.main!.variant).toBe('Rare T3');
+  });
+
+  it('scores a Legendary enhancement and both bonuses independently, even on a partial read', () => {
+    const get = (enhanced: boolean, bonusNames: string[], bonusEnhanced: boolean[] = []) =>
+      advise({ ...draft, cards: [{ name: 'Frostbite Charm', legendary: true, enhanced, bonusNames, bonusEnhanced },
+        { name: 'Echo Shard' }, { name: 'Refresher' }] });
+    const plain = get(false, []);
+    expect(get(true, []).cards[0]!.edge).toBeGreaterThan(plain.cards[0]!.edge!);
+    const partial = get(true, ['', 'Extra Health'], [false, true]);
+    expect(partial.caveat).toContain('not read');
+    expect(partial.cards[0]!.bonuses[0]).toBeNull();
+    expect(partial.cards[0]!.bonuses[1]!.stats).toContain('210→325');
+    expect(partial.cards[0]!.bonuses[1]!.edge).toBe(get(true, ['Extra Health'], [true]).cards[0]!.bonusEdge);
+    const one = get(true, ['Extra Health']);
+    const two = get(true, ['Extra Health', 'Quicksilver Reload']);
+    expect(two.caveat).toBeNull();
+    expect(two.cards[0]!.bonusEdge).toBeGreaterThan(one.cards[0]!.bonusEdge!);
+    expect(two.cards[0]!.bonuses[0]!.edge).toBe(one.cards[0]!.bonusEdge);
+    expect(two.cards[0]!.bonuses[1]!.edge).toBeGreaterThan(0);
+    expect(two.cards[0]!.bonuses[1]!.imbue).toMatchObject({ slot: 1, ability: 'Sticky Bomb' });
+    expect(get(true, ['Extra Health'], [true]).cards[0]!.bonusEdge).toBeGreaterThan(one.cards[0]!.bonusEdge!);
+  });
+
+  it('covers every imbue tooltip and respects non-ultimate restrictions on all heroes', () => {
+    const imbues = CONTEXT_CATALOG.items.filter(i => i.tooltipSections.some(s => /imbue/i.test(s.text)));
+    expect(imbues.length).toBeGreaterThan(0);
+    for (const item of imbues) {
+      expect(isImbueItem(item.id)).toBe(true);
+      expect(imbueTarget(item.id, null)).toBeNull();
+      for (const hero of APP_CATALOG.heroes) {
+        const target = imbueTarget(item.id, hero.id)!;
+        const ability = CONTEXT_CATALOG.abilities.find(a => a.heroId === hero.id && a.slot === target.slot)!;
+        expect(target.ability).toBe(ability.name);
+        expect(['ability_crackshot', 'ability_frank_revive']).not.toContain(ability.id);
+        if (/Echo Shard|Omnicharge Signet/.test(item.name)) expect(ability.abilityType).not.toBe('ultimate');
+      }
     }
   });
 

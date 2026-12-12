@@ -15,8 +15,7 @@ export function componentsOf(itemId: string): readonly string[] { return COMPONE
 
 /** Owned items that picking `itemId` would absorb (the reason a card shows "Bonus!"). */
 export function absorbedComponents(itemId: string, ownedItemIds: readonly string[]): string[] {
-  const owned = new Set(ownedItemIds);
-  return componentsOf(itemId).filter(id => owned.has(id));
+  return componentsOf(itemId).filter(id => ownedItemIds.includes(id));
 }
 
 /** Catalogue tier of an item, or null. */
