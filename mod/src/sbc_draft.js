@@ -182,6 +182,7 @@
     var box = find(hud(), "AbilitiesContainer");
     if (!ok(box) || abilitiesBoxHooked === box) return;
     abilitiesBoxHooked = box;
+    if (has(box, "gItemDraftOpen")) gState.draft = true;
     try {
       $.RegisterEventHandler("StyleClassesChanged", box, function () {
         if (isRetired()) return;
@@ -848,6 +849,7 @@
     var w = windowRoot();
     var bar = topBar();
     var tabOpen = scoreboardUp(bar || root, w);
+    if (tabOpen && markedBar) markBar(null, false);
     var draftActive = isDraftActive();
     var ap = readAbilityPoints();
 
@@ -1006,7 +1008,7 @@
   function styleBarPlayer(p) {
     var nw = find(p, "PlayerNameNWContainer");
     var mods = find(p, "PlayerModsContainer");
-    if (!ok(nw) || !ok(mods)) return false;
+    if (!ok(nw) || !ok(mods) || typeof p.ClearPropertyFromCode !== "function") return false;
     setBarStyle(byClass(nw, "PlayerInfoContainer")[0], "visibility", "collapse");
     setBarStyle(find(nw, "PlayerStatDetails"), "visibility", "collapse");
     setBarStyle(find(nw, "PlayerAbilitiesContainer"), "visibility", "collapse");
@@ -1433,8 +1435,11 @@
   function evaluateDraft() {
     if (isRetired()) return false;
     var s = settings();
+    // Cards can outlive the draft. Release the scoreboard before any card read or early return.
+    var showTopItems = gState.draft && s.enabled && s.showTeamItems;
+    if (markedBar && (!showTopItems || scoreboardUp(markedBar, windowRoot()))) markBar(null, false);
     var opts, cards;
-    try { opts = options(); cards = opts.map(card); } catch (e) { return false; }
+    try { opts = options(); cards = opts.map(card); } catch (e) { markBar(null, false); return false; }
 
     var closed = !opts.length || has(root, "Waiting") || has(root, "Finish") || has(root, "ShowLogo") || has(root, "NoDraftsAvailable");
     if (closed) {
@@ -1483,8 +1488,7 @@
       flag(find(root, "SbcImbue"), "SbcEmpty", !remind);
       if (remind) setText(root, "SbcImbue", imbueReminder);
 
-      var showTopItems = s.enabled && s.showTeamItems && !scoreboardUp(side.me || bar, w);
-      markBar(bar, showTopItems);
+      markBar(bar, showTopItems && !scoreboardUp(side.me || bar, w));
 
       input = readDraftInput(cards, side, bar, round, choice, s);
       key = JSON.stringify({ input: input, ui: [s.enabled, s.showReroll, s.reasonDetail, s.draftAbilityChart, s.dimOtherCards, s.animations, s.uiScale] });

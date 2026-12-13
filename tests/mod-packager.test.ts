@@ -772,6 +772,7 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
     hazeNw._kids.push(mods);
     env.fireGlobal('gItemDraftOpen', true);
     expect(mods.style.marginTop).toBe('140px');
+    env.abilitiesContainer.AddClass('gItemDraftOpen');
     // Holding Tab during the draft hands the rows back to the game's scoreboard, letting go styles them again.
     env.abilitiesContainer.AddClass('gScoreboardOpen');
     env.firePanelEvent(env.abilitiesContainer, 'StyleClassesChanged');
@@ -779,6 +780,22 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
     env.abilitiesContainer.RemoveClass('gScoreboardOpen');
     env.firePanelEvent(env.abilitiesContainer, 'StyleClassesChanged');
     expect(mods.style.marginTop).toBe('140px');
+    // Tab can arrive while the final cards are dismissing, before the game removes them.
+    const panels = [env.enemyHaze, hazeNw, ...hazeNw._kids];
+    for (const card of env.optBox._kids) card.AddClass('dismiss');
+    env.fireGlobal('gScoreboardOpen', true);
+    for (const panel of panels) expect(panel.style).toEqual({});
+    env.fireGlobal('gScoreboardOpen', false);
+    for (const card of env.optBox._kids) card.RemoveClass('dismiss');
+    env.fireGlobal('gItemDraftOpen', true);
+    expect(mods.style.marginTop).toBe('140px');
+    env.fireGlobal('gDetailView', true);
+    for (const panel of panels) expect(panel.style).toEqual({});
+    env.fireGlobal('gDetailView', false);
+    env.abilitiesContainer.RemoveClass('gItemDraftOpen');
+    env.fireGlobal('gItemDraftOpen', false);
+    env.firePanelEvent(env.optBox, 'PanelLoaded');
+    for (const panel of panels) expect(panel.style).toEqual({});
     env.setCards([]);
     env.fireGlobal('gItemDraftOpen', false);
     expect(env.bar.BHasClass('SbcDraft')).toBe(false);
