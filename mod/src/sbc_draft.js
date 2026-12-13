@@ -1096,8 +1096,8 @@
     flag(root, "SbcChoosing", false);
     flag(find(root, "SbcBonusPicker"), "SbcEmpty", true);
   }
-  function bonusButton(parent, label, click) {
-    var button = make("Button", parent, "SbcBonusButton");
+  function bonusButton(parent, label, click, cls) {
+    var button = make("Button", parent, "SbcBonusButton" + (cls ? " " + cls : ""));
     button.hittest = true;
     button.SetPanelEvent("onactivate", click);
     if (label) make("Label", button, "", label);
@@ -1111,10 +1111,10 @@
     flag(box, "SbcEmpty", false);
     var tabs = make("Panel", box, "SbcPickerTabs");
     CATEGORIES.forEach(function (key) {
-      var tab = bonusButton(tabs, key, function () { openPicker(c, slot, key); });
+      var tab = bonusButton(tabs, key, function () { openPicker(c, slot, key); }, "SbcPickerTab");
       flag(tab, "SbcChosen", key === category);
     });
-    bonusButton(tabs, "Close", closePicker);
+    bonusButton(tabs, "Close", closePicker, "SbcPickerClose");
     var preview = make("Label", box, "SbcDetailName", c.name + " bonus");
     var grid = make("Panel", box, "SbcBonusGrid");
     SbcCore.bonusOptions(category, c.main.id).forEach(function (item) {
@@ -1138,7 +1138,7 @@
       c.bonuses.forEach(function (bonus, i) {
         var slot = c.position + "-" + i;
         if (bonus && !manualBonuses[slot]) return;
-        var label = (bonus ? "Change" : "Identify") + " bonus " + (i + 1) + " · " + c.name;
+        var label = (bonus ? "Change" : "Identify") + " bonus" + (c.bonuses.length > 1 ? " " + (i + 1) : "") + " · " + c.name;
         bonusButton(box, label, function () { openPicker(c, slot, "weapon"); });
       });
     });
@@ -1163,21 +1163,52 @@
     flag(root, "SbcInspect", !!c);
     if (!box || !c) return;
     empty(box);
-    function row(style, text) { if (text) make("Label", box, style, text); }
-    row("SbcDetailName", c.name + " · " + c.main.variant);
-    if (c.main.imbue) row("SbcDetailImbue", imbueLine(c.main) + " — " + c.main.imbue.reason);
-    if (c.main.effect.length <= 160 || !c.bonuses.length) row("SbcDetailText", c.main.effect);
-    row("SbcDetailText", c.main.stats);
-    if (s.reasonDetail === "full") row("SbcDetailResult", c.main.result);
-    if (c.absorbs.length) row("SbcDetailResult", "Replaces " + c.absorbs.join(", "));
-    if (c.bonusEdge !== null) row("SbcDetailImbue", "Estimated bonus edge " + signed(c.bonusEdge));
+    var main = SbcCore.resolveItem(c.main.id);
+    CATEGORIES.forEach(function (key) { flag(box, "SbcTint_" + key, !!main && main.category === key); });
+    function label(parent, style, text) { if (text) make("Label", parent, style, text); }
+    function edgeLabel(parent, edge) {
+      if (edge !== null) make("Label", parent, "SbcDetailEdge" + (edge > 0 ? " SbcPos" : edge < 0 ? " SbcNeg" : ""), signed(edge));
+    }
+    function item(it, style, edge) {
+      var head = make("Panel", box, "SbcDetailHead " + style);
+      label(head, "SbcDetailName", it.name);
+      edgeLabel(head, edge);
+      label(box, "SbcDetailVariant", it.variant.split(" ").map(function (v) {
+        return /^T\d$/.test(v) ? "Tier " + v.slice(1) : v;
+      }).join(" · "));
+      if (it.imbue) {
+        var tip = make("Panel", box, "SbcReasonRow SbcInfo SbcDetailImbue");
+        make("Panel", tip, "SbcBullet");
+        label(tip, "SbcReasonText", imbueLine(it) + " — " + it.imbue.reason);
+      }
+    }
+    // One stat per row, the value set apart like the game's own tooltips.
+    function stats(text, max) {
+      var parts = (text || "").split(" · ").filter(Boolean).slice(0, max);
+      if (!parts.length) return;
+      var list = make("Panel", box, "SbcStats");
+      parts.forEach(function (part) {
+        var at = part.lastIndexOf(" ");
+        var row = make("Panel", list, "SbcStat");
+        label(row, "SbcStatName", at > 0 ? part.slice(0, at) : part);
+        label(row, "SbcStatValue", at > 0 ? part.slice(at + 1) : "");
+      });
+    }
+    item(c.main, "SbcDetailMain", null);
+    if (c.main.effect.length <= 160 || !c.bonuses.length) label(box, "SbcDetailText", c.main.effect);
+    stats(c.main.stats, c.bonuses.length ? 6 : 10);
+    if (s.reasonDetail === "full") label(box, "SbcNote", c.main.result);
+    if (c.absorbs.length) label(box, "SbcNote", "Replaces " + c.absorbs.join(", "));
+    if (c.bonuses.length) {
+      var rule = make("Panel", box, "SbcDetailRule");
+      label(rule, "SbcDetailRuleText", c.bonuses.length > 1 ? "Bonus items" : "Bonus item");
+      edgeLabel(rule, c.bonusEdge);
+    }
     c.bonuses.forEach(function (b) {
-      if (!b) { row("SbcDetailText", "Bonus item unread · estimated by tier"); return; }
-      var edge = c.bonuses.length > 1 && b.edge !== null ? " · " + signed(b.edge) : "";
-      row("SbcDetailName", b.name + " · " + b.variant + edge);
-      if (b.imbue) row("SbcDetailImbue", imbueLine(b) + " — " + b.imbue.reason);
-      row("SbcDetailText", b.stats);
-      if (s.reasonDetail === "full") row("SbcDetailResult", b.result);
+      if (!b) { label(box, "SbcNote", "Unread · estimated by tier"); return; }
+      item(b, "SbcDetailBonus", c.bonuses.length > 1 ? b.edge : null);
+      stats(b.stats, 4);
+      if (s.reasonDetail === "full") label(box, "SbcNote", b.result);
     });
   }
 
@@ -1206,12 +1237,14 @@
       flag(find(p, "SbcCardNotes"), "SbcEmpty", !line && !notes.some(function (b) { return s.reasonDetail !== "pick" || (b && b.imbue); }));
       setText(p, "SbcMainNote", line);
       flag(find(p, "SbcMainNote"), "SbcEmpty", !line);
+      flag(find(p, "SbcMainNote"), "SbcNoteImbue", !!(main && main.imbue));
       for (var n = 0; n < 2; n++) {
         var id = n ? "SbcBonusTwo" : "SbcBonusOne", b = notes[n];
         var label = b ? (b.enhanced ? "Enhanced " : "") + b.name + " · " + (b.imbue ? imbueLine(b) : b.stats.split(" · ")[0]) : "Item unread";
         var visible = n < notes.length && (s.reasonDetail !== "pick" || (b && b.imbue));
         setText(p, id, visible ? "Bonus · " + label : "");
         flag(find(p, id), "SbcEmpty", !visible);
+        flag(find(p, id), "SbcNoteImbue", !!(b && b.imbue));
       }
       setText(p, "SbcBadgeText", wantReroll ? "Best here" : closeCall ? "Lean" : "Best pick");
       setText(p, "SbcBadgeEdge", !c ? "" : edge !== null ? signed(edge) : c.known ? "" : "?");

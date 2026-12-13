@@ -21,15 +21,16 @@ Street Brawl Companion shows draft picks, builds and ability order inside Deadlo
 - **Draft pick.** In under 30 ms of a draft opening, the best pick gets a stamp, every card gets its win-rate edge, and the others step back. When a re-roll beats all three cards, it says so.
 - **Pick reasons.** A short column beside the cards explains the call with real Street Brawl numbers for your hero, and keeps your picks inside the active-item cap you set.
 - **Everyone's items.** While you draft, every player's items show under their portrait in the top bar, for both teams.
+- **Card details.** Hover a card for its stats, Enhanced changes, Legendary effects and up to two bonus items. If a bonus stays unread, use **Identify bonus** to match its icon. Imbue items name the ability to imbue.
 - **Ability upgrades.** Hold Tab and the next upgrade lights up on your own ability bar. When AP is waiting, a line above the bar names the upgrades to buy. The full upgrade chart on the draft screen is an option in settings.
 
 It only reads the game's own HUD panels. It never clicks or buys anything, sends no match data anywhere, and keeps its settings on your PC.
 
-## New in 0.9.3
+## New in 0.9.4
 
-- Refreshed Street Brawl stats for 44 heroes and 173 items on Deadlock client 6913.
-- Hover a card to see its stats, Enhanced changes, Legendary effects and up to two bonus items. If a bonus stays unread, use **Identify bonus** to match its icon. The estimate updates without picking the card.
-- Imbue items show a suggested ability number and name, with a reminder for eight seconds after you pick. The suggestion uses the item effect and your hero’s ability stats.
+- The card details, card notes, imbue reminder and bonus picker now match the rest of the draft screen: one stat per row, names coloured by item type, and bonus items under their own heading.
+- Fixed the bonus picker, which showed one oversized icon instead of the item grid.
+- The card details no longer cover the Best pick stamp on the right card.
 
 Every release is in the [changelog](https://github.com/rndaom/StreetBrawlCompanion/releases).
 
@@ -52,6 +53,16 @@ Every release is in the [changelog](https://github.com/rndaom/StreetBrawlCompani
     <td width="50%" valign="top">
       <img src="docs/media/screen-top-bar.jpg" alt="The top bar during a round 3 draft, with each player's items under their portrait for both teams. Enemy items you haven't seen yet show as a question mark.">
       <br><b>Everyone's items</b> · both teams' builds while you draft
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/media/screen-details.jpg" alt="Card details for Cultist Sacrifice: tier 3, its effect, six stats with their values, 52.2% wins in 13,577 games on Abrams, then Bonus item +2.0 and the bonus, Close Quarters, with its three stats.">
+      <br><b>Card details</b> · stats and bonus items for the hovered card
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/media/screen-bonus-picker.jpg" alt="The Identify bonus picker for Cultist Sacrifice: Weapon, Vitality and Spirit tabs above a grid of weapon item icons.">
+      <br><b>Identify bonus</b> · match a bonus icon the mod could not read
     </td>
   </tr>
 </table>
