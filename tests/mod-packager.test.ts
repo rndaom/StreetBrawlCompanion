@@ -389,13 +389,14 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
     expect(card.FindChildTraverse('SbcBonusOne')!.text).toContain('Enhanced Extra Health · Bonus Health 210→325');
     expect(card.FindChildTraverse('SbcBonusTwo')!.text).toContain('Quicksilver Reload · Imbue 2 · Sticky Bomb');
     expect(other.FindChildTraverse('SbcMainNote')!.text).toMatch(/Imbue 4 · Hyper Beam/);
-    const details = () => env.draftPanel.FindChildTraverse('SbcDetails')!._kids.map(p => p.text).join(' ');
-    expect(details()).toContain('Estimated bonus edge');
-    expect(details()).toMatch(/Extra Health · Enhanced T1 · \+\d/);
+    const texts = (p: any): string[] => [p.text, ...p._kids.flatMap(texts)].filter(Boolean);
+    const details = () => texts(env.draftPanel.FindChildTraverse('SbcDetails')!).join(' ');
+    expect(details()).toMatch(/Bonus items \+\d/);
+    expect(details()).toMatch(/Extra Health \+\d\S* Enhanced · Tier 1/);
     card.RemoveClass('hover');
     other.AddClass('hover');
     env.fireGlobal('gItemDraftOpen', true);
-    expect(details()).toContain('Enhanced Legendary T5');
+    expect(details()).toContain('Enhanced · Legendary · Tier 5');
     expect(details()).toContain('Freeze Duration 1→1.3s');
     card.AddClass('selected');
     env.fireGlobal('gItemDraftOpen', true);

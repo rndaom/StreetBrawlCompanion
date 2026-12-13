@@ -1,10 +1,10 @@
 {
-  "version": "0.9.3",
-  "tag": "v0.9.3",
+  "version": "0.9.4",
+  "tag": "v0.9.4",
   "clientVersion": "6913",
   "releaseUrl": "https://github.com/rndaom/StreetBrawlCompanion/releases/latest",
   "assetName": "street_brawl_companion_dir.vpk",
-  "downloadUrl": "https://github.com/rndaom/StreetBrawlCompanion/releases/download/v0.9.3/street_brawl_companion_dir.vpk",
-  "sha256": "287aaae448d36d4fb19e9fdaec3db116e8c6de0a16a099e2d747a0676ffd35c2",
-  "notes": "Updated Street Brawl statistics for client 6913. Inspect bonus items, Enhanced stats and Legendary effects, and see which ability to imbue."
+  "downloadUrl": "https://github.com/rndaom/StreetBrawlCompanion/releases/download/v0.9.4/street_brawl_companion_dir.vpk",
+  "sha256": "aebefe79b16c4e6d3ffc047813145650f951798b37ca5dfd643787d13e41fe60",
+  "notes": "Card details, notes, imbue reminder and bonus picker restyled to match the draft screen; bonus picker grid fixed; details no longer cover the right card's stamp."
 }
