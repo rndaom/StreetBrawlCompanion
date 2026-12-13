@@ -26,11 +26,10 @@ Street Brawl Companion shows draft picks, builds and ability order inside Deadlo
 
 It only reads the game's own HUD panels. It never clicks or buys anything, sends no match data anywhere, and keeps its settings on your PC.
 
-## New in 0.9.4
+## New in 0.9.5
 
-- The card details, card notes, imbue reminder and bonus picker now match the rest of the draft screen: one stat per row, names coloured by item type, and bonus items under their own heading.
-- Fixed the bonus picker, which showed one oversized icon instead of the item grid.
-- The card details no longer cover the Best pick stamp on the right card.
+- Holding Tab as draft cards disappear restores player names, stats and ability levels in the top bar.
+- The Windows launcher now checks the Deadlock installation containing the launcher files before searching Steam libraries.
 
 Every release is in the [changelog](https://github.com/rndaom/StreetBrawlCompanion/releases).
 

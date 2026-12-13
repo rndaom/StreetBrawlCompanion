@@ -1,10 +1,10 @@
 {
-  "version": "0.9.4",
-  "tag": "v0.9.4",
+  "version": "0.9.5",
+  "tag": "v0.9.5",
   "clientVersion": "6913",
   "releaseUrl": "https://github.com/rndaom/StreetBrawlCompanion/releases/latest",
   "assetName": "street_brawl_companion_dir.vpk",
-  "downloadUrl": "https://github.com/rndaom/StreetBrawlCompanion/releases/download/v0.9.4/street_brawl_companion_dir.vpk",
-  "sha256": "aebefe79b16c4e6d3ffc047813145650f951798b37ca5dfd643787d13e41fe60",
-  "notes": "Card details, notes, imbue reminder and bonus picker restyled to match the draft screen; bonus picker grid fixed; details no longer cover the right card's stamp."
+  "downloadUrl": "https://github.com/rndaom/StreetBrawlCompanion/releases/download/v0.9.5/street_brawl_companion_dir.vpk",
+  "sha256": "e21d4c05749ea10de4b4a2ad7e8053709211afa35aeda4c1fda02b199efbb5ff",
+  "notes": "Fixed the Tab scoreboard getting stuck in the items-only layout as draft cards disappear. Improved Windows game detection."
 }

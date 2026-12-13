@@ -391,6 +391,9 @@ describe('Windows launch auto-updater (scripts/sbc-launch.ps1)', () => {
     expect(ps1).toContain('$RepoUrlPrefix = "https://github.com/rndaom/StreetBrawlCompanion/"');
     expect(ps1).toContain('$MarkMod = "street-brawl-companion-mod"');
 
+    expect(ps1).toContain('"${env:ProgramFiles(x86)}\\Steam"');
+    expect(ps1).toContain('Join-Path $PSScriptRoot "..\\..\\.."');
+
     // Verify balanced curly braces and parentheses outside string literals/comments
     let depthBrace = 0;
     let depthParen = 0;

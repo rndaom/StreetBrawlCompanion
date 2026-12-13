@@ -52,8 +52,11 @@ function Find-DeadlockDir {
   foreach ($cand in @($GameDir, $env:SBC_GAME_DIR)) {
     if (Test-GameDir $cand) { return $cand }
   }
+  # Prefer the matching game when the launcher lives in game\citadel\addons.
+  $nearby = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\..\.."))
+  if (Test-GameDir $nearby) { return $nearby }
   $steamRoots = @(
-    "$env:ProgramFiles(x86)\Steam",
+    "${env:ProgramFiles(x86)}\Steam",
     "$env:ProgramFiles\Steam",
     (Get-ItemProperty -Path "HKCU:\Software\Valve\Steam" -Name SteamPath -ErrorAction SilentlyContinue).SteamPath
   ) | Where-Object { $_ }
