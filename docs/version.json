@@ -1,10 +1,10 @@
 {
-  "version": "0.9.5",
-  "tag": "v0.9.5",
-  "clientVersion": "6913",
+  "version": "0.10.0",
+  "tag": "v0.10.0",
+  "clientVersion": "6950",
   "releaseUrl": "https://github.com/rndaom/StreetBrawlCompanion/releases/latest",
   "assetName": "street_brawl_companion_dir.vpk",
-  "downloadUrl": "https://github.com/rndaom/StreetBrawlCompanion/releases/download/v0.9.5/street_brawl_companion_dir.vpk",
-  "sha256": "e21d4c05749ea10de4b4a2ad7e8053709211afa35aeda4c1fda02b199efbb5ff",
-  "notes": "Fixed the Tab scoreboard getting stuck in the items-only layout as draft cards disappear. Improved Windows game detection."
+  "downloadUrl": "https://github.com/rndaom/StreetBrawlCompanion/releases/download/v0.10.0/street_brawl_companion_dir.vpk",
+  "sha256": "fe520f380ef877e93e6ae59c2b9658d10a4e0d3fbd91a50286caa88592fda849",
+  "notes": "Added advice for the Broker's holiday items and updated for Deadlock client 6950. The panels now move clear of the holiday draft screen."
 }
