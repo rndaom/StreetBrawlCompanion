@@ -154,6 +154,7 @@ async function main() {
   await node('scripts/sync-street-brawl-data.mjs');
   console.log('\n> repin item base facts');
   await repinBaseFacts(clientVersion, archive);
+  await node('scripts/replay-drafts.mjs');
 
   const after = await heroNames();
   const added = [...after].filter(([id]) => !before.has(id)).map(([, name]) => name);

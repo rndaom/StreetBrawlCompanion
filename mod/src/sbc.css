@@ -29,6 +29,15 @@
 .SbcScale110 #SbcLeft, .SbcScale110 #SbcRight, .SbcScale110 #SbcDetails, .SbcScale110 #SbcBonusPicker, .SbcScale110 #SbcReroll, .SbcScale110 #SbcBadge { ui-scale: 110%; }
 .SbcScale115 #SbcLeft, .SbcScale115 #SbcRight, .SbcScale115 #SbcDetails, .SbcScale115 #SbcBonusPicker, .SbcScale115 #SbcReroll, .SbcScale115 #SbcBadge { ui-scale: 115%; }
 .SbcScale120 #SbcLeft, .SbcScale120 #SbcRight, .SbcScale120 #SbcDetails, .SbcScale120 #SbcBonusPicker, .SbcScale120 #SbcReroll, .SbcScale120 #SbcBadge { ui-scale: 120%; }
+/* Keep the side columns inside the space beside the cards as the text grows.
+   Panorama scales the elements' margins as well as the type. */
+.SbcScale105 #SbcLeft, .SbcScale105 #SbcRight, .SbcScale105 #SbcDetails, .SbcScale105 #SbcBonusPicker { max-width: 262px; margin-top: 332px; }
+.SbcScale110 #SbcLeft, .SbcScale110 #SbcRight, .SbcScale110 #SbcDetails, .SbcScale110 #SbcBonusPicker { max-width: 250px; margin-top: 317px; }
+.SbcScale115 #SbcLeft, .SbcScale115 #SbcRight, .SbcScale115 #SbcDetails, .SbcScale115 #SbcBonusPicker { max-width: 239px; margin-top: 303px; }
+.SbcScale120 #SbcLeft, .SbcScale120 #SbcRight, .SbcScale120 #SbcDetails, .SbcScale120 #SbcBonusPicker { max-width: 228px; margin-top: 290px; }
+.SbcLarge #SbcLeft, .SbcLarge #SbcDetails, .SbcLarge #SbcRight { padding-left: 9px; padding-right: 9px; }
+.SbcLarge #SbcBonusPicker .SbcBonusGrid .SbcBonusButton { width: 34px; height: 34px; }
+.SbcLarge #SbcBonusButtons Label { max-width: 184px; }
 
 /* ---- left column: the call, continuing "SELECT ITEMS / CHOICE 1 OF 3" ----
    A brass margin rule and a smoked wash behind the type, like a column pasted onto a poster. */
@@ -76,15 +85,11 @@
 
 #SbcAlt {
   width: 100%;
-  height: 30px;
-  font-family: oracle;
-  font-weight: bold;
-  font-size: 24px;
-  color: #FFEFD7;
-  opacity: 0.82;
-  text-transform: uppercase;
-  white-space: nowrap;
-  text-overflow: shrink;
+  font-family: sans;
+  font-weight: semi-bold;
+  font-size: 15px;
+  color: #FFEFD7E0;
+  line-height: 120%;
   text-shadow: 0px 1px 4px 2.0 #0E100C;
 }
 /* Imbue reminder after a pick: an emerald plate, like the update notice below it. */
@@ -137,6 +142,12 @@
 .SbcWarn .SbcReasonText { color: #FFE1B0; }
 .SbcInfo .SbcBullet { background-color: #62E59B; box-shadow: #62E59B66 0px 0px 6px 0px; }
 .SbcInfo .SbcReasonText { color: #D8F7E4E6; }
+.SbcNewItem { animation-name: SbcNewItemIn; animation-duration: 3s; }
+.SbcAnimReduced .SbcNewItem, .SbcAnimOff .SbcNewItem { animation-name: none; }
+@keyframes 'SbcNewItemIn' {
+  0% { background-color: #62E59B40; }
+  100% { background-color: #62E59B00; }
+}
 
 /* section headers: tracked brass caps over a hairline */
 .SbcTitle {
@@ -157,7 +168,7 @@
   font-family: sans;
   font-style: italic;
   font-size: 13px;
-  color: #FFEFD780;
+  color: #FFEFD7B3;
   margin-top: 4px;
 }
 .SbcSection { width: 100%; flow-children: down; }
@@ -271,6 +282,16 @@
 }
 .SbcDetailEdge.SbcPos { color: #8CF0B8; }
 .SbcDetailEdge.SbcNeg { color: #FF9C8A; }
+.SbcPickScore {
+  width: 100%;
+  margin-top: 5px;
+  font-family: sans;
+  font-size: 15px;
+  font-weight: bold;
+  color: #FFEFD7;
+  white-space: nowrap;
+  text-overflow: shrink;
+}
 .SbcDetailVariant {
   width: 100%;
   margin-top: 1px;
@@ -491,7 +512,7 @@
 #SbcCardNotes .SbcNoteImbue { color: #8CF0B8; }
 .hidden #SbcCardNotes, .anticipation #SbcCardNotes, .dismiss #SbcCardNotes, .selected #SbcCardNotes { visibility: collapse; }
 
-/* Poster stamp above each card: an ink tag with the win-rate edge, and a cream "BEST PICK" / "LEAN" stamp */
+/* Keep the sign and decision legible without relying on the score colour. */
 #SbcBadge {
   width: fit-children;
   height: fit-children;
@@ -513,6 +534,8 @@
 .hasBonus1 #SbcBadge { margin-left: 180px; }
 .SbcBest #SbcBadge, .SbcOther #SbcBadge { opacity: 1; }
 #SbcBadgeText {
+  max-width: 122px;
+  text-overflow: shrink;
   font-family: oracle;
   font-weight: bold;
   font-size: 26px;
@@ -542,6 +565,8 @@
   transform: rotateZ( -2deg );
   box-shadow: #0E100CC4 0px 5px 14px 0px;
 }
+.hasBonus1.SbcBest #SbcBadge { padding: 5px 9px 3px 9px; }
+.hasBonus1.SbcBest #SbcBadgeText { max-width: 96px; margin-right: 5px; }
 .SbcBest.SbcCloseCall #SbcBadge {
   background-color: gradient( linear, 0% 0%, 0% 100%, from( #EED7A8 ), to( #C9A663 ) );
 }

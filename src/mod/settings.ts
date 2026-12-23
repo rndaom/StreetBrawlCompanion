@@ -20,6 +20,8 @@ export interface ModSettings {
   reasonDetail: ReasonDetail;
   /** Show everyone's items under top-bar portraits while a draft is open. */
   showTeamItems: boolean;
+  /** Keep this match’s draft history in the HUD until the next match. */
+  matchReview: boolean;
   /** Highlight the next ability and tier pill on the Tab ability upgrade bar. */
   tabAbilityGuide: boolean;
   /** Show a subtle reminder above the AP counter when you have enough AP to upgrade. */
@@ -44,6 +46,7 @@ export const DEFAULT_MOD_SETTINGS: ModSettings = {
   showReroll: true,
   reasonDetail: 'full',
   showTeamItems: true,
+  matchReview: false,
   tabAbilityGuide: true,
   apReminder: true,
   draftAbilityChart: false,
@@ -62,7 +65,7 @@ export function normalizeModSettings(raw: unknown): ModSettings {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
   const input = raw as Record<string, unknown>;
   if (typeof input.t === 'number' && Number.isFinite(input.t) && input.t >= 0) out.t = Math.floor(input.t);
-  for (const key of ['enabled', 'showReroll', 'showTeamItems', 'tabAbilityGuide', 'apReminder', 'draftAbilityChart', 'dimOtherCards', 'debugProbe'] as const) {
+  for (const key of ['enabled', 'showReroll', 'showTeamItems', 'matchReview', 'tabAbilityGuide', 'apReminder', 'draftAbilityChart', 'dimOtherCards', 'debugProbe'] as const) {
     if (typeof input[key] === 'boolean') out[key] = input[key];
   }
   if (typeof input.maxActiveItems === 'number' && Number.isInteger(input.maxActiveItems) && input.maxActiveItems >= 0 && input.maxActiveItems <= 4) {

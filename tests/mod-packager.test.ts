@@ -79,6 +79,10 @@ describe('precomputed ability state table parity', () => {
       const packed = buildModApi.packAbilityTable(hero.abilityOrders ?? []);
       expect(packed.usualPos).toEqual(table.usualPos);
       expect(packed.abilityTablePacked.split('|').filter(Boolean).length).toBe(Object.keys(table.states).length);
+      for (const state of packed.abilityTablePacked.split('|').filter(Boolean)) {
+        const fields = state.split(':');
+        expect(Number(fields.at(-1))).toBe(table.states[fields[0]!]!.peers);
+      }
       precomputedHeroes[heroId] = { ...hero, abilityOrders: [], abilityTable: table } as StreetBrawlData['heroes'][string];
     }
     const swapped: StreetBrawlData = { ...original, heroes: precomputedHeroes };
@@ -254,8 +258,10 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
       const br = P('Panel', 'Stat_BulletResist', [], [L('', `${bRes}%`, ['statNumberSm'])]);
       const sr = P('Panel', 'Stat_SpiritResist', [], [L('', `${sRes}%`, ['statNumberSm'])]);
       const nw = P('Panel', 'PlayerNameNWContainer', [], [
-        P('Panel', '', ['PlayerInfoContainer']),
-        P('CitadelTopBarPlayerDetails', 'PlayerStatDetails', [], [br, sr]),
+        P('Panel', '', ['PlayerInfoContainer'], [
+          L('', 'Player', ['PlayerName']),
+          P('CitadelTopBarPlayerDetails', 'PlayerStatDetails', [], [br, sr]),
+        ]),
         P('Panel', 'PlayerAbilitiesContainer'),
         P('Panel', 'PlayerModsContainer', [], iconCls.map(c => modIcon(c))),
       ]);
@@ -374,6 +380,43 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
     };
   }
 
+  it.skipIf(!hasVpk)('keeps the last pick in the Match tab, accepts imbue confirmation and clears history on opt-out', () => {
+    const env = makeFakePanorama();
+    for (const script of ['sbc_core', 'sbc_store', 'sbc_settings_ui', 'sbc_draft']) vm.runInContext(extractScript(script), env.ctx);
+    env.fireGlobal('ShowEscapeMenu', true);
+    const menu = env.subOptions.FindChildTraverse('SbcMenuButton')!;
+    menu._events.onactivate![0]!();
+    const tab = env.escapeMenu.FindChildTraverse('SbcTabBtn_match')!;
+    tab._events.onactivate![0]!();
+    const body = env.escapeMenu.FindChildTraverse('SbcTabBody_match')!;
+    const toggle = body.FindChildrenWithClassTraverse('SbcToggle')[0]!;
+    expect(toggle.BHasClass('SbcOn')).toBe(false);
+    toggle._events.onactivate![0]!();
+    const pick = env.card('Mystic Expansion');
+    env.setCards([pick, env.card('Extra Spirit'), env.card('Extra Health')]);
+    env.fireGlobal('gItemDraftOpen', true);
+    pick.AddClass('selected');
+    env.fireGlobal('gItemDraftOpen', true);
+    env.setCards([]);
+    env.fireGlobal('gItemDraftOpen', false);
+    tab._events.onactivate![0]!();
+    const details = body.FindChildTraverse('SbcMatchDetails')!;
+    const titles = () => details.FindChildrenWithClassTraverse('SbcSetRowTitle').map(p => p.text);
+    expect(titles()).toContain('Round 2 · Mystic Expansion');
+    details.FindChildrenWithClassTraverse('SbcSegBtn')[3]!._events.onactivate![0]!();
+    expect(titles()).toContain('Mystic Expansion · Grapple Arm');
+    expect(env.hud.GetAttributeString('SbcSettingsSession', '')).not.toContain('Mystic Expansion');
+    env.hud.AddClass('GameStatePostGame');
+    env.fireGlobal('gItemDraftOpen', false);
+    tab._events.onactivate![0]!();
+    expect(titles()).toContain('Bebop · Last match');
+    expect(titles()).toContain('Round 2 · Mystic Expansion');
+    expect(details.FindChildrenWithClassTraverse('SbcSegBtn')).toHaveLength(0);
+    toggle._events.onactivate![0]!();
+    expect(env.hud.GetAttributeString('SbcMatchReview', '')).toBe('');
+    expect(titles()).toEqual(['No draft yet']);
+  });
+
   it.skipIf(!hasVpk)('shows two independent bonuses, keeps their imbue targets and commits the full card', () => {
     const env = makeFakePanorama();
     for (const script of ['sbc_core', 'sbc_store', 'sbc_draft']) vm.runInContext(extractScript(script), env.ctx);
@@ -485,11 +528,14 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
     const hazeNw = env.enemyHaze.FindChildTraverse('PlayerNameNWContainer')!;
     const hazeMods = env.enemyHaze.FindChildTraverse('PlayerModsContainer')!;
     const hazeStats = env.enemyHaze.FindChildTraverse('PlayerStatDetails')!;
-    expect(hazeNw.style.visibility).toBe('visible');
+    // PlayerInfoContainer supplies the portrait clearance even if Tab opens before cleanup.
     expect(hazeNw.style.opacity).toBe('1');
-    expect(hazeStats.style.visibility).toBe('collapse');
-    expect(hazeMods.style.marginTop).toBe('140px');
-    expect(env.enemyHaze.style.height).toBe('340px');
+    expect(hazeNw.style.height).toBe('fit-children');
+    expect(hazeStats._parent!.style).toEqual({});
+    expect(hazeStats.style).toEqual({});
+    expect(hazeNw.FindChildTraverse('PlayerAbilitiesContainer')!.style).toEqual({});
+    expect(hazeMods.style).toEqual({ uiScale: '72%' });
+    expect(env.enemyHaze.style).toEqual({});
     // Own passive (Restorative Shot) and active (Fleetfoot) items are read; empty/NoAbility slots are skipped.
     // Hidden "?" enemy weapon icon excluded (0W/6S/0V) and negative -15% bullet resist averaged with 33% -> +9% (NOT +24%!)
     const probeLog = env.logs.find(l => l.includes('enemyBar='))!;
@@ -768,10 +814,10 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
     env.setCards([env.card('Headshot Booster', ['isWeapon']), env.card('Extra Health', ['isArmor']), env.card('Extra Spirit', ['isTech'])]);
     env.fireGlobal('gItemDraftOpen', true);
     expect(env.bar.BHasClass('SbcDraft')).toBe(true);
-    expect(env.enemyHaze.style.height).toBeUndefined();
+    expect(hazeNw.style).toEqual({});
     hazeNw._kids.push(mods);
     env.fireGlobal('gItemDraftOpen', true);
-    expect(mods.style.marginTop).toBe('140px');
+    expect(mods.style.uiScale).toBe('72%');
     env.abilitiesContainer.AddClass('gItemDraftOpen');
     // Holding Tab during the draft hands the rows back to the game's scoreboard, letting go styles them again.
     env.abilitiesContainer.AddClass('gScoreboardOpen');
@@ -779,7 +825,7 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
     expect(mods.style).toEqual({});
     env.abilitiesContainer.RemoveClass('gScoreboardOpen');
     env.firePanelEvent(env.abilitiesContainer, 'StyleClassesChanged');
-    expect(mods.style.marginTop).toBe('140px');
+    expect(mods.style.uiScale).toBe('72%');
     // Tab can arrive while the final cards are dismissing, before the game removes them.
     const panels = [env.enemyHaze, hazeNw, ...hazeNw._kids];
     for (const card of env.optBox._kids) card.AddClass('dismiss');
@@ -788,7 +834,7 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
     env.fireGlobal('gScoreboardOpen', false);
     for (const card of env.optBox._kids) card.RemoveClass('dismiss');
     env.fireGlobal('gItemDraftOpen', true);
-    expect(mods.style.marginTop).toBe('140px');
+    expect(mods.style.uiScale).toBe('72%');
     env.fireGlobal('gDetailView', true);
     for (const panel of panels) expect(panel.style).toEqual({});
     env.fireGlobal('gDetailView', false);

@@ -266,6 +266,8 @@
   sound: soundMainMenuActivate;
 }
 .SbcTabLabel {
+  max-width: 96%;
+  text-overflow: shrink;
   horizontal-align: center;
   vertical-align: center;
   margin-top: 2px;
@@ -295,6 +297,10 @@
   height: 500px;
   overflow: squish scroll;
   padding: 6px 22px 10px 22px;
+  flow-children: down;
+}
+#SbcMatchDetails {
+  width: 100%;
   flow-children: down;
 }
 .SbcTabBody {

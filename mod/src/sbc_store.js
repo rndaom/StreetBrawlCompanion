@@ -44,7 +44,7 @@ var SbcStore = (function () {
     }
     var def = {
       v: 1, t: 0, enabled: true, maxActiveItems: 4, showReroll: true, reasonDetail: "full",
-      showTeamItems: true, tabAbilityGuide: true, apReminder: true, draftAbilityChart: false,
+      showTeamItems: true, matchReview: false, tabAbilityGuide: true, apReminder: true, draftAbilityChart: false,
       dimOtherCards: true, animations: "full", uiScale: 100, debugProbe: false
     };
     if (!raw || typeof raw !== "object") return def;

@@ -34,7 +34,7 @@ export const COUNTER_EDGE = 0.015;
  * the item's own result (pairs are measured two items at a time; their sum over many is not).
  */
 const SYNERGY_WEIGHT = WIN_RATE_WEIGHT;
-const SYNERGY_CAP = 2;
+export const SYNERGY_CAP = 2;
 /** A shrunk pair lift of at least this many win-rate points is named in the reasons (or concerns, below minus it). */
 export const SYNERGY_EDGE = 0.01;
 /** Shrinkage defaults for snapshots without estimated priors (see street-brawl-fetch.ts, which estimates both). */
@@ -48,7 +48,11 @@ const DEFAULT_ENHANCED_POINTS = 1;
  */
 export const GOOD_DRAW_SHARE: Readonly<Record<number, number>> = { 1: 0.6, 2: 0.4, 3: 0.4, 4: 0.35, 5: 0.2 };
 
-export interface StreetBrawlFit { points: number; reasons: string[]; concerns: string[] }
+export interface StreetBrawlFit {
+  points: number; reasons: string[]; concerns: string[];
+  counterPoints: number; synergyPoints: number;
+  counterReason: string | null; synergyReason: string | null;
+}
 
 const percent = (value: number) => `${Math.round(value * 100)}%`;
 /** A whole number with thousands commas. Not toLocaleString: the game's script engine (the in-game mod) has no locale data and throws. */
@@ -167,7 +171,12 @@ export function streetBrawlFit(itemId: string, heroId: string | null, enemyHeroI
   if (synergyLine && synergyPoints > Math.max(statPoints, counterPoints)) reasons.unshift(synergyLine);
   else if (synergyLine) reasons.push(synergyLine);
   concerns.push(...(weakLine ? [weakLine] : []), ...(clashLine ? [clashLine] : []), ...(statConcern ? [statConcern] : []));
-  return { points: Math.round((statPoints + counterPoints + synergyPoints) * 100) / 100, reasons, concerns };
+  return {
+    points: Math.round((statPoints + counterPoints + synergyPoints) * 100) / 100, reasons, concerns,
+    counterPoints, synergyPoints,
+    counterReason: counterPoints > 0 ? counterLine : weakLine,
+    synergyReason: synergyPoints > 0 ? synergyLine : clashLine,
+  };
 }
 
 /**
@@ -333,6 +342,12 @@ function expectMax(best: BestOfThree, add: number, floor: number): number {
 }
 /** Expected best card of a fresh draft. */
 export function expectedBest(best: BestOfThree): number { return expectMax(best, 0, -Infinity); }
+
+/** Probability of a strictly better pick on one fresh draw, independent of later reroll choices. */
+export function improvementChance(best: BestOfThree, current: number): number {
+  const chance = best.values.reduce((sum, value, i) => sum + (value > current + 1e-9 ? best.probs[i]! : 0), 0);
+  return Math.min(1, Math.max(0, chance));
+}
 
 export interface RerollPlan {
   reroll: boolean;

@@ -20,5 +20,6 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - run: npm run replay
       - run: shellcheck scripts/sbc-launch.sh
       - run: node scripts/build-mod.mjs --skeleton /tmp/sbc-skel.json

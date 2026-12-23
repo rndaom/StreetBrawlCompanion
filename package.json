@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "replay": "node scripts/replay-drafts.mjs",
     "mod:build": "node scripts/build-mod.mjs",
     "mod:install": "node scripts/build-mod.mjs --install",
     "mod:manifest": "node scripts/build-mod.mjs --write-manifest",

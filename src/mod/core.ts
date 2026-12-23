@@ -1,8 +1,11 @@
 import { itemDetails } from './card-details';
 import { APP_CATALOG } from '../app/catalog';
-import { evaluateScreenOffers, resetDraftMemory, type TeamBuildSummary } from '../screen/screen-advice';
+import { evaluateScreenOffers, resetDraftMemory, type TeamBuildSummary, type StreetBrawlAdvice } from '../screen/screen-advice';
 import type { ScreenOffer } from '../shared/screen-reading';
-import { abilityPlan } from '../screen/ability-plan';
+import { abilityPlan, type PrecomputedAbilityState } from '../screen/ability-plan';
+import { buildPlan, type BuildPlan } from '../screen/build-plan';
+import { adaptAbilityPlan } from '../screen/adaptive-abilities';
+export * from './match-review';
 import { absorbedComponents } from '../screen/item-bundles';
 import { streetBrawlData } from '../screen/street-brawl-data';
 import { CONTEXT_CATALOG } from '../shared/context-catalog';
@@ -31,6 +34,12 @@ export interface ModInput {
   cards: ModCard[];
   /** The game's numeric hero id (the top bar's hero badge). */
   heroId: number | string | null;
+  enemySeats?: readonly {
+    heroId: string | number; itemNames: string[]; newItems: string[];
+    weaponItems?: number; spiritItems?: number; vitalityItems?: number;
+  }[];
+  /** Zero-based slots confirmed by the player in the Match tab. */
+  imbuedSlots?: Record<string, number>;
   enemyHeroIds?: readonly (number | string)[];
   allyHeroIds?: readonly (number | string)[];
   /** The game's numeric item ids of the items you own (when available). */
@@ -95,7 +104,7 @@ export interface ModCardAdvice {
   position: number; name: string;
   /** False when the catalogue does not know the card (a new item, or a name in another language). */
   known: boolean;
-  /** Win-rate points above the average card of this draft's tier for this hero; absent without hero data. */
+  /** Composite score relative to the tier average, absent without hero data. */
   edge: number | null; percentile: number | null;
   reasons: string[];
   main: ReturnType<typeof itemDetails> | null;
@@ -103,7 +112,9 @@ export interface ModCardAdvice {
   bonusEdge: number | null;
   absorbs: string[];
 }
-export interface ModAdvice {
+export interface ModAdvice extends Pick<StreetBrawlAdvice, 'confidence' | 'decision' | 'decisiveReason' |
+  'alternativePosition' | 'rerollChance' | 'bonusImpact'> {
+  buildPlan: BuildPlan;
   /** Zero-based position of the card to take, or null when no card could be judged. */
   pick: number | null;
   /** True when the best card only narrowly leads the runner-up ("Lean"). */
@@ -159,20 +170,16 @@ function unpackOrders(heroId: string): void {
     abilityOrdersPacked?: string;
     abilityTablePacked?: string;
     usualPos?: number[];
-    abilityTable?: {
-      states: Record<string, { slot: number; wins: number; matches: number; popSlot?: number; popWins?: number; popMatches?: number }>;
-      usualPos: number[];
-      hasData: boolean;
-    };
+    abilityTable?: PrecomputedAbilityState;
   } | undefined;
   if (!hero) return;
   if (typeof hero.abilityTablePacked === 'string') {
-    const states: Record<string, { slot: number; wins: number; matches: number; popSlot?: number; popWins?: number; popMatches?: number }> = {};
+    const states: PrecomputedAbilityState['states'] = {};
     for (const entry of hero.abilityTablePacked.split('|')) {
       if (!entry) continue;
       const parts = entry.split(':');
       const keyStr = parts[0]!;
-      const rec: { slot: number; wins: number; matches: number; popSlot?: number; popWins?: number; popMatches?: number } = {
+      const rec: PrecomputedAbilityState['states'][string] = {
         slot: Number(parts[1]), wins: Number(parts[2]), matches: Number(parts[3]),
       };
       if (parts.length >= 7) {
@@ -180,6 +187,7 @@ function unpackOrders(heroId: string): void {
         rec.popWins = Number(parts[5]);
         rec.popMatches = Number(parts[6]);
       }
+      rec.peers = Number(parts[parts.length >= 7 ? 7 : 4]) || 0;
       states[keyStr] = rec;
     }
     hero.abilityTable = { states, usualPos: hero.usualPos ?? new Array(12).fill(99), hasData: hero.abilityTablePacked.length > 0 || (hero.usualPos ?? []).some(v => v < 99) };
@@ -256,6 +264,7 @@ export function abilityAdvice(
   heroIdOrNumber: string | number | null,
   input?: readonly (number | null)[] | null,
   abilityPoints?: number | null,
+  context?: Partial<ModInput>,
 ): ModAbilityAdvice | null {
   const hero = resolveHero(heroIdOrNumber);
   if (!hero) return null;
@@ -266,7 +275,13 @@ export function abilityAdvice(
   const read = !!input && input.length === 4 && input.every(rank => typeof rank === 'number' && Number.isInteger(rank) && rank >= 0 && rank <= 3);
   const ranks = read ? input as number[] : [0, 0, 0, 0];
   const done = ranks.reduce((sum, rank) => sum + rank, 0);
-  const plan = abilityPlan(heroId, ranks);
+  const base = abilityPlan(heroId, ranks);
+  const plan = base && read && context ? adaptAbilityPlan(heroId, ranks, base, {
+    owned: resolveItemList(context.ownedItemIds, context.ownedItemNames, true).resolved,
+    enemyItems: resolveItemList(context.enemyItemIds, context.enemyItemNames).resolved,
+    enemies: (context.enemyHeroIds ?? []).map(resolveHero).filter(h => h !== null),
+    imbuedSlots: context.imbuedSlots ?? {},
+  }) : base;
   const path = plan?.path ?? (done < 12 ? fallbackAbilityPath(mine, ranks) : []);
   const steps = mine.map(() => [0, 0, 0]);
   const reached = [...ranks];
@@ -382,7 +397,7 @@ export function advise(input: ModInput): ModAdvice {
 
   const maxActive = typeof input.maxActiveItems === 'number' && Number.isInteger(input.maxActiveItems) && input.maxActiveItems >= 0 && input.maxActiveItems <= 4
     ? input.maxActiveItems : undefined;
-  const advice = evaluateScreenOffers(offers, APP_CATALOG, {
+  const context = {
     heroId: hero?.id ?? null, round: whole(input.round), choice: whole(input.choice), rerolls: whole(input.rerolls),
     enemyHeroIds: enemies.map(enemy => enemy.id),
     allyHeroIds: allies.map(ally => ally.id),
@@ -392,6 +407,19 @@ export function advise(input: ModInput): ModAdvice {
     enemyBuildSummary: input.enemyBuildSummary ?? null,
     allyBuildSummary: input.allyBuildSummary ?? null,
     ...(maxActive !== undefined ? { maxActiveItems: maxActive } : {}),
+  };
+  const plan = buildPlan({ ...context, offeredItemIds: offers.map(o => o.itemId),
+    enemyPlayers: (input.enemySeats ?? []).flatMap(seat => {
+      const enemy = resolveHero(seat.heroId);
+      return enemy ? [{
+        heroId: enemy.id, itemIds: resolveItemList([], seat.itemNames, true).resolved.map(i => i.id),
+        newItemIds: resolveItemList([], seat.newItems, true).resolved.map(i => i.id),
+        weaponItems: seat.weaponItems, spiritItems: seat.spiritItems, vitalityItems: seat.vitalityItems,
+      }] : [];
+    }),
+  });
+  const advice = evaluateScreenOffers(offers, APP_CATALOG, {
+    ...context, buildPlan: plan, incompleteCards: offers.length !== cards.length,
     ...(input.holdPick === true && lastShownPick ? { shownPick: lastShownPick } : {}),
   });
 
@@ -403,6 +431,9 @@ export function advise(input: ModInput): ModAdvice {
 
   const ranked = new Map((advice?.ranked ?? []).map(entry => [entry.position, entry]));
   return {
+    buildPlan: plan, confidence: advice?.confidence ?? 'unknown', decision: advice?.decision ?? 'incomplete',
+    decisiveReason: advice?.decisiveReason ?? 'No readable cards.', alternativePosition: advice?.alternativePosition ?? null,
+    rerollChance: advice?.rerollChance ?? null, bonusImpact: advice?.bonusImpact ?? 'none',
     pick: advice?.preferredPosition ?? null,
     closeCall: advice?.closeCall === true,
     title: advice?.title ?? 'No card could be judged',
@@ -428,7 +459,7 @@ export function advise(input: ModInput): ModAdvice {
     allyItems: allyItemRes.resolved.map(item => item.name),
     pickCategory: cards.find(entry => entry.position === advice?.preferredPosition)?.item?.category ?? null,
     build: ownedRes.resolved.map(item => ({ name: item.name, category: item.category, icon: gameIcon(item.imageUrl) })),
-    abilityAdvice: input.draftAbilityChart === false ? null : abilityAdvice(hero?.id ?? null, input.abilityRanks, input.abilityPoints),
+    abilityAdvice: input.draftAbilityChart === false ? null : abilityAdvice(hero?.id ?? null, input.abilityRanks, input.abilityPoints, input),
     unknownOwned: ownedRes.unknown,
     catalogClient: APP_CATALOG.clientVersion,
   };
