@@ -1,7 +1,11 @@
 """Rough browser preview of the mod's panels over a game screenshot: translates the Panorama style sheet to web CSS.
-usage: preview.py <repo> <dom.html fragment> <screenshot.png> <out.html>"""
+usage: preview.py <repo> <dom.html fragment> <screenshot.png, or - for plain stand-ins from stock.html> <out.html> [width]"""
 import os, re, sys
 repo, dom, shot, out = sys.argv[1:5]
+width = int(sys.argv[5]) if len(sys.argv) > 5 else 1920
+stock = open(os.path.join(os.path.dirname(dom), 'stock.html')).read() if shot == '-' else ''
+backdrop = '#332b3a' if shot == '-' else f'url("file://{shot}") no-repeat'
+aspect = 'AspectRatio16x10' if width == 1728 else 'AspectRatio21x9' if width > 1920 else 'AspectRatio16x9'
 css = re.sub(r'/\*.*?\*/', '', open(repo + '/mod/src/sbc.css').read(), flags=re.S)
 def grad(m):
     kind, body = m.group(1), m.group(2)
@@ -31,6 +35,7 @@ def decl(k, v):
     if k == 'transform': m = re.search(r"[-0-9.]+deg", v); return f'rotate:{m.group(0)}' if m else ''
     if k == 'font-family': return 'font-family:' + {'oracle': 'GOracle,"Impact","Arial Narrow",sans-serif', 'block': 'GPulp,"Arial Black","Helvetica",sans-serif', 'sans': 'GSans,"Helvetica",sans-serif'}[v]
     if k == 'font-weight' and v == 'semi-bold': return 'font-weight:600'
+    if k == 'ui-scale': return f'zoom:{v}'
     if k == 'text-overflow' and v == 'shrink': return 'overflow:hidden'
     if k.startswith(('animation', 'transition')): return ''
     return f'{k}:{v}'
@@ -49,10 +54,11 @@ faces = (face('GOracle', 'valveoracle-medium.ttf') + face('GOracle', 'valveoracl
          + face('GSans', 'radiance-regularitalic.otf', '400', 'italic') + face('GSans', 'radiance-semibolditalic.otf', '600', 'italic'))
 html = f'''<!doctype html><meta charset=utf8><style>
 {faces}@property --flow{{syntax:"*";inherits:false}} @property --ha{{syntax:"*";inherits:false}} @property --va{{syntax:"*";inherits:false}} @property --ipf{{syntax:"*";inherits:false}}
-html,body{{margin:0;width:1920px;height:1080px;overflow:hidden;background:url("file://{shot}") no-repeat;color:#fff}}
+html,body{{margin:0;width:{width}px;height:1080px;overflow:hidden;background:{backdrop};color:#fff}}
 *{{box-sizing:border-box}} span{{display:block;line-height:1.15}} img{{display:block;background:radial-gradient(circle,#ffffffaa 0 30%,#0000 32%)}}
 .Card{{position:absolute;width:400px;height:400px}}
-{web}</style><div id=ItemDraft class="ROOTCLASSES" style="position:absolute;inset:0">{open(dom).read()}</div>
+#Stock div{{position:absolute;display:flex;align-items:center;justify-content:center;font:18px GSans,sans-serif;white-space:nowrap}}
+{web}</style><body class={aspect}><div id=Stock>{stock}</div><div id=ItemDraft class="ROOTCLASSES" style="position:absolute;inset:0">{open(dom).read()}</div>
 <script>
 for (const e of document.querySelectorAll('#ItemDraft *')) {{
   if (e.classList.contains('Card')) continue;
@@ -66,8 +72,8 @@ for (const e of document.querySelectorAll('#ItemDraft *')) {{
     e.style.flexShrink = 0; e.style.position = 'relative';
   }} else {{
     e.style.position = 'absolute'; let t = '';
-    if (ha === 'center') {{ e.style.left = '50%'; t += 'translateX(-50%) '; }} else if (ha === 'right') e.style.right = 0; else e.style.left = 0;
-    if (va === 'center') {{ e.style.top = '50%'; t += 'translateY(-50%)'; }} else if (va === 'bottom') e.style.bottom = 0; else e.style.top = 0;
+    if (ha === 'center') {{ e.style.left = '50%'; t += 'translateX(-50%) '; }} else if (ha === 'right') e.style.right = ps.paddingRight; else e.style.left = ps.paddingLeft;
+    if (va === 'center') {{ e.style.top = '50%'; t += 'translateY(-50%)'; }} else if (va === 'bottom') e.style.bottom = ps.paddingBottom; else e.style.top = ps.paddingTop;
     if (t) e.style.transform = t;
   }}
 }}

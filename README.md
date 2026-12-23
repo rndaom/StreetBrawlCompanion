@@ -35,10 +35,14 @@ It only reads the game's own HUD panels. It never clicks or buys anything, sends
 - **Ability order.** In **Match**, select the slot you imbued for each item, or leave it unset. Confirmed imbues, your build and enemy damage can break ties between well-sampled upgrades at the same AP cost. The mod never assumes you followed its imbue suggestion.
 - **Draft history.** Enable it in **Match** before drafting to review offers, choices, alternatives and warnings after the match. The last 40 offers stay in the current HUD window until you turn it off, the next match starts or the window is destroyed.
 
-## New in 0.9.5
+## New in 0.10.0
 
-- Holding Tab as draft cards disappear restores player names, stats and ability levels in the top bar.
-- The Windows launcher now checks the Deadlock installation containing the launcher files before searching Steam libraries.
+- **The Broker.** His holiday offers get their own call, based on how often each item won for your hero, or for everyone when your hero has too few games. His active items count toward your active limit.
+- The panels move out of the way of the new holiday draft screen.
+- Win rates, items and heroes are updated for Deadlock client 6950, and Seraphim Wings has its new description.
+- Picks explain their closest alternative, and the **Match** tab adds a build plan, confirmed imbues and a draft history.
+- A failed update check is tried again within the same session.
+- The Windows launcher stops waiting on a stalled download and works when the game path contains `[` or `]`.
 
 Every release is in the [changelog](https://github.com/rndaom/StreetBrawlCompanion/releases).
 

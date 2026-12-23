@@ -31,13 +31,25 @@
 .SbcScale120 #SbcLeft, .SbcScale120 #SbcRight, .SbcScale120 #SbcDetails, .SbcScale120 #SbcBonusPicker, .SbcScale120 #SbcReroll, .SbcScale120 #SbcBadge { ui-scale: 120%; }
 /* Keep the side columns inside the space beside the cards as the text grows.
    Panorama scales the elements' margins as well as the type. */
+.SbcScale85 #SbcLeft, .SbcScale85 #SbcRight, .SbcScale85 #SbcDetails, .SbcScale85 #SbcBonusPicker { margin-top: 410px; }
+.SbcScale90 #SbcLeft, .SbcScale90 #SbcRight, .SbcScale90 #SbcDetails, .SbcScale90 #SbcBonusPicker { margin-top: 387px; }
+.SbcScale95 #SbcLeft, .SbcScale95 #SbcRight, .SbcScale95 #SbcDetails, .SbcScale95 #SbcBonusPicker { margin-top: 366px; }
 .SbcScale105 #SbcLeft, .SbcScale105 #SbcRight, .SbcScale105 #SbcDetails, .SbcScale105 #SbcBonusPicker { max-width: 262px; margin-top: 332px; }
 .SbcScale110 #SbcLeft, .SbcScale110 #SbcRight, .SbcScale110 #SbcDetails, .SbcScale110 #SbcBonusPicker { max-width: 250px; margin-top: 317px; }
 .SbcScale115 #SbcLeft, .SbcScale115 #SbcRight, .SbcScale115 #SbcDetails, .SbcScale115 #SbcBonusPicker { max-width: 239px; margin-top: 303px; }
 .SbcScale120 #SbcLeft, .SbcScale120 #SbcRight, .SbcScale120 #SbcDetails, .SbcScale120 #SbcBonusPicker { max-width: 228px; margin-top: 290px; }
 .SbcLarge #SbcLeft, .SbcLarge #SbcDetails, .SbcLarge #SbcRight { padding-left: 9px; padding-right: 9px; }
-.SbcLarge #SbcBonusPicker .SbcBonusGrid .SbcBonusButton { width: 34px; height: 34px; }
+.SbcLarge #SbcBonusPicker .SbcBonusGrid .SbcBonusButton, .AspectRatio16x10 #SbcBonusPicker .SbcBonusGrid .SbcBonusButton { width: 34px; height: 34px; }
 .SbcLarge #SbcBonusButtons Label { max-width: 184px; }
+
+/* 16:10 screens leave less room beside the cards. */
+.AspectRatio16x10 #SbcRight, .AspectRatio16x10 #SbcDetails, .AspectRatio16x10 #SbcBonusPicker, .AspectRatio16x10 .christmas #SbcLeft { max-width: 230px; }
+.AspectRatio16x10 .SbcScale105 #SbcRight, .AspectRatio16x10 .SbcScale105 #SbcDetails, .AspectRatio16x10 .SbcScale105 #SbcBonusPicker, .AspectRatio16x10 .christmas.SbcScale105 #SbcLeft { max-width: 222px; }
+.AspectRatio16x10 .SbcScale110 #SbcRight, .AspectRatio16x10 .SbcScale110 #SbcDetails, .AspectRatio16x10 .SbcScale110 #SbcBonusPicker, .AspectRatio16x10 .christmas.SbcScale110 #SbcLeft { max-width: 211px; }
+.AspectRatio16x10 .SbcScale115 #SbcRight, .AspectRatio16x10 .SbcScale115 #SbcDetails, .AspectRatio16x10 .SbcScale115 #SbcBonusPicker, .AspectRatio16x10 .christmas.SbcScale115 #SbcLeft { max-width: 201px; }
+.AspectRatio16x10 .SbcScale120 #SbcRight, .AspectRatio16x10 .SbcScale120 #SbcDetails, .AspectRatio16x10 .SbcScale120 #SbcBonusPicker, .AspectRatio16x10 .christmas.SbcScale120 #SbcLeft { max-width: 192px; }
+/* The Broker's sign and description reach down to 400px and his cards sit higher: start the columns below them. */
+.christmas #Sbc { padding-top: 84px; }
 
 /* ---- left column: the call, continuing "SELECT ITEMS / CHOICE 1 OF 3" ----
    A brass margin rule and a smoked wash behind the type, like a column pasted onto a poster. */
@@ -435,7 +447,7 @@
   transition-duration: 0.14s;
 }
 .SbcDim:hover {
-  brightness: 1.38;
+  brightness: 1.2;
   saturation: 1.0;
 }
 

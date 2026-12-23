@@ -20,7 +20,7 @@ const legendaryEffects: Record<string, string> = {
   upgrade_omnicharge_pendant: 'Add casts to a non-ultimate. Charged abilities get more.',
   upgrade_prism_blast: 'Become invincible while rotating lasers hit nearby enemies.',
   upgrade_runed_gauntlets: 'Heavy melee pierces parry and cuts running cooldowns.',
-  upgrade_icarus_wings: 'Stay airborne for more damage, less damage taken and unlimited air movement.',
+  upgrade_icarus_wings: 'Stay airborne for more damage and unlimited air movement.',
   upgrade_shadow_strike: 'Spend stamina to vanish, then melee to steal resists.',
   upgrade_shrink_ray: 'Shrink yourself or an ally for speed and tunnel access.',
   upgrade_unstable_concoction: 'Gain Unstoppable and a burst of power, then die and explode. Half respawn time.',

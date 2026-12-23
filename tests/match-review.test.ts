@@ -47,6 +47,18 @@ describe('local draft history', () => {
     expect(review()!.entries.map(e => e.stage)).toEqual(['2:1/3', '2:2/3']);
   });
 
+  it('starts a new record when the round drops back, even if the last match was never closed', () => {
+    const { panel, read, input, review } = fixture();
+    read();
+    recordChoice(panel, input.cards[0]!);
+    confirmImbue(panel, 'Mystic Expansion', 2);
+    input.round = 1;
+    input.ownedItemNames = [];
+    recordDraft(panel, input, advise(input), '1:1/3', { ...DEFAULT_MOD_SETTINGS, matchReview: true });
+    expect(review()!.entries.map(e => e.stage)).toEqual(['1:1/3']);
+    expect(confirmedImbues(panel)).toEqual({});
+  });
+
   it('merges transient reads and distinguishes a reroll from a pick or a manual bonus read', () => {
     const { panel, read, review, input } = fixture();
     read();

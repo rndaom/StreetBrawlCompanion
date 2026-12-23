@@ -1,5 +1,6 @@
 import type { ModAdvice, ModCard, ModInput } from './core';
 import type { ModSettings } from './settings';
+import { BROKER_ACTIVE_SLOTS, BROKER_ITEMS } from './broker';
 import { APP_CATALOG } from '../app/catalog';
 import { CONTEXT_CATALOG } from '../shared/context-catalog';
 import { buildPlan, type BuildPlanInput } from '../screen/build-plan';
@@ -19,7 +20,7 @@ interface Entry {
   direction: string; threats: string[]; owned: string[];
 }
 interface Review {
-  hero: string | null; complete: boolean; entries: Entry[];
+  hero: string | null; complete: boolean; round: number | null; entries: Entry[];
   plan: Pick<ModAdvice['buildPlan'], 'direction' | 'strengths' | 'needs' | 'targets' | 'threats'>;
   imbues: string[]; abilities: string[]; slots: Record<string, number>;
 }
@@ -52,20 +53,25 @@ export function matchReview(panel: Panel): Review | null {
 export function recordDraft(panel: Panel, input: ModInput, advice: ModAdvice, stage: string, settings: ModSettings) {
   if (!settings.enabled || input.cards.length !== 3 || !advice.hero) return;
   const old = matchReview(panel);
-  const current = old && !old.complete && old.hero === advice.hero ? old : null;
+  // An earlier round means a new match: a reloaded HUD can miss the end of the last one.
+  const restarted = old?.round != null && input.round != null && input.round < old.round;
+  const current = old && !old.complete && old.hero === advice.hero && !restarted ? old : null;
   const entries = settings.matchReview ? current?.entries ?? [] : [];
   const { direction, strengths, needs, targets, threats } = advice.buildPlan;
   const heroId = APP_CATALOG.heroes.find(hero => hero.name === advice.hero)?.id;
+  // The Broker's own active items use some of the five slots.
+  const brokerActives = input.maxActiveItems === BROKER_ACTIVE_SLOTS
+    ? new Set(BROKER_ITEMS.filter(item => item.active && input.ownedItemNames?.includes(item.name)).map(item => item.name)).size : 0;
   pending.set(panel, {
     heroId: heroId ?? null, ownedItemIds: ids(advice.owned), enemyItemIds: ids(advice.enemyItems), allyItemIds: ids(advice.allyItems),
     enemyHeroIds: APP_CATALOG.heroes.filter(h => advice.enemies.includes(h.name)).map(h => h.id),
     allyHeroIds: APP_CATALOG.heroes.filter(h => advice.allies.includes(h.name)).map(h => h.id),
     enemyBuildSummary: input.enemyBuildSummary, allyBuildSummary: input.allyBuildSummary,
-    round: input.round ?? null, choice: input.choice ?? null, maxActiveItems: input.maxActiveItems,
+    round: input.round ?? null, choice: input.choice ?? null, maxActiveItems: input.maxActiveItems === undefined ? undefined : input.maxActiveItems - brokerActives,
   });
   const abilities = current?.abilities ?? CONTEXT_CATALOG.abilities.filter(a => a.heroId === heroId)
     .sort((a, b) => a.slot - b.slot).map(a => a.name);
-  const review: Review = { hero: advice.hero, complete: false, entries, slots: current?.slots ?? {},
+  const review: Review = { hero: advice.hero, complete: false, round: input.round ?? current?.round ?? null, entries, slots: current?.slots ?? {},
     plan: { direction, strengths, needs, targets, threats }, abilities, imbues: advice.owned.filter(name => imbues.has(name)) };
   if (settings.matchReview) {
     const last = entries[entries.length - 1];

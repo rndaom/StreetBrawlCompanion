@@ -334,6 +334,16 @@ export const trimDataPlugin = {
       }
       return { contents: JSON.stringify(data), loader: 'json' };
     });
+    api.onLoad({ filter: /data[\\/]broker-items\.json$/ }, args => {
+      const { items, results } = JSON.parse(fs.readFileSync(args.path, 'utf8'));
+      // Results as [winRate, matches, delta] in item order, as src/mod/broker.ts reads them (~185 KB to ~54 KB).
+      const pack = own => items.map(({ id }) => own[id] ? [own[id].winRate, own[id].matches, own[id].delta] : 0);
+      return { contents: JSON.stringify({
+        items: items.map(({ tags, onePerTeam, ...item }) => item),
+        results: results && { heroPriorMatches: results.heroPriorMatches, all: pack(results.all),
+          heroes: Object.fromEntries(Object.entries(results.heroes).map(([hero, own]) => [hero, pack(own)])) },
+      }), loader: 'json' };
+    });
     api.onLoad({ filter: /data[\\/]context-catalog\.json$/ }, args => {
       const data = JSON.parse(fs.readFileSync(args.path, 'utf8'));
       // Mod uses APP_CATALOG.heroes; stripping context-catalog.heroes saves ~171 KB.

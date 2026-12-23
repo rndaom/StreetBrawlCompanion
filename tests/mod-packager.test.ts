@@ -928,6 +928,23 @@ describe('end-to-end Panorama runtime harness (extracted from built VPK)', () =>
     expect(vm.runInContext('SbcStore.get().uiScale', envOffline.ctx)).toBe(110);
   });
 
+  it.runIf(hasVpk)('adds its panels at the ends of the stock draft layouts', () => {
+    type Node = { eType: string; name?: string; child?: { name?: string }; vecChildren?: Node[] };
+    const rootIds = (layout: string) => {
+      const raw = vpkRead(vpkPath, `panorama/layout/${layout}.vxml_c`);
+      const ast = decodeKv3(readResourceBlocks(raw).blocks.find(b => b.type === 'LaCo')!.data) as { m_AST: { m_pRoot: Node } };
+      return ast.m_AST.m_pRoot.vecChildren!.find(k => k.eType === 'PANEL')!.vecChildren!.filter(k => k.eType === 'PANEL')
+        .map(k => k.vecChildren?.find(a => a.eType === 'PANEL_ATTRIBUTE' && a.name === 'id')?.child?.name ?? '');
+    };
+    const draft = rootIds('citadel_item_draft_panel');
+    expect(draft.at(-1)).toBe('Sbc');
+    expect(draft).toContain('DraftPanelContents');
+    const option = rootIds('citadel_item_draft_option');
+    expect(option[0]).toBe('SbcCardHalo');
+    expect(option.slice(-2)).toEqual(['SbcBadge', 'SbcCardNotes']);
+    expect(option.length).toBeGreaterThan(3);
+  });
+
   it('docs/store.html handles localStorage get/set and checkUpdate fetch cleanly', async () => {
     const html = fs.readFileSync(path.resolve(process.cwd(), 'docs/store.html'), 'utf8');
     const scriptMatch = /<script>([\s\S]*?)<\/script>/.exec(html);
