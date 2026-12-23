@@ -303,14 +303,16 @@ export function packAbilityTable(rows) {
     const popular = [...candidates].sort((a, b) => b.step.matches - a.step.matches || a.slot - b.slot)[0];
     const best = candidates.filter(c => c.step.matches >= MIN_STEP).sort((a, b) => b.smoothed - a.smoothed || a.slot - b.slot)[0];
     const chosen = best && best.smoothed - popular.smoothed >= TIE_MARGIN ? best : popular;
-    if (chosen === popular) packed.push(`${stateKey}:${chosen.slot}:${chosen.step.wins}:${chosen.step.matches}`);
-    else packed.push(`${stateKey}:${chosen.slot}:${chosen.step.wins}:${chosen.step.matches}:${popular.slot}:${popular.step.wins}:${popular.step.matches}`);
+    const peers = candidates.reduce((mask, c) => c.step.matches >= MIN_STEP && c.smoothed >= chosen.smoothed - TIE_MARGIN
+      ? mask | (1 << c.slot) : mask, 0);
+    if (chosen === popular) packed.push(`${stateKey}:${chosen.slot}:${chosen.step.wins}:${chosen.step.matches}:${peers}`);
+    else packed.push(`${stateKey}:${chosen.slot}:${chosen.step.wins}:${chosen.step.matches}:${popular.slot}:${popular.step.wins}:${popular.step.matches}:${peers}`);
   }
   const usualPos = pos.map((sum, idx) => wt[idx] > 0 ? Math.round((sum / wt[idx]) * 1000) / 1000 : 99);
   return { abilityTablePacked: packed.join('|'), usualPos };
 }
 
-const trimDataPlugin = {
+export const trimDataPlugin = {
   name: 'trim-data',
   setup(api) {
     api.onLoad({ filter: /data[\\/]street-brawl-data\.json$/ }, args => {
@@ -329,9 +331,18 @@ const trimDataPlugin = {
         delete hero.matches;
         delete hero.type;
         delete hero.gun;
-        delete hero.wideWindow;
       }
       return { contents: JSON.stringify(data), loader: 'json' };
+    });
+    api.onLoad({ filter: /data[\\/]broker-items\.json$/ }, args => {
+      const { items, results } = JSON.parse(fs.readFileSync(args.path, 'utf8'));
+      // Results as [winRate, matches, delta] in item order, as src/mod/broker.ts reads them (~185 KB to ~54 KB).
+      const pack = own => items.map(({ id }) => own[id] ? [own[id].winRate, own[id].matches, own[id].delta] : 0);
+      return { contents: JSON.stringify({
+        items: items.map(({ tags, onePerTeam, ...item }) => item),
+        results: results && { heroPriorMatches: results.heroPriorMatches, all: pack(results.all),
+          heroes: Object.fromEntries(Object.entries(results.heroes).map(([hero, own]) => [hero, pack(own)])) },
+      }), loader: 'json' };
     });
     api.onLoad({ filter: /data[\\/]context-catalog\.json$/ }, args => {
       const data = JSON.parse(fs.readFileSync(args.path, 'utf8'));
@@ -340,8 +351,11 @@ const trimDataPlugin = {
       data.items = data.items.map(({ id, tier, componentIds, baseStats, enhancedStats, tooltipSections }) => ({
         id, tier, componentIds, baseStats, enhancedStats, tooltipSections: tooltipSections.slice(0, 1),
       }));
-      data.abilities = data.abilities.map(({ id, heroId, slot, name, abilityType, imageUrl, properties }) => ({
+      data.abilities = data.abilities.map(({ id, heroId, slot, name, abilityType, imageUrl, properties, upgrades }) => ({
         id, heroId, slot, name, abilityType, imageUrl,
+        upgrades: upgrades.map(({ tier, properties }) => ({ tier,
+          properties: properties.map(({ name, numericBonus }) => ({ name, numericBonus })),
+        })),
         properties: (properties ?? [])
           .filter(p => IMBUE_PROP_RE.test(p.name) || IMBUE_SCALES.has(p.scale?.specific_stat_scale_type))
           .map(({ name: pName, numericValue, scale }) => ({

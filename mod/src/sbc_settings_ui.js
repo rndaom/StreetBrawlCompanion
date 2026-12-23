@@ -15,10 +15,14 @@ var SbcSettingsMenu = (function () {
   var TABS = [
     { id: "draft", label: "Draft" },
     { id: "ability", label: "Abilities" },
-    { id: "look", label: "Look" }
+    { id: "look", label: "Look" },
+    { id: "match", label: "Match" }
   ];
 
   var ROWS = {
+    match: [
+      { type: "toggle", key: "matchReview", title: "Draft History", desc: "Keep picks in this window until the next match. Turning off clears history." }
+    ],
     draft: [
       { type: "toggle", key: "enabled", title: "Enable Companion", desc: "Master switch for all Street Brawl Companion overlays." },
       { type: "segment", key: "maxActiveItems", title: "Max Active Items", desc: "Cap how many active items (buttons to press) are recommended.",
@@ -118,10 +122,62 @@ var SbcSettingsMenu = (function () {
         flag(tBtn, "SbcSelected", activeTab === tid);
         flag(tBody, "SbcTabActive", activeTab === tid);
       }
+      if (!s.matchReview && typeof SbcCore !== "undefined") SbcCore.clearHistory(root);
+      if (activeTab === "match") showMatch(s);
       flag(panel, "SbcMasterOff", !s.enabled);
       flag(panel, "SbcAnimReduced", s.animations === "reduced");
       flag(panel, "SbcAnimOff", s.animations === "off");
     }
+  }
+
+  function showMatch(settings) {
+    var box = panel.FindChildTraverse("SbcMatchDetails");
+    if (!ok(box)) return;
+    box.RemoveAndDeleteChildren();
+    function row(title, lines) {
+      var r = make("Panel", box, "", "SbcSetRow");
+      make("Label", r, "", "SbcSetRowTitle").text = title;
+      lines.forEach(function (line) {
+        if (line) make("Label", r, "", "SbcSetRowDesc").text = line;
+      });
+      return r;
+    }
+    var match = typeof SbcCore !== "undefined" && SbcCore.matchReview(root);
+    if (!settings.enabled || !match) {
+      row(settings.enabled ? "No draft yet" : "Companion disabled", []);
+      return;
+    }
+    var plan = match.plan;
+    row(match.hero + " · " + (match.complete ? "Last match" : plan.direction), [
+      match.complete ? plan.direction : "",
+      plan.strengths.length ? "Strong · " + plan.strengths.join(", ") : "",
+      plan.needs.length ? "Needs · " + plan.needs.join(", ") : "",
+      !match.complete && plan.targets.length ? "Look for · " + plan.targets.join(", ") : ""
+    ].concat(plan.threats));
+    if (!match.complete) match.imbues.forEach(function (name) {
+      var slot = match.slots[name];
+      var r = row(name + " · " + (match.abilities[slot] || "Unconfirmed"), ["Select the ability you imbued."]);
+      var buttons = make("Panel", r, "", "SbcSegment");
+      ["Unset", "1", "2", "3", "4"].forEach(function (label, index) {
+        var b = make("Button", buttons, "", "SbcSegBtn");
+        var text = make("Label", b, "", "SbcSegLabel");
+        text.text = label;
+        text.hittest = false;
+        flag(b, "SbcSelected", (slot === undefined ? -1 : slot) === index - 1);
+        b.SetPanelEvent("onactivate", function () {
+          SbcCore.confirmImbue(root, name, index - 1);
+          showMatch(settings);
+        });
+      });
+    });
+    if (settings.matchReview) match.entries.slice().reverse().forEach(function (e) {
+      var stage = e.stage.split(":");
+      row("Round " + (stage[0] === "null" ? "?" : stage[0]) + " · " + (e.selected || (match.complete ? "Pick unread" : "Offer")), [
+        e.offers.join(" / "), e.warning,
+        "Suggested · " + e.recommended + (e.alternative ? "   /   Alternative · " + e.alternative : ""),
+        e.reason, e.direction + (e.owned.length ? " · " + e.owned.join(", ") : "")
+      ].concat(e.threats));
+    });
   }
 
   function buildRow(parent, spec) {
@@ -294,6 +350,7 @@ var SbcSettingsMenu = (function () {
           var body = make("Panel", bodyHost, "SbcTabBody_" + t.id, "SbcTabBody");
           var list = ROWS[t.id] || [];
           for (var j = 0; j < list.length; j++) buildRow(body, list[j]);
+          if (t.id === "match") make("Panel", body, "SbcMatchDetails", "");
         })(TABS[i]);
       }
     }

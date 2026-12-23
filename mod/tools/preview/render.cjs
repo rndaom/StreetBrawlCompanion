@@ -1,6 +1,6 @@
 // Runs the real sbc_draft.js + sbc_store.js against fake panels built from the real layout skeleton, and writes HTML.
 const fs = require('fs'), vm = require('vm');
-const [, , scratch, scenario] = process.argv;
+const [, , scratch, scenario, width = '1920'] = process.argv;
 function P(type, id, cls = [], kids = []) {
   const p = {
     paneltype: type, id, visible: true, style: {}, IsValid: () => true,
@@ -26,6 +26,7 @@ const skel = JSON.parse(fs.readFileSync(scratch + '/skeleton.json'));
 const sc = JSON.parse(fs.readFileSync(scenario));
 const card = c => P('CitadelItemDraftOption', '', [...c.cls], [
   P('Panel', 'SbcCardHalo'), L('ItemName', c.name), P('Panel', 'SbcBadge', [], [L('SbcBadgeText', 'Best pick'), L('SbcBadgeEdge')]),
+  P('Panel', 'SbcCardNotes', ['SbcEmpty'], [L('SbcMainNote'), L('SbcBonusOne'), L('SbcBonusTwo')]),
 ]);
 const pip = (i, on) => P('Panel', 'Pip' + i, on ? ['upgraded'] : []);
 const player = (cls, id, ranks) => {
@@ -54,7 +55,7 @@ const ctx = vm.createContext({
 });
 vm.runInContext(fs.readFileSync('mod/dist/sbc_core.js', 'utf8'), ctx);
 vm.runInContext(fs.readFileSync('mod/src/sbc_store.js', 'utf8'), ctx);
-if (sc.draftAbilityChart) vm.runInContext('SbcStore.set(null, { draftAbilityChart: true });', ctx);
+if (sc.settings) vm.runInContext(`SbcStore.set(null, ${JSON.stringify(sc.settings)});`, ctx);
 set([]);
 vm.runInContext(fs.readFileSync('mod/src/sbc_draft.js', 'utf8'), ctx);
 const flushDraft = () => { if (handlers.GlobalClassChanged) handlers.GlobalClassChanged('gItemDraftOpen', true); };
@@ -64,15 +65,41 @@ const flushDraft = () => { if (handlers.GlobalClassChanged) handlers.GlobalClass
   set([c, card({ name: 'Extra Charge', cls: [] }), card({ name: 'Healing Rite', cls: [] })]);
   flushDraft(); c._cls.push('selected'); flushDraft(); set([]); flushDraft();
 });
+root.SetHasClass('christmas', !!sc.broker);
 rl.text = 'ROUND ' + sc.round; count.text = 'CHOICE ' + sc.choice + ' OF 3';
-const cards = sc.cards.map(card); set(cards); flushDraft();
+const cards = sc.cards.map(card); set(cards);
+if (sc.hover !== undefined) cards[sc.hover].BHasHoverStyle = () => true;
+flushDraft();
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const html = p => {
   const tag = p.paneltype === 'Label' ? 'span' : p.paneltype === 'Image' ? 'img' : 'div';
   return `<${tag}${p.id ? ` id="${p.id}"` : ''} class="${p._cls.join(' ')}">${p.paneltype === 'Label' ? esc(p.text || '') : ''}${p._kids.map(html).join('')}</${tag}>`;
 };
-const pos = [[335, 475], [760, 228], [1185, 475]];
+// Panorama's height is always 1080, so only the width changes with the screen shape. The cards stay centred.
+const mid = width / 2;
+const pos = sc.broker ? [[mid - 626, 415], [mid - 200, 238], [mid + 226, 415]] : [[mid - 626, 475], [mid - 200, 228], [mid + 226, 475]];
 const out = sbc.map(html).join('') + cards.map((c, i) => `<div class="Card ${c._cls.join(' ')}" style="left:${pos[i][0]}px;top:${pos[i][1]}px">${c._kids.filter(k => k.id.startsWith('Sbc')).map(html).join('')}</div>`).join('');
 fs.writeFileSync(scratch + '/dom.html', out);
+
+// Plain stand-ins for the game's own parts, at the places its style sheets put them, for scenes without a screenshot.
+const stock = (x, y, w, h, text, css = '') => `<div style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${css}">${text}</div>`;
+const tint = { isWeapon: '#ffb13d', isArmor: '#8ce043', isTech: '#d49eff' };
+const cardStock = (c, i) => {
+  const [x, y] = pos[i], colour = tint[c.cls[0]];
+  return stock(x + 15, y + 15, 370, 370, '', `border:6px solid ${colour};border-radius:50%;background:#1a1420`)
+    + stock(x + 130, y + 95, 140, 140, '', `border:3px solid ${colour};border-radius:5px`)
+    + stock(x + 230, y + 95, 40, 40, c.tier || '', `background:${colour};color:#111`)
+    + stock(x + 30, y + 245, 340, 55, esc(c.name), 'font:700 34px GOracle,sans-serif')
+    + (c.cls.includes('isEnhanced') ? stock(x + 120, y + 296, 160, 40, 'ENHANCED', 'color:#6cf') : '');
+};
+const heading = sc.broker
+  ? stock(mid + (width < 1800 ? 30 : 0) - 800, 190, 550, 150, 'THE BROKER', 'font:700 90px GOracle,sans-serif;rotate:-8deg;border:1px solid #fff')
+    + stock(mid + (width < 1800 ? 30 : 0) - 700, 350, 400, 32, 'INVULNERABLE FOR 0:25', 'rotate:-8deg;background:#0e100c')
+    + stock(mid + (width < 1800 ? 30 : 0) + 230, 160, 570, 150, 'Broker description', 'background:#0e100c80;border:1px solid #fff')
+  : stock(Math.max(0, mid - 900) + (width < 1800 ? 30 : 0) + 12, 196, 420, 70, 'SELECT ITEMS', 'font:700 60px GOracle,sans-serif')
+    + stock(Math.max(0, mid - 900) + (width < 1800 ? 30 : 0) + 15, 278, 230, 44, count.text, 'font:36px GOracle,sans-serif;color:#fc48fc');
+fs.writeFileSync(scratch + '/stock.html', heading + sc.cards.map(cardStock).join('')
+  + stock(mid - 106, 684, 212, 68, 'Use Re-Roll', 'border:2px solid #998;border-radius:34px') + stock(mid - 100, 768, 200, 22, rr.text)
+  + (sc.broker ? stock(mid - 90, 810, 180, 50, 'Skip', 'border:2px solid #a44;border-radius:25px') : ''));
 fs.writeFileSync(scratch + '/rootcls.txt', root._cls.join(' '));
 console.log('root:', root._cls.join(' '));

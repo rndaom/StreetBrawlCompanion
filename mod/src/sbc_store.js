@@ -15,6 +15,7 @@ var SbcStore = (function () {
   var REPO_PREFIX = "https://github.com/rndaom/StreetBrawlCompanion";
   var DEFAULT_RELEASE_URL = REPO_PREFIX + "/releases/latest";
   var TIMEOUT = 8;
+  var RETRY = 60;
   var IDLE = 3;
 
   var panel = null, ready = false, queue = [], pending = null, nextId = 1;
@@ -44,7 +45,7 @@ var SbcStore = (function () {
     }
     var def = {
       v: 1, t: 0, enabled: true, maxActiveItems: 4, showReroll: true, reasonDetail: "full",
-      showTeamItems: true, tabAbilityGuide: true, apReminder: true, draftAbilityChart: false,
+      showTeamItems: true, matchReview: false, tabAbilityGuide: true, apReminder: true, draftAbilityChart: false,
       dimOtherCards: true, animations: "full", uiScale: 100, debugProbe: false
     };
     if (!raw || typeof raw !== "object") return def;
@@ -351,6 +352,8 @@ var SbcStore = (function () {
       if (err) {
         remoteError = String(err);
         if (cb) cb(err, get(from));
+        // The page was unreachable; look for an update again once the connection had time to come up.
+        if (err !== "disabled") $.Schedule(RETRY, function () { checkUpdate(from); });
         return;
       }
       remoteLoaded = true;

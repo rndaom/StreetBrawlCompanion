@@ -45,7 +45,7 @@ function Write-Status([string]$Message) {
 
 function Test-GameDir([string]$Candidate) {
   if ([string]::IsNullOrWhiteSpace($Candidate)) { return $false }
-  return Test-Path (Join-Path $Candidate "game\citadel\pak01_dir.vpk")
+  return Test-Path -LiteralPath (Join-Path $Candidate "game\citadel\pak01_dir.vpk")
 }
 
 function Find-DeadlockDir {
@@ -64,8 +64,8 @@ function Find-DeadlockDir {
     $direct = Join-Path $sr "steamapps\common\Deadlock"
     if (Test-GameDir $direct) { return $direct }
     $vdf = Join-Path $sr "steamapps\libraryfolders.vdf"
-    if (Test-Path $vdf) {
-      $lines = Get-Content -Path $vdf -ErrorAction SilentlyContinue
+    if (Test-Path -LiteralPath $vdf) {
+      $lines = Get-Content -LiteralPath $vdf -ErrorAction SilentlyContinue
       foreach ($line in $lines) {
         if ($line -match '"path"\s+"([^"]+)"') {
           $lib = $Matches[1] -replace '\\\\', '\'
@@ -108,7 +108,7 @@ function Test-IsNewer([string]$RemoteVer, [string]$RemoteClient, [string]$LocalV
 
 function Repair-GameInfo([string]$RootDir, [bool]$DryRun) {
   $gi = Join-Path $RootDir "game\citadel\gameinfo.gi"
-  if (-not (Test-Path $gi)) { return }
+  if (-not (Test-Path -LiteralPath $gi)) { return }
   $raw = [System.IO.File]::ReadAllText($gi)
   if ($raw -match '(?m)^[ \t]*Game[ \t]+citadel/addons([ \t\r]*$|[ \t]*//)') { return }
   if ($DryRun) {
@@ -130,11 +130,11 @@ function Repair-GameInfo([string]$RootDir, [bool]$DryRun) {
   try {
     $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
     [System.IO.File]::WriteAllText($tmpGi, $updated, $utf8NoBom)
-    Move-Item -Force -Path $tmpGi -Destination $gi
+    Move-Item -Force -LiteralPath $tmpGi -Destination $gi
     Write-UpdaterLog "Repaired gameinfo.gi: added SearchPaths entry for citadel/addons"
     Write-Status "[sbc-launch] Repaired gameinfo.gi (added Game citadel/addons)."
   } finally {
-    if (Test-Path $tmpGi) { Remove-Item -Force -Path $tmpGi -ErrorAction SilentlyContinue }
+    if (Test-Path -LiteralPath $tmpGi) { Remove-Item -Force -LiteralPath $tmpGi -ErrorAction SilentlyContinue }
   }
 }
 
@@ -154,11 +154,11 @@ try {
   $freeVpk = $null
   for ($n = 1; $n -le 99; $n++) {
     $cand = Join-Path $addonsDir ("pak{0:D2}_dir.vpk" -f $n)
-    if (-not (Test-Path $cand)) {
+    if (-not (Test-Path -LiteralPath $cand)) {
       if (-not $freeVpk) { $freeVpk = $cand }
       continue
     }
-    $item = Get-Item $cand
+    $item = Get-Item -LiteralPath $cand
     if ($item.Length -lt 16777216) {
       $bytes = [System.IO.File]::ReadAllBytes($cand)
       $ascii = [System.Text.Encoding]::ASCII.GetString($bytes)
@@ -235,7 +235,15 @@ try {
 
   $tmpVpk = Join-Path $addonsDir (".sbc-update." + [System.Guid]::NewGuid().ToString("N") + ".tmp")
   try {
-    Invoke-WebRequest -Uri $downloadUrl -OutFile $tmpVpk -TimeoutSec $DownloadTimeout -UseBasicParsing
+    # Invoke-WebRequest does not limit the time spent on the body, so a stalled download would hold up the game.
+    Add-Type -AssemblyName System.Net.Http
+    $http = New-Object System.Net.Http.HttpClient
+    try {
+      $http.Timeout = [TimeSpan]::FromSeconds($DownloadTimeout)
+      [System.IO.File]::WriteAllBytes($tmpVpk, $http.GetByteArrayAsync($downloadUrl).GetAwaiter().GetResult())
+    } finally {
+      $http.Dispose()
+    }
     $minBytes = if ($env:SBC_ALLOW_SMALL_VPK -eq "1") { 64 } else { 65536 }
     $dlBytes = [System.IO.File]::ReadAllBytes($tmpVpk)
     if ($dlBytes.Length -lt $minBytes) {
@@ -256,19 +264,19 @@ try {
       Write-Status "[sbc-launch] Missing or invalid manifest SHA-256; keeping existing mod."
       exit 0
     }
-    $gotSha = (Get-FileHash -Path $tmpVpk -Algorithm SHA256).Hash.ToLowerInvariant()
+    $gotSha = (Get-FileHash -LiteralPath $tmpVpk -Algorithm SHA256).Hash.ToLowerInvariant()
     if ($gotSha -ne $remoteSha.ToLowerInvariant()) {
       Write-UpdaterLog "SHA-256 mismatch (got $gotSha, expected $remoteSha)"
       Write-Status "[sbc-launch] SHA-256 mismatch; keeping existing mod."
       exit 0
     }
-    Move-Item -Force -Path $tmpVpk -Destination $dstVpk
+    Move-Item -Force -LiteralPath $tmpVpk -Destination $dstVpk
     New-Item -ItemType Directory -Force -Path $StateDir | Out-Null
     Set-Content -Path $StateFile -Value @("version=$remoteVer", "client=$remoteClient", "path=$dstVpk") -Encoding UTF8
     Write-UpdaterLog "Updated $(Split-Path $dstVpk -Leaf): $reason"
     Write-Status "[sbc-launch] Updated $(Split-Path $dstVpk -Leaf) ($reason)."
   } finally {
-    if (Test-Path $tmpVpk) { Remove-Item -Force -Path $tmpVpk -ErrorAction SilentlyContinue }
+    if (Test-Path -LiteralPath $tmpVpk) { Remove-Item -Force -LiteralPath $tmpVpk -ErrorAction SilentlyContinue }
   }
 } catch {
   Write-UpdaterLog "Update check failed: $($_.Exception.Message)"

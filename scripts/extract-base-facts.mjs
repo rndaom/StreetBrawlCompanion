@@ -4,6 +4,7 @@
 // Usage: node scripts/extract-base-facts.mjs <items.json>
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { isHolidayItem } from './sync-catalog.mjs';
 
 const CATEGORIES = ['weapon', 'vitality', 'spirit']; // same item filter as sync-catalog.mjs
 
@@ -25,7 +26,7 @@ const explicit = value => value !== null && value !== undefined;
 export function extractBaseFacts(items) {
   const entries = [];
   for (const item of items) {
-    if (item.type !== 'upgrade' || item.shopable !== true || item.shop_version !== 0 || !CATEGORIES.includes(item.item_slot_type)) continue;
+    if (item.type !== 'upgrade' || item.shopable !== true || item.shop_version !== 0 || isHolidayItem(item) || !CATEGORIES.includes(item.item_slot_type)) continue;
     const fixed = {}, traits = new Set();
     for (const [name, property] of Object.entries(item.properties ?? {})) {
       const raw = explicit(property.street_brawl_value) ? property.street_brawl_value : property.value;

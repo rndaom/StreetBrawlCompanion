@@ -1,8 +1,8 @@
 {
-  "clientVersion": "6913",
-  "revision": "11337474",
+  "clientVersion": "6950",
+  "revision": "11365336",
   "source": "Community Deadlock API parsing Valve assets; not an official Valve API",
-  "retrievedAt": "2026-12-12T23:29:02.522Z",
+  "retrievedAt": "2026-12-23T22:37:43.544Z",
   "items": [
     {
       "id": "upgrade_active_reload",
@@ -470,7 +470,7 @@
       "tags": [
         "mobility"
       ],
-      "description": "When sliding, evade bullets, gain fire rate and deal damage to enemies around you. Cooldown is per target.",
+      "description": "Allow sliding up hills. When sliding, evade bullets, gain fire rate and deal spirit damage to enemies around you. Cooldown is per target.",
       "imageUrl": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/brawl/electric_slippers.png"
     },
     {
@@ -1616,7 +1616,7 @@
       "tags": [
         "mobility"
       ],
-      "description": "When Airborne, You deal more damage and take reduced damage. Allows unlimited Air Dash and Jumping.",
+      "description": "When Airborne, you deal more damage. Allows unlimited Air Dash and Jumping.",
       "imageUrl": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/brawl/icarus_wings.png"
     },
     {
@@ -1629,7 +1629,7 @@
         "melee",
         "mobility"
       ],
-      "description": "Go Invisible on Stamina use with no detection range. Doing a melee attack while invisible will cause you to steal bullet and spirit resistance from them and deal damage over time.",
+      "description": "Go invisible on Stamina use with no detection range. Your next melee attack will cause you to steal bullet and spirit resistance and deal damage over time.",
       "imageUrl": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/brawl/shadow_strike.png"
     },
     {
@@ -2744,5 +2744,5 @@
     }
   ],
   "liveModelValidated": false,
-  "modelVersion": "descriptive-tags-v1-client-6913"
+  "modelVersion": "descriptive-tags-v1-client-6950"
 }

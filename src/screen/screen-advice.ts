@@ -1,7 +1,8 @@
 import type { Catalog, CatalogHero, CatalogItem } from '../shared/types';
 import type { ScreenAdvice, ScreenMatchContext, ScreenOffer } from '../shared/screen-reading';
 import { evaluateContextOffers } from './context-advice';
-import { bestOfThree, draftPool, enhancedOfferRate, enhancedPoints, grouped, ownedSynergy, poolMean, poolPercentile, rerollPlan, streetBrawlFit, WIN_RATE_WEIGHT,
+import { hasCombatHealing, type BuildPlan } from './build-plan';
+import { bestOfThree, draftPool, enhancedOfferRate, enhancedPoints, grouped, improvementChance, itemDelta, ownedSynergy, poolMean, poolPercentile, rerollPlan, streetBrawlFit, SYNERGY_CAP, WIN_RATE_WEIGHT,
   type BestOfThree, type PoolCard } from './street-brawl-fit';
 import { CHOICE_TIERS, draftTierOf } from '../shared/draft-tiers';
 import { streetBrawlData } from './street-brawl-data';
@@ -41,10 +42,13 @@ export interface ScreenOfferContext {
   shownPick?: ShownPick | null;
   /** The most active items (a button to press) the player wants to own, 0-4; 4 or unset is no limit (the game allows four). */
   maxActiveItems?: number;
+  /** Main cards that the reader could not map to a catalog id. */
+  incompleteCards?: boolean;
+  buildPlan?: Pick<BuildPlan, 'priorities'>;
 }
 /** One advised card. Besides the shared fields, two Street Brawl numbers for the interface. */
 export type AdvisedOffer = ScreenAdvice['ranked'][number] & {
-  /** Card value minus the average card of its tier pool for this hero and enemies, in win-rate percentage points. */
+  /** Composite pick score relative to this tier's average. Includes estimated bonuses and build adjustments. */
   edge?: number;
   /** 0-100: where the card ranks in its tier pool for this hero and enemies (by how often each card is drawn). */
   tierPercentile?: number;
@@ -55,6 +59,13 @@ export type AdvisedOffer = ScreenAdvice['ranked'][number] & {
 };
 export interface StreetBrawlAdvice extends ScreenAdvice {
   ranked: AdvisedOffer[];
+  confidence: 'high' | 'medium' | 'low' | 'unknown';
+  decision: 'best' | 'lean' | 'situational' | 'incomplete';
+  decisiveReason: string;
+  alternativePosition: number | null;
+  /** Modeled probability (0–1) of improving on this pick in a single reroll. */
+  rerollChance: number | null;
+  bonusImpact: 'none' | 'stable' | 'uncertain';
   /** True when the recommended card only narrowly edges out the runner-up. */
   closeCall?: boolean;
   /** Top high-value unowned items in this draft's tier worth rolling toward. */
@@ -72,11 +83,11 @@ interface OfferComparison { offer: ScreenOffer; main: ItemProfile | null; profil
 const READ_QUALITY_MINIMUM = 0.85;
 /** The game lets a player carry four active items, so a preference of four is no limit. */
 const ACTIVE_ITEM_SLOTS = 4;
-const PINNED_CLIENT = '6913';
-const PINNED_REVISION = '11337474';
+const PINNED_CLIENT = '6950';
+const PINNED_REVISION = '11365336';
 /**
- * Extracted from the saved client-6913 Valve-asset snapshot (items SHA-256
- * f8b3e5248f548770d2d3adef7a3043534bec9284653b0f9aff45a1317c6ce223).
+ * Extracted from the saved client-6950 Valve-asset snapshot (items SHA-256
+ * d9ddc0fadc1f68ecc0345bddea403e4a47509dd96ca027bf1b12014da647d25b).
  * Only positive own innate allowlisted properties, without upgrade requirements,
  * negative attributes, or conditional flags are retained. Fixed amounts also
  * exclude scaling functions. Explicit Street Brawl values override normal ones.
@@ -207,7 +218,7 @@ export function evaluateScreenOffers(liveOffers: ScreenOffer[], catalog: Catalog
   if (liveOffers.length === 0) return null;
   // Once a card of this draft is taken it counts as owned while the cards are still shown;
   // the advice keeps the draft as it was before the pick instead of jumping to another card.
-  const { offers, ownedItemIds } = stableDraft(liveOffers, context);
+  const { offers, ownedItemIds, buildPlan } = stableDraft(liveOffers, context);
   const items = new Map(catalog.items.map(item => [item.id, item]));
   const contextual = context.matchContext ? evaluateContextOffers(offers, catalog, context.matchContext, context.now ?? Date.now()) : null;
   // An unverified match context has no hero of its own; fall back to the hero we were given.
@@ -299,8 +310,10 @@ export function evaluateScreenOffers(liveOffers: ScreenOffer[], catalog: Catalog
   const measuredHero = !!heroId && !!streetBrawlData().heroes[heroId];
   const heuristicWeight = measuredHero ? 0 : HEURISTIC_WEIGHT;
   const builds = summarizeBuild(context, items, contextScored);
+  const priorities = new Map(buildPlan?.priorities.map(p => [p.itemId, p]));
+  const priorityOf = (id: string) => Math.max(-0.24, Math.min(0.24, priorities.get(id)?.points || 0));
   const bonusMechanics = bonusMechanicsFor(items, hero, usePinnedFacts);
-  const pools = heroId && measuredHero ? draftPools(heroId, enemyHeroIds, owned, builds, items, bonusMechanics,
+  const pools = heroId && measuredHero ? draftPools(heroId, enemyHeroIds, owned, builds, items, bonusMechanics, priorityOf,
     limitReached ? itemId => !isActiveItem(itemId, usePinnedFacts) || replacesOwnedActive(itemId) : undefined) : null;
   const slotPool = draftTier === null ? null : pools?.(draftTier) ?? null;
   const slotMean = slotPool ? poolMean(slotPool) : null;
@@ -320,17 +333,36 @@ export function evaluateScreenOffers(liveOffers: ScreenOffer[], catalog: Catalog
   }).filter((entry): entry is { term: number; offerOnly: number } => entry !== null);
   const anchor = judged.length ? judged.reduce((sum, entry) => sum + entry.offerOnly - entry.term, 0) / judged.length : 0;
   const cardValues = new Map<number, number>();
+  const factors = new Map<ScreenOffer, ScoreFactor[]>();
+  const bonusRanges = new Map<ScreenOffer, { floor: number; ceiling: number }>();
   const ranked: AdvisedOffer[] = baseScores.map((entry, index) => {
     const offer = offers[index];
     if (!offer || !items.has(offer.itemId)) return entry;
     const item = items.get(offer.itemId)!;
     const fit = streetBrawlFit(offer.itemId, heroId, enemyHeroIds, ownedIds);
-    const build = buildFit(item, builds);
+    const signals: ScoreFactor[] = [];
+    const build = buildFit(item, builds, signals);
+    const priority = priorityOf(item.id);
+    if (priority) {
+      const reason = priorities.get(item.id)!.reason;
+      build.reasons.push(reason);
+      signals.push({ key: 'plan', points: priority, reason });
+    }
     // A "Bonus!" card gives a second, free item; an Enhanced card is the same item with extra stats.
     const bonus = bonusValue(offer, items, bonusMechanics, ownedIds, builds);
     const enhanced = offer.variant === 'enhanced';
     const enhancedExtra = enhanced ? enhancedPoints(offer.itemId) : 0;
-    const extra = build.points + bonus.points + enhancedExtra;
+    const enhancement = enhanced ? enhancedLine(offer.itemId, enhancedExtra) : null;
+    const extra = build.points + priority + bonus.points + enhancedExtra;
+    if (bonus.unread) bonusRanges.set(offer, bonusRange(offer, bonus, items, bonusMechanics, builds, ownedIds));
+    signals.push(
+      { key: 'counter', points: fit.counterPoints, reason: fit.counterReason },
+      { key: 'synergy', points: fit.synergyPoints, reason: fit.synergyReason },
+      { key: 'bonus', points: bonus.points, reason: bonus.reasons[0] },
+      { key: 'enhanced', points: enhancedExtra, reason: enhancedExtra > 0 ? enhancement : null },
+      { key: 'tier', points: tierPoints(item), reason: `${item.name} is a higher-tier card.` },
+    );
+    factors.set(offer, signals);
     // A RARE card sits above the draft's tier: real extra power over the other cards.
     const aboveTier = draftTier !== null && item.tier !== null && Number.isFinite(item.tier) ? Math.max(0, item.tier - draftTier) : 0;
     const value = weight * entry.score + anchor + fit.points + extra + aboveTier * TIER_POINTS;
@@ -341,7 +373,7 @@ export function evaluateScreenOffers(liveOffers: ScreenOffer[], catalog: Catalog
     } : {};
     const imbue = imbueTarget(offer.itemId, heroId);
     const [lead, ...support] = [...fit.reasons, ...bonus.reasons, ...build.reasons,
-      ...(enhanced ? [enhancedLine(offer.itemId, enhancedExtra)] : []), ...confidentReasons(entry.reasons)];
+      ...(enhancement ? [enhancement] : []), ...confidentReasons(entry.reasons)];
     // The strongest evidence leads; a real weakness follows straight after it, ahead of supporting detail.
     const reasons = [...new Set([...(lead ? [lead] : []), ...fit.concerns, ...(imbue ? [`Imbue it on ${imbue.ability}: ${imbue.reason}.`] : []), ...support])];
     return { position: entry.position, score: roundPoints(weight * entry.score + fit.points + extra + tierPoints(item)), reasons, ...standing, ...(bonus.points ? { bonusEdge: edgePoints(bonus.points), bonusEdges: bonus.edges } : {}) };
@@ -374,7 +406,8 @@ export function evaluateScreenOffers(liveOffers: ScreenOffer[], catalog: Catalog
   const pick = pickEntry?.position ?? null;
   const pickName = pickEntry ? items.get(pickEntry.offer.itemId)?.name ?? null : null;
   const challengerName = hold?.challenger ? items.get(hold.challenger.offer.itemId)?.name ?? null : null;
-  const margin = pickEntry && pickOrder.length > 1 ? pickEntry.score - Math.max(...pickOrder.filter(entry => entry !== pickEntry).map(entry => entry.score)) : null;
+  const runner = pickEntry ? pickOrder.find(entry => entry !== pickEntry) : undefined;
+  const margin = pickEntry && runner ? pickEntry.score - runner.score : null;
   const closeCall = hold?.kept === 'close' || hold?.kept !== 'unconfirmed' && margin !== null && margin < CLOSE_CALL_MARGIN;
   const keptLine = !pickName || !challengerName ? null
     : hold?.kept === 'close' ? `Close call: ${pickName} and ${challengerName} are about even; the pick stays on ${pickName}.`
@@ -388,19 +421,41 @@ export function evaluateScreenOffers(liveOffers: ScreenOffer[], catalog: Catalog
     : [...(limitLine ? [limitLine] : []), ...(keptLine ? [keptLine] : closeCall && pickName ? [`Close call: ${pickName} edges out the alternatives.`] : []), ...pickEntry.reasons];
   // The reroll call compares the whole draft with what this tier usually offers, so it needs
   // three distinct resolved cards, none of them a likely misread.
-  const fullDraft = shapeComplete && offers.length === 3 && resolved.length === 3 && misread.length === 0;
+  const fullDraft = !context.incompleteCards && shapeComplete && resolved.length === 3 && misread.length === 0;
+  const uncertainRead = !fullDraft || !reliableMainNames || !usePinnedFacts || contextScored && !!contextual?.materialProblems.length
+    || offers.some(offer => !!offer.warning?.trim() || (offer.variant !== 'base' && !offer.variantRead)
+      || (offer.bonusIds === null && !bonusRanges.has(offer)) || offer.bonusIds?.some(id => !items.has(id)));
+  const bonusStable = pickEntry && !uncertainRead && !contextScored && pickOrder.every(entry =>
+    entry === pickEntry || pickEntry.score + (bonusRanges.get(pickEntry.offer)?.floor ?? 0)
+      > entry.score + (bonusRanges.get(entry.offer)?.ceiling ?? 0) + 1e-9);
+  const bonusImpact = !bonusRanges.size ? 'none' : bonusStable ? 'stable' : 'uncertain';
+  const incomplete = !pickEntry || uncertainRead || bonusImpact === 'uncertain' || hold?.kept === 'unconfirmed';
+  // Confidence describes the amount of evidence behind a comparison, not a probability of winning.
+  // Below the fitted prior's sample size, the prior carries more weight than this hero's games.
+  const data = streetBrawlData();
+  const stats = heroId ? data.heroes[heroId] : undefined;
+  const supported = stats && pickOrder.every(entry => (stats.itemStats[entry.offer.itemId]?.matches ?? 0) >= (data.heroPriorMatches ?? 1500));
+  const decision = incomplete ? 'incomplete' : closeCall ? 'lean' : !supported || allActive ? 'situational' : 'best';
+  const confidence = !pickEntry ? 'unknown' : incomplete || !supported ? 'low'
+    : closeCall || allActive || stats.wideWindow || bonusRanges.size || (margin !== null && margin < 2 * CLOSE_CALL_MARGIN) ? 'medium' : 'high';
+  const decisiveReason = limitLine ?? keptLine ?? (pickEntry && runner
+    ? compareFactors(factors.get(pickEntry.offer)!, factors.get(runner.offer)!, runner.offer.name, margin!)
+      ?? (supported && !contextScored && heroId ? compareHistory(heroId, pickEntry.offer, runner.offer) : null)
+    : null) ?? reasons[0] ?? '';
   // The reroll call weighs the card you would take against what a fresh draft is worth, on the same scale.
   const pickValue = pickEntry ? cardValues.get(offers.indexOf(pickEntry.offer)) ?? null : null;
   const reroll = rerollDecision({
     rerolls: context.rerolls, choice: context.choice ?? null, round: context.round, pools: pickEntry ? pools : null,
     heroName: heroId ? streetBrawlData().heroes[heroId]?.name ?? hero?.name ?? null : null, tier: draftTier,
-    currentValue: fullDraft && cardValues.size === 3 ? pickValue : null,
+    currentValue: !incomplete && pickEntry && !bonusRanges.has(pickEntry.offer) ? pickValue : null,
   });
-  const weakName = offers.some(offer => !items.has(offer.itemId) || !(offer.confidence >= READ_QUALITY_MINIMUM));
-  const unidentifiedBonus = offers.some(offer => offer.bonusExpected && (offer.bonusIds === null || !!offer.unreadBonuses));
-  const caveat = unidentifiedBonus ? 'A Bonus! card\'s free item was not read; check it in game.'
-    : unreadEffects ? 'Bonuses or special effects on the cards were not read; check them in game.'
-    : weakName ? 'One card name was not read clearly; check it in game.' : null;
+  const unreadCard = context.incompleteCards || offers.some(o => !items.has(o.itemId)
+    || !(o.confidence >= READ_QUALITY_MINIMUM && o.confidence <= 1));
+  const caveat = unreadCard ? 'One or more cards were not read clearly. Compare the readable cards.'
+    : misread.length ? 'An offered item appears to be owned. Check the cards.'
+    : bonusImpact === 'stable' ? "A Bonus! card's free item was not read. The pick holds for all modeled bonuses."
+    : bonusImpact === 'uncertain' ? "A Bonus! card's free item was not read. Identify the bonus to confirm."
+    : unreadEffects ? 'Bonuses or special effects on the cards were not read. Check them in game.' : null;
   const offeredIds = new Set(offers.map(offer => offer.itemId));
   const rerollTargets = slotPool && slotMean !== null
     ? [...slotPool]
@@ -412,6 +467,8 @@ export function evaluateScreenOffers(liveOffers: ScreenOffer[], catalog: Catalog
     : [];
   return {
     preferredPosition: pick,
+    decision, confidence, decisiveReason, alternativePosition: runner?.position ?? null,
+    rerollChance: reroll.chance ?? null, bonusImpact,
     // Until all three cards are read (and none is a likely misread), the unread card may still beat the pick.
     title: pickName === null ? 'Compare the readable cards' : reroll.suggest ? `Reroll — or take ${pickName}`
       : !fullDraft ? `Best so far: ${pickName}` : closeCall ? `Slight edge: ${pickName}` : `Pick ${pickName}`,
@@ -603,30 +660,65 @@ function summarizeBuild(context: ScreenOfferContext, items: Map<string, CatalogI
   const useAllySummary = allySummary !== null && summaryAllyTotal > allies.length;
   const allyWeapon = useAllySummary ? Math.max(feedAllyWeapon, summaryAllyWeapon) : feedAllyWeapon;
   const allySpirit = useAllySummary ? Math.max(feedAllySpirit, summaryAllySpirit) : feedAllySpirit;
-  const healing = enemy.filter(item => item.tags.some(tag => HEALING_TAGS.has(normalize(tag)))).length;
+  const healing = enemy.filter(item => hasCombatHealing(item.id)).length;
   const allyAntiHeal = allies.filter(item => item.tags.some(tag => normalize(tag) === 'anti-heal')).length;
   return { contextScored, healing, allyAntiHeal, enemySummary, enemyCount, enemySpirit, enemyWeapon, allyWeapon, allySpirit };
 }
 
-const HEALING_TAGS = new Set(['healing', 'bullet-lifesteal', 'spirit-lifesteal']);
 type BuildSummary = ReturnType<typeof summarizeBuild>;
 
-function buildFit(item: CatalogItem, builds: BuildSummary): { points: number; reasons: string[] } {
+// Compare observed percentages only when the adjusted item results agree on the direction.
+function compareHistory(heroId: string, pick: ScreenOffer, runner: ScreenOffer) {
+  const hero = streetBrawlData().heroes[heroId]!;
+  const first = Math.round(hero.itemStats[pick.itemId]!.winRate * 100);
+  const second = Math.round(hero.itemStats[runner.itemId]!.winRate * 100);
+  if (first <= second || itemDelta(pick.itemId, heroId)! <= itemDelta(runner.itemId, heroId)!) return null;
+  return `${hero.name} won ${first}% of games with ${pick.name} and ${second}% with ${runner.name}.`;
+}
+
+interface ScoreFactor { key: string; points: number; reason: string | null }
+
+/** Compare components against the strongest eligible alternative. Shared benefits cancel.
+ * A factor must account for the margin or outweigh the remaining baseline advantage. */
+function compareFactors(pick: ScoreFactor[], other: ScoreFactor[], otherName: string, margin: number) {
+  const total = (factors: ScoreFactor[]) => factors.reduce((sum, factor) => sum + factor.points, 0);
+  const baseline = margin - total(pick) + total(other);
+  let lead = Math.max(0.01, Math.min(margin, baseline) - 0.01);
+  let reason: string | null = null;
+  for (const factor of pick) {
+    if (factor.points <= 0 || !factor.reason) continue;
+    const gain = factor.points - (other.find(candidate => candidate.key === factor.key)?.points ?? 0);
+    if (gain >= lead) { lead = gain; reason = factor.reason; }
+  }
+  for (const factor of other) {
+    if (factor.points >= 0 || !factor.reason) continue;
+    const gain = (pick.find(candidate => candidate.key === factor.key)?.points ?? 0) - factor.points;
+    if (gain >= lead) {
+      lead = gain;
+      reason = factor.key === 'overlap' ? `${factor.reason} Skip ${otherName}.` : `${otherName} — ${factor.reason}`;
+    }
+  }
+  return reason;
+}
+
+function buildFit(item: CatalogItem, builds: BuildSummary, factors?: ScoreFactor[]): { points: number; reasons: string[] } {
   const { contextScored, healing, allyAntiHeal, enemySummary, enemyCount, enemySpirit, enemyWeapon, allyWeapon, allySpirit } = builds;
   const reasons: string[] = []; let points = 0;
+  const add = (key: string, value: number, reason: string) => {
+    points += value;
+    reasons.push(reason);
+    factors?.push({ key, points: value, reason });
+  };
   const tags = new Set(item.tags.map(normalize));
   if (!contextScored && tags.has('anti-heal') && healing >= 3) {
-    points += 1.5;
-    reasons.push(`Enemies carry ${healing} healing or lifesteal items; this cuts their healing.`);
+    add('healing', 1.5, `Enemies carry ${healing} healing or lifesteal items. This cuts their healing.`);
   }
   if (!contextScored && enemyCount >= 3) {
     if (tags.has('spirit-resist') && enemySpirit >= 4 && enemySpirit >= enemyWeapon * 1.5) {
-      points += 1;
-      reasons.push(`Enemies lean on spirit damage (${enemySpirit} spirit items).`);
+      add('spiritDefense', 1, `Enemies lean on spirit damage (${enemySpirit} spirit items).`);
     }
     if ((tags.has('bullet-resist') || BULLET_DEFENSE_EXTRA_IDS.has(item.id)) && enemyWeapon >= 4 && enemyWeapon >= enemySpirit * 1.5) {
-      points += 1;
-      reasons.push(`Enemies lean on gun damage (${enemyWeapon} weapon items).`);
+      add('weaponDefense', 1, `Enemies lean on gun damage (${enemyWeapon} weapon items).`);
     }
   }
 
@@ -635,27 +727,22 @@ function buildFit(item: CatalogItem, builds: BuildSummary): { points: number; re
   const avgSpiritRes = enemySummary?.avgSpiritResist ?? null;
   if (avgBulletRes !== null && Number.isFinite(avgBulletRes) && avgBulletRes >= 30
     && (TEAM_BULLET_SHRED_IDS.has(item.id) || SELF_BULLET_PIERCE_IDS.has(item.id))) {
-    points += 0.75;
-    reasons.push(`Enemies average ${Math.round(avgBulletRes)}% bullet resist; this cuts through their armor.`);
+    add('bulletPierce', 0.75, `Enemies average ${Math.round(avgBulletRes)}% bullet resist. This cuts through their armor.`);
   }
   if (avgSpiritRes !== null && Number.isFinite(avgSpiritRes) && avgSpiritRes >= 30
     && (TEAM_SPIRIT_SHRED_IDS.has(item.id) || SELF_SPIRIT_PIERCE_IDS.has(item.id))) {
-    points += 0.75;
-    reasons.push(`Enemies average ${Math.round(avgSpiritRes)}% spirit resist; this cuts through it.`);
+    add('spiritPierce', 0.75, `Enemies average ${Math.round(avgSpiritRes)}% spirit resist. This cuts through it.`);
   }
 
   // Allied item awareness: avoid stacking redundant anti-heal and boost team-wide resist shred (not wearer-only pierce).
   if (!contextScored && allyAntiHeal >= 2 && tags.has('anti-heal')) {
-    points -= 0.6;
-    reasons.push(`Your team already carries ${allyAntiHeal} anti-heal items.`);
+    add('overlap', -0.6, `Your team already carries ${allyAntiHeal} anti-heal items.`);
   }
   if (!contextScored && allyWeapon >= 4 && allyWeapon >= allySpirit * 1.5 && TEAM_BULLET_SHRED_IDS.has(item.id)) {
-    points += 0.45;
-    reasons.push(`Amplifies your team's gun damage (${allyWeapon} ally weapon items).`);
+    add('weaponShred', 0.45, `Amplifies your team's gun damage (${allyWeapon} ally weapon items).`);
   }
   if (!contextScored && allySpirit >= 4 && allySpirit >= allyWeapon * 1.5 && TEAM_SPIRIT_SHRED_IDS.has(item.id)) {
-    points += 0.45;
-    reasons.push(`Amplifies your team's spirit damage (${allySpirit} ally spirit items).`);
+    add('spiritShred', 0.45, `Amplifies your team's spirit damage (${allySpirit} ally spirit items).`);
   }
 
   return { points, reasons };
@@ -715,7 +802,34 @@ function bonusValue(offer: ScreenOffer, items: Map<string, CatalogItem>, mechani
     reasons.push(unread === 1 ? 'Bonus! card: it also gives a free lower-tier item.' : 'Also gives two lower-tier items.');
   }
   if (absorbed.length) reasons.push(`Upgrades your ${quantityNames(absorbed.map(entry => entry.name))}, which it absorbs.`);
-  return { points: roundPoints(points), reasons, edges };
+  return { points: roundPoints(points), reasons, edges, unread };
+}
+
+/**
+ * Score a single missing slot against every lower-tier catalog item, plain and Enhanced.
+ * With two slots their order can change both pair terms. Bound both with the synergy cap
+ * instead of evaluating every ordered pair on the HUD thread. Return changes from the
+ * estimated score, allowing for rounding of the bonus and the overall card score.
+ */
+function bonusRange(offer: ScreenOffer, bonus: ReturnType<typeof bonusValue>, items: Map<string, CatalogItem>,
+  mechanics: BonusMechanics, builds: BuildSummary, ownedIds: string[]) {
+  const mainTier = items.get(offer.itemId)?.tier;
+  const slots = bonus.unread + bonus.edges.length;
+  const alongside = [...ownedIds.filter(id => !offer.absorbsIds?.includes(id)), offer.itemId];
+  let low = Infinity, high = -Infinity;
+  for (const item of items.values()) {
+    if (!mainTier || !item.tier || item.tier >= mainTier) continue;
+    const base = BONUS_ITEM_POINTS + tierPoints(item);
+    const fit = mechanics.known(item) + buildFit(item, builds).points;
+    const synergy = slots === 1 ? ownedSynergy(item.id, alongside).points : null;
+    const enhanced = enhancedPoints(item.id);
+    low = Math.min(low, base + Math.max(0, fit + (synergy ?? -SYNERGY_CAP) + Math.min(0, enhanced)));
+    high = Math.max(high, base + Math.max(0, fit + (synergy ?? SYNERGY_CAP) + Math.max(0, enhanced)));
+  }
+  if (low > high || offer.bonusIds?.some(id => (items.get(id)?.tier ?? Infinity) >= (mainTier ?? 0))) {
+    return { floor: -Infinity, ceiling: Infinity };
+  }
+  return { floor: slots * low - bonus.points - 0.02, ceiling: slots * high - bonus.points + 0.02 };
 }
 /**
  * Weight of the offer-only mechanics/hero-direction heuristic next to measured Street Brawl data, used
@@ -764,7 +878,7 @@ type Pools = (tier: number) => PoolCard[] | null;
  */
 function draftPools(heroId: string, enemyHeroIds: readonly string[], owned: ReadonlySet<string>,
   builds: BuildSummary, items: Map<string, CatalogItem>, mechanics: BonusMechanics,
-  eligible?: (itemId: string) => boolean): Pools {
+  priorityOf: (id: string) => number, eligible?: (itemId: string) => boolean): Pools {
   const ownedList = [...owned];
   const enhancedRate = enhancedOfferRate();
   const extra = (itemId: string) => {
@@ -774,7 +888,7 @@ function draftPools(heroId: string, enemyHeroIds: readonly string[], owned: Read
     // Its free item's identity is unknown: the average item of the absorbed tier, as for an unread bonus on screen.
     const bonusTier = absorbed.length ? Math.min(...absorbed) : null;
     const bonus = bonusTier !== null ? BONUS_ITEM_POINTS + tierPoints({ tier: bonusTier } as CatalogItem) + mechanics.expected(bonusTier) : 0;
-    return (item ? buildFit(item, builds).points : 0) + bonus + enhancedRate * enhancedPoints(itemId);
+    return (item ? buildFit(item, builds).points + priorityOf(itemId) : 0) + bonus + enhancedRate * enhancedPoints(itemId);
   };
   const cache = new Map<number, PoolCard[] | null>();
   return tier => {
@@ -794,7 +908,7 @@ interface RerollInput {
  * rerolls (rerollPlan), is worth more than taking the card on screen and keeping the rerolls.
  * Every reroll counts, including the Random Hero bonus reroll.
  */
-function rerollDecision(input: RerollInput): { suggest: boolean; reason: string } {
+function rerollDecision(input: RerollInput): { suggest: boolean; reason: string; chance?: number } {
   if (input.rerolls === 0) return { suggest: false, reason: 'No rerolls left — take the best card.' };
   const count = input.rerolls !== null && Number.isSafeInteger(input.rerolls) && input.rerolls > 0 ? input.rerolls : null;
   const budget = count === null ? '' : `${count} reroll${count === 1 ? '' : 's'} left.`;
@@ -804,6 +918,7 @@ function rerollDecision(input: RerollInput): { suggest: boolean; reason: string 
   const current = input.pools(input.tier);
   if (!current) return quiet;
   const currentBest = bestOfThree(current);
+  const chance = improvementChance(currentBest, input.currentValue);
   // A later choice whose pool cannot be valued is treated like this one.
   const stages: BestOfThree[] = remainingChoiceTiers(input.round, input.choice, input.tier).map((tier, index) => {
     if (index === 0) return currentBest;
@@ -815,29 +930,30 @@ function rerollDecision(input: RerollInput): { suggest: boolean; reason: string 
   const prefix = budget ? `${budget} ` : '';
   const last = stages.length === 1;
   if (plan.reroll) {
-    return { suggest: true, reason: `${prefix}Weak draft for ${input.heroName ?? 'your hero'}: a fresh tier ${ROMAN[input.tier] ?? input.tier} draft is worth more than these cards. `
+    return { suggest: true, chance, reason: `${prefix}Weak draft for ${input.heroName ?? 'your hero'}: a fresh tier ${ROMAN[input.tier] ?? input.tier} draft is worth more than these cards. `
       + (last ? 'Reroll — it expires after this choice.' : 'Reroll (lost at round end).') };
   }
-  return { suggest: false, reason: `${prefix}${last ? 'Solid draft — no reroll needed.' : `Solid draft — keep your reroll${(count ?? 1) > 1 ? 's' : ''}.`}` };
+  return { suggest: false, chance, reason: `${prefix}${last ? 'Solid draft — no reroll needed.' : `Solid draft — keep your reroll${(count ?? 1) > 1 ? 's' : ''}.`}` };
 }
 /** The draft on screen when last evaluated, and what was owned before any of its cards was taken. */
-let draftMemory: { key: string; owned: readonly string[]; offers: ScreenOffer[] } | null = null;
+interface DraftSnapshot { offers: ScreenOffer[]; ownedItemIds: readonly string[]; buildPlan?: ScreenOfferContext['buildPlan'] }
+let draftMemory: (DraftSnapshot & { key: string }) | null = null;
 /**
  * A draft never offers an owned item, so an offered card that becomes owned while the same
  * cards are on screen was just taken. From then on the draft is evaluated as it was before the
  * pick (ownership and card details), so the advice does not jump to another card. A card that is
  * already owned when the draft is first seen stays a likely misread.
  */
-function stableDraft(offers: ScreenOffer[], context: ScreenOfferContext): { offers: ScreenOffer[]; ownedItemIds: readonly string[] } {
+function stableDraft(offers: ScreenOffer[], context: ScreenOfferContext): DraftSnapshot {
   const owned = context.ownedItemIds ?? [];
   // Not keyed by round: the round can be inferred or corrected in the middle of a draft, after a pick.
   const key = JSON.stringify([context.heroId, offers.map(offer => `${offer.position}:${offer.itemId}:${offer.rare ? 1 : 0}`).sort()]);
   const memory = draftMemory?.key === key ? draftMemory : null;
-  if (memory && offers.some(offer => !!offer.itemId && owned.includes(offer.itemId) && !memory.owned.includes(offer.itemId))) {
-    return { offers: memory.offers, ownedItemIds: memory.owned };
+  if (memory && offers.some(offer => !!offer.itemId && owned.includes(offer.itemId) && !memory.ownedItemIds.includes(offer.itemId))) {
+    return memory;
   }
-  draftMemory = { key, owned: [...owned], offers };
-  return { offers, ownedItemIds: owned };
+  draftMemory = { key, ownedItemIds: [...owned], offers, buildPlan: context.buildPlan };
+  return draftMemory;
 }
 /** Forget the remembered draft (tests). */
 export function resetDraftMemory(): void { draftMemory = null; }

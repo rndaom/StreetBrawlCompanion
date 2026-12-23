@@ -1,4 +1,4 @@
-import { execFile } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -438,13 +438,13 @@ describe('Windows launch auto-updater (scripts/sbc-launch.ps1)', () => {
     const formatGuardIdx = ps1.search(/if\s*\(\s*\$remoteSha\s+-notmatch\s+'\^\[0-9a-fA-F\]\{64\}\\z'\s*\)/);
     expect(formatGuardIdx).toBeGreaterThan(-1);
 
-    const hashIdx = ps1.indexOf('Get-FileHash -Path $tmpVpk -Algorithm SHA256');
+    const hashIdx = ps1.indexOf('Get-FileHash -LiteralPath $tmpVpk -Algorithm SHA256');
     expect(hashIdx).toBeGreaterThan(formatGuardIdx);
 
     const mismatchIdx = ps1.indexOf('$gotSha -ne $remoteSha.ToLowerInvariant()');
     expect(mismatchIdx).toBeGreaterThan(hashIdx);
 
-    const installIdx = ps1.indexOf('Move-Item -Force -Path $tmpVpk -Destination $dstVpk');
+    const installIdx = ps1.indexOf('Move-Item -Force -LiteralPath $tmpVpk -Destination $dstVpk');
     expect(installIdx).toBeGreaterThan(mismatchIdx);
 
     const guardBlock = ps1.slice(formatGuardIdx, hashIdx);
@@ -453,4 +453,54 @@ describe('Windows launch auto-updater (scripts/sbc-launch.ps1)', () => {
     const mismatchBlock = ps1.slice(mismatchIdx, installIdx);
     expect(mismatchBlock).toContain('exit 0');
   });
+
+  const pwsh = process.env.SBC_TEST_PWSH ?? 'pwsh';
+  const hasPwsh = spawnSync(pwsh, ['-NoProfile', '-Command', 'exit 0']).status === 0;
+
+  it.skipIf(!hasPwsh)('updates the mod, and gives up on a stalled download without touching it', async () => {
+    const oldMod = makeModVpk('0.9.5', '6913');
+    const newMod = makeModVpk('0.9.6', '6950');
+    let stall = true;
+    const server = http.createServer((req, res) => {
+      if (req.url?.startsWith('/version.json')) {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({
+          version: '0.9.6', clientVersion: '6950', downloadUrl: `${baseUrl}/mod.vpk`,
+          sha256: crypto.createHash('sha256').update(newMod).digest('hex'),
+        }));
+      } else if (stall) {
+        res.writeHead(200, { 'Content-Length': newMod.length });
+        res.write(newMod.subarray(0, 32));
+      } else res.end(newMod);
+    });
+    await new Promise<void>(resolve => { server.listen(0, '127.0.0.1', () => resolve()); });
+    const baseUrl = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+    // Brackets are wildcards to PowerShell unless paths are passed literally.
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sbc-updater-[test]-'));
+    try {
+      const addons = path.join(root, 'game', 'citadel', 'addons');
+      fs.mkdirSync(addons, { recursive: true });
+      fs.writeFileSync(path.join(root, 'game', 'citadel', 'pak01_dir.vpk'), makeForeignVpk('stock'));
+      fs.writeFileSync(path.join(root, 'game', 'citadel', 'gameinfo.gi'), STOCK_GAMEINFO_CRLF);
+      const installed = path.join(addons, 'pak01_dir.vpk');
+      fs.writeFileSync(installed, oldMod);
+      const run = () => execFileAsync(pwsh, ['-NoProfile', '-File', ps1Path, '-GameDir', root, '-ManifestUrl', `${baseUrl}/version.json`], {
+        env: { ...process.env, SBC_STATE_DIR: path.join(root, 'state'), SBC_ALLOW_LOCALHOST: '1', SBC_ALLOW_SMALL_VPK: '1', SBC_DOWNLOAD_TIMEOUT: '2' },
+        timeout: 20_000,
+      });
+
+      await run();
+      expect(fs.readFileSync(installed).equals(oldMod)).toBe(true);
+      expect(fs.readdirSync(addons)).toEqual(['pak01_dir.vpk']);
+
+      stall = false;
+      await run();
+      expect(fs.readFileSync(installed).equals(newMod)).toBe(true);
+      expect(fs.readFileSync(path.join(root, 'game', 'citadel', 'gameinfo.gi'), 'utf8')).toMatch(/Game\t+citadel\/addons\r\n/);
+    } finally {
+      server.closeAllConnections();
+      await new Promise<void>(resolve => { server.close(() => resolve()); });
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  }, 45_000);
 });

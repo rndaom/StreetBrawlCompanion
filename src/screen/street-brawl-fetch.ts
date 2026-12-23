@@ -40,7 +40,7 @@ const MIN_ORDER_MATCHES = 10;
 const PRIOR_BOUNDS = [100, 20_000] as const;
 const REQUEST_TIMEOUT_MS = 30_000;
 
-interface ApiItem { id: number; class_name: string; name: string; type: string; shopable?: boolean; disabled?: boolean; item_tier: number; item_slot_type: string; is_active_item?: boolean }
+interface ApiItem { id: number; class_name: string; name: string; type: string; shopable?: boolean; disabled?: boolean; item_tier: number; item_slot_type: string; is_active_item?: boolean; shop_image?: string }
 interface ApiHero { id: number; class_name: string; name: string; hero_type?: string; gun_tag?: string; player_selectable?: boolean; item_draft_bucketing?: Record<string, { bucket?: string }> }
 interface ItemRow { item_id: number; bucket?: number; wins: number; matches: number }
 interface OrderRow { abilities: number[]; wins: number; matches: number }
@@ -127,7 +127,7 @@ export async function fetchStreetBrawlData(abilitySlots: ReadonlyMap<string, num
     optional<PairRow>(`/v1/analytics/item-permutation-stats?${mode()}&comb_size=2&min_matches=${MIN_PAIR_GAMES}`),
   ]);
   const heroes = allHeroes.filter(hero => hero.player_selectable !== false);
-  const draftable = items.filter(item => item.type === 'upgrade' && item.shopable && !item.disabled);
+  const draftable = items.filter(item => item.type === 'upgrade' && item.shopable && !item.disabled && !/\/items\/seasonal\//.test(item.shop_image ?? ''));
   const byId = new Map(draftable.map(item => [item.id, item]));
   const usableRows = (rows: ItemRow[]) => list<ItemRow>(rows).filter(row => byId.has(row.item_id) && row.matches > 0);
   const baseOf = (rows: ItemRow[]) => {

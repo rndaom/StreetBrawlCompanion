@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { abilityAdvice, absorbedNames, advise, DEFAULT_MOD_SETTINGS, normalizeModSettings, resetMatch, resolveItem } from '../src/mod/core';
+import { abilityAdvice, absorbedNames, advise, adviseBroker, DEFAULT_MOD_SETTINGS, normalizeModSettings, resetMatch, resolveItem } from '../src/mod/core';
+import { BROKER_ITEMS } from '../src/mod/broker';
 import { CONTEXT_CATALOG } from '../src/shared/context-catalog';
 import { imbueTarget, isImbueItem } from '../src/screen/imbue-advice';
 import { APP_CATALOG } from '../src/app/catalog';
@@ -39,6 +40,41 @@ describe('mod pick advice', () => {
     const advice = advise({ ...draft, cards: [{ name: 'Not A Real Item' }, { name: 'Heroic Aura' }, { name: 'Enduring Speed' }] });
     expect(advice.cards[0]).toMatchObject({ position: 0, name: 'Not A Real Item', known: false, edge: null });
     expect([1, 2]).toContain(advice.pick);
+  });
+
+  it('resolves holiday items by name, id, number and icon, the offered one first', () => {
+    for (const item of BROKER_ITEMS.filter(entry => entry.offered)) {
+      const icon = `s2r://panorama/images/items/seasonal/christmas/${item.imageUrl.split('/').at(-1)!.replace('.png', '_psd.vtex')}`;
+      for (const raw of [item.name, item.id, item.numericId, Number(item.numericId), icon]) {
+        expect(resolveItem(raw)).toEqual({ id: item.id, name: item.name, category: item.category, icon, broker: true });
+      }
+    }
+    for (const item of APP_CATALOG.items) expect(resolveItem(item.name)).not.toHaveProperty('broker');
+  });
+
+  it('keeps holiday items out of normal advice', () => {
+    resetMatch();
+    const plain = advise(draft);
+    resetMatch();
+    const names = BROKER_ITEMS.filter(item => item.offered).slice(0, 5).map(item => item.name);
+    expect(advise({ ...draft, ownedItemNames: names, enemyItemNames: names, allyItemNames: names })).toEqual(plain);
+    expect(plain).not.toHaveProperty('broker');
+    const bonus = advise({ ...draft, cards: [{ name: 'Quicksilver Reload', rare: true, bonusNames: [names[0]!] }, ...draft.cards.slice(1)] });
+    expect(bonus.cards[0]!.bonuses.map(item => item?.name)).not.toContain(names[0]);
+    const card = advise({ ...draft, cards: [{ name: names[0]! }, ...draft.cards.slice(1)] });
+    expect(card.cards[0]).toMatchObject({ known: false, edge: null, main: null });
+  });
+
+  it('accepts five active slots, and a Broker offer changes nothing the next draft remembers', () => {
+    resetMatch();
+    const held = { ...draft, holdPick: true };
+    advise(held);
+    const next = advise({ ...held, maxActiveItems: 5 });
+    resetMatch();
+    advise(held);
+    const broker = adviseBroker({ cards: [{ name: 'Jolly Old Elf' }, { name: 'Warm Mittens' }], heroId: Number(heroNumber('Haze')), maxActiveItems: 5 });
+    expect(broker).toMatchObject({ broker: true, hero: 'Haze', reroll: false, rerollChance: null, unknownOwned: [] });
+    expect(advise({ ...held, maxActiveItems: 5 })).toEqual(next);
   });
 
   it('works without a hero, enemies or items, and with no cards', () => {

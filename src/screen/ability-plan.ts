@@ -82,7 +82,10 @@ function chooseStep(steps: Map<number, Step>, open: (slot: number) => boolean) {
   const best = candidates.filter(entry => entry.step.matches >= MIN_STEP_GAMES).sort((a, b) => b.smoothed - a.smoothed || a.candidate - b.candidate)[0];
   // A less common step must win clearly; a fraction of a point is noise and read as "71% beats 71%".
   const chosen = best && best.smoothed - popular.smoothed >= TIE_MARGIN ? best : popular;
-  return { chosen, popular };
+  // Only well-sampled alternatives within one smoothed point may break a build tie.
+  const peers = candidates.reduce((mask, c) => c.step.matches >= MIN_STEP_GAMES && c.smoothed >= chosen.smoothed - TIE_MARGIN
+    ? mask | (1 << c.candidate) : mask, 0);
+  return { chosen, popular, peers };
 }
 
 const planCache = new WeakMap<object, Map<string, AbilityPlan | null>>();
@@ -90,7 +93,7 @@ const PLAN_CACHE_SIZE = 128;
 
 export interface PrecomputedAbilityState {
   /** Map from 4-digit rank string "r0r1r2r3" -> chosen step summary (exact match to chooseStep). */
-  states: Record<string, { slot: number; wins: number; matches: number; popSlot?: number; popWins?: number; popMatches?: number }>;
+  states: Record<string, { peers?: number; slot: number; wins: number; matches: number; popSlot?: number; popWins?: number; popMatches?: number }>;
   /** 12-element flat array [slot * 3 + (tier - 1)] of weighted mean upgrade index (99 when unseen). */
   usualPos: number[];
   /** Whether the hero had any underlying abilityOrders rows. */
@@ -130,14 +133,21 @@ export function precomputeAbilityTable(rows: readonly OrderRow[]): PrecomputedAb
     const ranks = [stateKey.charCodeAt(0) - 48, stateKey.charCodeAt(1) - 48, stateKey.charCodeAt(2) - 48, stateKey.charCodeAt(3) - 48];
     const picked = chooseStep(map, candidate => ranks[candidate]! < 3);
     if (!picked) continue;
-    const { chosen, popular } = picked;
+    const { chosen, popular, peers } = picked;
     states[stateKey] = chosen === popular
-      ? { slot: chosen.candidate, wins: chosen.step.wins, matches: chosen.step.matches }
-      : { slot: chosen.candidate, wins: chosen.step.wins, matches: chosen.step.matches,
+      ? { peers, slot: chosen.candidate, wins: chosen.step.wins, matches: chosen.step.matches }
+      : { peers, slot: chosen.candidate, wins: chosen.step.wins, matches: chosen.step.matches,
           popSlot: popular.candidate, popWins: popular.step.wins, popMatches: popular.step.matches };
   }
   const usualPos = pos.map((sum, idx) => wt[idx]! > 0 ? Math.round((sum / wt[idx]!) * 1000) / 1000 : 99);
   return { states, usualPos, hasData: rows.length > 0 };
+}
+
+/** Same eligibility as the packed game table when replaying the full data in Node. */
+export function buildPeers(heroId: string, ranks: number[]): number {
+  const hero = streetBrawlData().heroes[heroId] as { abilityTable?: PrecomputedAbilityState; abilityOrders?: OrderRow[] } | undefined;
+  if (hero?.abilityTable) return hero.abilityTable.states[ranks.join('')]?.peers ?? 0;
+  return chooseStep(nextSteps(hero?.abilityOrders ?? [], ranks), slot => ranks[slot]! < 3)?.peers ?? 0;
 }
 
 function usualFromPos(usualPos: readonly number[], ranks: readonly number[]): number {

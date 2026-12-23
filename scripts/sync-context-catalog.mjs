@@ -10,7 +10,7 @@ import { verifyStaticContextGlyphs } from './sync-context-glyphs.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUTPUT = 'data/context-catalog.json';
 const PINNED_NAMES = ['steam-info', 'items', 'heroes', 'generic-data'];
-const AUX_COMMIT = 'f01138fa6ce761352d3e3cc76661d6b9731602ad';
+const AUX_COMMIT = '03a825eb5ac38751e6a3d45fc8d0f2313a48b724';
 const AUX_ARCHIVE = `context-sources/steamtracking-${AUX_COMMIT}`;
 function ensure(value, message) { if (!value) throw new Error(message); }
 export function contextHash(bytes) { return createHash('sha256').update(bytes).digest('hex'); }
@@ -138,7 +138,7 @@ const RESEARCH = [
 ];
 
 export function extractAbilityUnlockDefinitions(text) {
-  ensure(typeof text === 'string' && text.length <= 8 * 1024 * 1024, 'Invalid pinned ability source');
+  ensure(typeof text === 'string' && text.length <= 16 * 1024 * 1024, 'Invalid pinned ability source');
   const headers = [...text.matchAll(/^\t([a-zA-Z0-9_+.-]+)[ \t]*=[ \t]*\r?\n[ \t]*\{/gm)];
   const result = new Map();
   headers.forEach((match, index) => {

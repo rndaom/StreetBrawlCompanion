@@ -37,8 +37,11 @@
   var taken = [], hudSeen = [], takenHero = null, lastStage = 0, lastEnemySig = "";
   var candidate = null, shownNames = "", shownStage = "", sawDraftThisMatch = false;
   var heroFeedItems = {};     // heroId (string) -> string[] of exact resolved item names
+  var enemyCounts = {}, enemySnapshots = {};
   var lastApValue = 0, apStandingSince = 0;
   var imbueReminder = "", imbueUntil = 0;
+  // The holiday Broker's items and offers stay apart from everything the normal draft tracks.
+  var brokerOwned = [], brokerCandidate = "", brokerNames = "", brokerSeen = false;
 
   // Cached top-bar build summaries so 100ms draft polls don't re-walk 120 ModIcons when unchanged.
   var cachedSummaryAt = 0, cachedSummaryStage = "", cachedEnemySummary = null, cachedAllySummary = null;
@@ -141,7 +144,7 @@
   function settings() {
     if (typeof SbcStore !== "undefined" && SbcStore.get) return SbcStore.get(root);
     return {
-      enabled: true, maxActiveItems: 4, showReroll: true, reasonDetail: "full", showTeamItems: true,
+      enabled: true, maxActiveItems: 4, showReroll: true, reasonDetail: "full", showTeamItems: true, matchReview: false,
       tabAbilityGuide: true, apReminder: true, draftAbilityChart: false, dimOtherCards: true,
       animations: "full", uiScale: 100, debugProbe: false
     };
@@ -203,7 +206,8 @@
 
   /** True when we are in Street Brawl (never activate Street Brawl ability guides in normal 6v6 Deadlock!). */
   function isStreetBrawl(w, bar, side) {
-    if (gState.brawl || sawDraftThisMatch || isDraftActive()) return true;
+    // In Standard and Ranked the Broker's offer opens the same draft panel, so his draft alone proves nothing.
+    if (gState.brawl || sawDraftThisMatch || (isDraftActive() && !has(root, "christmas"))) return true;
     if (has(w, "gStreetBrawl") || has(w, "gamemode_streetbrawl")) return true;
     if (has(bar, "gStreetBrawl") || has(bar, "gamemode_streetbrawl") || has(root, "gStreetBrawl")) return true;
     // Reject obvious 6v6 matches (>4 players on either team) when no Street Brawl class is present.
@@ -227,14 +231,17 @@
   }
   // The stock bonus slots are Image panels. Never inspect an unflagged
   // slot: Panorama reuses the panel and can leave an old texture on it.
-  function bonusName(icon) {
+  function iconItemName(icon, resolve) {
     if (!ok(icon)) return "";
-    var name = resolveCatalogName(textOf(find(icon, "ItemName")));
-    try { name = name || resolveCatalogName(icon.src) || resolveCatalogName(icon.GetImage && icon.GetImage()); } catch (e) {}
-    var attrs = ["src", "ability_id", "item_id", "mod_name"];
+    resolve = resolve || resolveCatalogName;
+    var name = resolve(textOf(find(icon, "ItemName")) || textOf(find(icon, "ModName")));
+    // Only accept identifiers that resolve to one of the catalog's own items.
+    var attrs = ["item_id", "ability_id", "mod_name", "itemid", "abilityid", "mod_id", "src", "image"];
     for (var i = 0; !name && i < attrs.length; i++) {
-      try { name = resolveCatalogName(icon.GetAttributeString(attrs[i], "")); } catch (e) {}
+      try { name = resolve(icon[attrs[i]]); } catch (e) {}
+      if (!name) try { name = resolve(icon.GetAttributeString(attrs[i], "")); } catch (e) {}
     }
+    if (!name) try { name = resolve(icon.GetImage && icon.GetImage()); } catch (e) {}
     return name || "";
   }
   function card(p) {
@@ -242,11 +249,12 @@
     for (var n = 1; n <= 2; n++) {
       if (!has(p, "hasBonus" + n)) continue;
       var icon = find(p, "BonusItem" + n);
-      names.push(bonusName(icon));
+      names.push(iconItemName(icon));
       enhanced.push(has(icon, "isIconEnhanced"));
     }
+    var label = textOf(find(p, "ItemName"));
     return {
-      name: textOf(find(p, "ItemName")),
+      name: label && (resolveAnyName(label) || iconItemName(find(p, "Item"), resolveAnyName) || label),
       enhanced: has(p, "isEnhanced") || has(find(p, "Item"), "isIconEnhanced"),
       legendary: has(p, "isLegendary"),
       rare: has(p, "isRare"),
@@ -348,10 +356,22 @@
   }
 
   // ---- multi-source item tracking (self, allies, enemies) -----------------------------------------------------
+  function resolveHit(raw) {
+    if (!raw || (typeof raw !== "number" && typeof raw !== "string") || typeof SbcCore === "undefined" || !SbcCore.resolveItem) return null;
+    return SbcCore.resolveItem(raw);
+  }
+  /** A normal item's name; null for the Broker's holiday items. */
   function resolveCatalogName(raw) {
-    if (!raw || typeof SbcCore === "undefined" || !SbcCore.resolveItem) return null;
-    var hit = SbcCore.resolveItem(raw);
+    var hit = resolveHit(raw);
+    return hit && !hit.broker ? hit.name : null;
+  }
+  function resolveAnyName(raw) {
+    var hit = resolveHit(raw);
     return hit ? hit.name : null;
+  }
+  function isBrokerItem(name) {
+    var hit = resolveHit(name);
+    return !!(hit && hit.broker);
   }
 
   /** Record an item observed on a hero and prune any absorbed upgrade components. */
@@ -392,12 +412,11 @@
 
   /** Read a single #RecentPurchasesContainer row with async retries (mirrors CompLock hudpp_buys.js). */
   function ingestPurchaseRow(r, tries) {
-    if (isRetired() || !ok(r)) return false;
+    if (isRetired() || !ok(r) || has(windowRoot(), "GameStatePostGame")) return false;
     var nameEl = byClass(r, "recentModPurchaseName")[0];
     var itemName = textOf(nameEl);
     var seenVal = "";
     try { seenVal = r.GetAttributeString("SbcBuySeen", ""); } catch (e) {}
-    if (itemName && seenVal === itemName) return false;
     if (tries === 0 && r._sbcRetryActive) return false;
 
     var heroImg = find(r, "RecentPurchaseHeroImage");
@@ -409,14 +428,14 @@
     }
     if (itemName && hid > 0) {
       r._sbcRetryActive = false;
+      var purchase = hid + "|" + itemName;
+      if (seenVal === purchase) return false;
+      try { r.SetAttributeString("SbcBuySeen", purchase); } catch (e) {}
       var canonical = resolveCatalogName(itemName);
       if (canonical) {
-        try { r.SetAttributeString("SbcBuySeen", itemName); } catch (e) {}
         recordHeroItem(hid, canonical);
         return true;
       }
-      // Known hero & text, but item isn't in the Street Brawl catalog (e.g. seasonal item): mark seen once.
-      try { r.SetAttributeString("SbcBuySeen", itemName); } catch (e) {}
       return false;
     }
     if (tries < 3) {
@@ -475,7 +494,7 @@
         var nm = byClass(slot, "ability_name")[0];
         var abAttr = "";
         try { abAttr = slot.GetAttributeString("ability_id", ""); } catch (e) {}
-        var canonical = resolveCatalogName(textOf(nm)) || resolveCatalogName(abAttr) || resolveCatalogName(slot.id || "");
+        var canonical = resolveAnyName(textOf(nm)) || resolveAnyName(abAttr) || resolveAnyName(slot.id || "");
         if (canonical && out.indexOf(canonical) < 0) out.push(canonical);
         if (probe) probe.push(c + ":" + textOf(nm) + "|" + abAttr + "|" + (slot.id || "") + "|" + (slot.paneltype || "") + "=" + (canonical || "?"));
       }
@@ -488,16 +507,19 @@
   }
 
   /** Read revealed item category counts and live signed resists from a team's top-bar player panels. */
-  function summarizeTeamBuild(playerPanels) {
+  function summarizeTeamBuild(playerPanels, counts) {
     var weapon = 0, spirit = 0, vitality = 0;
     var bResSum = 0, bResN = 0, sResSum = 0, sResN = 0;
     for (var i = 0; i < playerPanels.length; i++) {
       var p = playerPanels[i];
+      var w = weapon, s = spirit, v = vitality;
       var mods = find(p, "PlayerModsContainer");
       if (ok(mods)) {
         var icons = byType(mods, "CitadelModIcon");
+        var brokerIcons = byType(find(mods, "mod_christmas_broker"), "CitadelModIcon");
         for (var j = 0; j < icons.length; j++) {
           var ic = icons[j];
+          if (brokerIcons.indexOf(ic) >= 0) continue;
           // Exact stock CSS contract (citadel_shop_mod_icon.vcss_c):
           //   .isHidden shows #ItemHidden ("?"), .hasAbility shows #ModIconImage, .isTier0/.unowned/.Locked are empty/locked.
           if (has(ic, "isHidden") || has(ic, "isTier0") || has(ic, "unowned") || has(ic, "Locked")) continue;
@@ -511,6 +533,7 @@
           else if (has(ic, "isArmor")) vitality++;
         }
       }
+      if (counts) counts[heroOf(p)] = { weaponItems: weapon - w, spiritItems: spirit - s, vitalityItems: vitality - v };
       var details = find(p, "PlayerStatDetails");
       if (ok(details)) {
         var br = find(details, "Stat_BulletResist");
@@ -538,6 +561,25 @@
       if (list) for (var j = 0; j < list.length; j++) out.push(list[j]);
     }
     return out;
+  }
+
+  // A new observation may be a previously hidden item. Compare the last draft
+  // of each round, never two polls or two rerolls of the same choice.
+  function enemySeats(heroIds, round) {
+    return heroIds.map(function (id) {
+      var names = (heroFeedItems[id] || []).slice();
+      var snapshot = enemySnapshots[id], counts = enemyCounts[id] || {};
+      if (round && (!snapshot || round > snapshot.round)) {
+        snapshot = enemySnapshots[id] = { round: round, prior: snapshot ? snapshot.current : null };
+      }
+      if (snapshot && round === snapshot.round) snapshot.current = names;
+      return {
+        heroId: id, itemNames: names,
+        newItems: snapshot && round === snapshot.round && snapshot.prior
+          ? names.filter(function (name) { return snapshot.prior.indexOf(name) < 0; }) : [],
+        weaponItems: counts.weaponItems || 0, spiritItems: counts.spiritItems || 0, vitalityItems: counts.vitalityItems || 0
+      };
+    });
   }
 
   function isHoveringPanel(p) {
@@ -625,6 +667,7 @@
   }
   function commitCandidate() {
     if (!candidate) return;
+    if (settings().enabled && typeof SbcCore !== "undefined" && SbcCore.recordChoice) SbcCore.recordChoice(root, candidate);
     [candidate.name].concat(candidate.bonusNames).forEach(function (name) {
       if (!name) return;
       taken = pruneAbsorbed(taken, name);
@@ -635,16 +678,30 @@
     if (settings().debugProbe) $.Msg(TAG + "took " + candidate.name + "; taken=[" + taken.join(", ") + "]");
     candidate = null;
   }
+  function commitBroker() {
+    addBrokerItem(brokerCandidate);
+    brokerCandidate = "";
+    brokerNames = "";
+  }
+  function addBrokerItem(name) {
+    if (!isBrokerItem(name)) return;
+    brokerSeen = true;
+    if (brokerOwned.indexOf(name) < 0) brokerOwned.push(name);
+  }
   function hasMatchState() {
-    if (taken.length || hudSeen.length || lastStage || sawDraftThisMatch || lastApValue > 0) return true;
+    if (brokerSeen || taken.length || hudSeen.length || lastStage || sawDraftThisMatch || lastApValue > 0) return true;
     for (var k in heroFeedItems) if (Object.prototype.hasOwnProperty.call(heroFeedItems, k)) return true;
     return false;
   }
   function resetMatchState(heroId, enemySig) {
     if (settings().debugProbe && hasMatchState()) $.Msg(TAG + "match state reset (hero " + heroId + ", enemies " + enemySig + ")");
+    if (typeof SbcCore !== "undefined" && SbcCore.finishReview) SbcCore.finishReview(root);
     taken = [];
     hudSeen = [];
     heroFeedItems = {};
+    enemyCounts = {};
+    enemySnapshots = {};
+    lastAdvice = null;
     sawDraftThisMatch = false;
     candidate = null;
     shownNames = "";
@@ -660,6 +717,10 @@
     cachedEnemySummary = null;
     cachedAllySummary = null;
     imbueUntil = 0;
+    brokerOwned = [];
+    brokerCandidate = "";
+    brokerNames = "";
+    brokerSeen = false;
     takenHero = heroId;
     lastEnemySig = enemySig;
     if (typeof SbcCore !== "undefined" && SbcCore.resetMatch) SbcCore.resetMatch();
@@ -854,7 +915,7 @@
     var ap = readAbilityPoints();
 
     // Always capture hovered item tooltips on Tab even if Tab Upgrade Highlight is disabled!
-    if (s.enabled && tabOpen && !inHideout(w)) {
+    if (s.enabled && tabOpen && !inHideout(w) && !has(w, "GameStatePostGame")) {
       var hoverSide = teams(bar);
       captureHoveredTooltip(hoverSide);
     }
@@ -906,7 +967,10 @@
       apStandingSince = 0;
     }
 
-    var abKey = [side.hero, ranks ? ranks.join(",") : "-", ap === null ? "-" : ap, tabOpen ? 1 : 0,
+    var confirmed = SbcCore.confirmedImbues ? SbcCore.confirmedImbues(root) : {};
+    var enemies = feedItemsForHeroes(side.enemies);
+    var abKey = [side.hero, taken, hudSeen, side.enemies, enemies, JSON.stringify(confirmed),
+      ranks ? ranks.join(",") : "-", ap === null ? "-" : ap, tabOpen ? 1 : 0,
       draftActive ? 1 : 0, interstitial ? 1 : 0, slots.length,
       s.tabAbilityGuide ? 1 : 0, s.apReminder ? 1 : 0, s.animations, s.uiScale].join("|");
     var nudgeExpired = apStandingSince > 0 && (now - apStandingSince) > AP_NUDGE_MS;
@@ -922,7 +986,9 @@
     }
     lastAbilityKey = abKey;
 
-    var plan = SbcCore.abilityAdvice(side.hero, ranks, ap);
+    var plan = SbcCore.abilityAdvice(side.hero, ranks, ap, {
+      ownedItemNames: taken.concat(hudSeen), enemyHeroIds: side.enemies, enemyItemNames: enemies, imbuedSlots: confirmed
+    });
     if (s.debugProbe && abKey !== lastLoggedAbilityKey && (tabOpen || (canShowNudgeNow && ap && ap > 0))) {
       lastLoggedAbilityKey = abKey;
       var pipsCount = 0;
@@ -974,8 +1040,9 @@
     if (showNudge && next.canAfford) {
       var chain = next.spendNow && next.spendNow.length > 1 ? formatSpendChain(next.spendNow) : null;
       // The game's own "HOLD TAB TO UPGRADE" banner sits right under this, so the reminder only names the upgrade.
+      var cost = chain ? next.spendNow.slice(0, 3).reduce(function (sum, step) { return sum + step.cost; }, 0) : next.cost;
       var msg = chain
-        ? ("SPEND " + ap + " AP: " + chain)
+        ? ("SPEND " + cost + " AP · " + chain)
         : ("UPGRADE " + next.name.toUpperCase() + " " + ROMAN[next.tier] + " (" + next.cost + " AP)");
       setApNudge(true, msg, true, s.uiScale);
     } else if (showNudge && saving && (now - apStandingSince) < 4000) {
@@ -987,15 +1054,12 @@
 
   // ---- everyone's items under the top bar during the draft ---------------------------------------------------
   // The player panels load their own style sheets, so sbc.css cannot reach them: these are inline styles.
-  // ClearPropertyFromCode hands each one back to the game's CSS afterwards; "= null" is ignored by the game
-  // and left the Tab scoreboard showing only items.
-  function nativeStyleName(prop) {
-    var name = prop.replace(/[A-Z]/g, function (c) { return "-" + c.toLowerCase(); });
-    return /^margin-/.test(name) ? "margin" : name;
-  }
   function setBarStyle(p, prop, val) {
     if (!ok(p)) return;
-    try { p.style[prop] = val; barStyled.push([p, nativeStyleName(prop)]); } catch (e) {}
+    try {
+      p.style[prop] = val;
+      barStyled.push([p, prop.replace(/[A-Z]/g, function (c) { return "-" + c.toLowerCase(); })]);
+    } catch (e) {}
   }
   function clearBarStyles() {
     for (var i = 0; i < barStyled.length; i++) {
@@ -1009,15 +1073,11 @@
     var nw = find(p, "PlayerNameNWContainer");
     var mods = find(p, "PlayerModsContainer");
     if (!ok(nw) || !ok(mods) || typeof p.ClearPropertyFromCode !== "function") return false;
-    setBarStyle(byClass(nw, "PlayerInfoContainer")[0], "visibility", "collapse");
-    setBarStyle(find(nw, "PlayerStatDetails"), "visibility", "collapse");
-    setBarStyle(find(nw, "PlayerAbilitiesContainer"), "visibility", "collapse");
-    setBarStyle(p, "height", "340px");
-    setBarStyle(nw, "visibility", "visible");
+    // PlayerInfoContainer reserves 94px for the portrait. Leave it and the ability
+    // rows in the native flow even if Tab opens before the next draft poll.
     setBarStyle(nw, "opacity", "1");
     setBarStyle(nw, "height", "fit-children");
     setBarStyle(nw, "worldBlur", "none");
-    setBarStyle(mods, "marginTop", "140px");
     setBarStyle(mods, "uiScale", "72%");
     return true;
   }
@@ -1081,6 +1141,7 @@
 
   function applyVisualSettings(s) {
     flag(root, "SbcDisabled", !s.enabled);
+    flag(root, "SbcLarge", s.uiScale > 100);
     flag(root, "SbcAnimReduced", s.animations === "reduced");
     flag(root, "SbcAnimOff", s.animations === "off");
     flag(root, "SbcDetailCompact", s.reasonDetail === "compact");
@@ -1140,7 +1201,7 @@
       c.bonuses.forEach(function (bonus, i) {
         var slot = c.position + "-" + i;
         if (bonus && !manualBonuses[slot]) return;
-        var label = (bonus ? "Change" : "Identify") + " bonus" + (c.bonuses.length > 1 ? " " + (i + 1) : "") + " · " + c.name;
+        var label = (bonus ? "Change" : advice.bonusImpact === "stable" ? "Optional" : "Identify") + " bonus" + (c.bonuses.length > 1 ? " " + (i + 1) : "") + " · " + c.name;
         bonusButton(box, label, function () { openPicker(c, slot, "weapon"); });
       });
     });
@@ -1197,9 +1258,13 @@
       });
     }
     item(c.main, "SbcDetailMain", null);
+    if (typeof c.edge === "number") {
+      label(box, "SbcPickScore", (advice.broker ? "Win rate vs tier average " : "Pick score ") + signed(c.edge) + (typeof c.percentile === "number"
+        ? " · Top " + Math.max(1, 100 - c.percentile) + "% in tier" : ""));
+    }
     if (c.main.effect.length <= 160 || !c.bonuses.length) label(box, "SbcDetailText", c.main.effect);
-    stats(c.main.stats, c.bonuses.length ? 6 : 10);
-    if (s.reasonDetail === "full") label(box, "SbcNote", c.main.result);
+    stats(c.main.stats, advice.broker && c.main.effect.length > 300 ? 4 : c.bonuses.length || advice.broker ? 6 : 10);
+    if (s.reasonDetail === "full" && c.main.result) label(box, "SbcNote", "Historical · " + c.main.result);
     if (c.absorbs.length) label(box, "SbcNote", "Replaces " + c.absorbs.join(", "));
     if (c.bonuses.length) {
       var rule = make("Panel", box, "SbcDetailRule");
@@ -1214,18 +1279,63 @@
     });
   }
 
-  function showCards(advice, opts, s) {
-    var wantReroll = !!(advice && advice.reroll && s.showReroll);
-    var closeCall = !!(advice && advice.closeCall && !wantReroll);
+  function draftCall(advice, s) {
+    var partial = (!advice.broker && advice.cards.length !== 3) || advice.cards.some(function (c) { return !c.known; });
+    var incomplete = partial || advice.decision === "incomplete";
+    var reroll = !!(s.showReroll && advice.reroll && !incomplete);
+    var lean = advice.decision === "lean" || advice.closeCall;
+    var conditional = advice.decision === "situational";
+    var name = advice.pick === null ? "" : advice.cards[advice.pick].name;
+    var confidence = advice.confidence && advice.confidence !== "unknown" ? advice.confidence + " confidence" : "";
+    var alternative = advice.cards[advice.alternativePosition];
+    var detail = s.reasonDetail !== "pick";
+    var alt = reroll ? "Or take " + name : partial ? "Incomplete draft" : detail ? confidence : "";
+    var reason = advice.decisiveReason || advice.reasons[0] || "";
+    var lead = reason, rows = [], chance = "";
+    if (s.showReroll && !incomplete && typeof advice.rerollChance === "number") {
+      var pct = Math.round(advice.rerollChance * 100);
+      chance = "Estimated " + (pct === 0 ? "<1" : pct === 100 ? ">99" : pct) + "% chance of a stronger card in one re-roll.";
+    }
+    if (advice.caveat) rows.push([advice.bonusImpact === "stable" ? "SbcInfo" : "SbcWarn", advice.caveat]);
+    if (reroll) {
+      lead = chance || rerollLine(advice.rerollReason);
+      if (chance && /expires after this choice/i.test(advice.rerollReason)) lead += " Last choice this round.";
+      if (advice.rerollTargets.length) rows.push(["SbcInfo", "Look for " + advice.rerollTargets.join(", ")]);
+      if (reason) rows.push(["", name + " · " + reason]);
+    } else if (detail && alternative && !partial && (s.reasonDetail === "full" || lean || conditional)) {
+      alt += (alt ? " · " : "") + "Or " + alternative.name;
+    }
+    if (s.reasonDetail === "full" && advice.buildPlan) {
+      var plan = advice.buildPlan;
+      var change = plan.threats.find(function (t) { return t.indexOf(" now shows ") > 0; });
+      var tip = change || plan.threats[0] || (plan.needs[0] ? "Look for " + plan.needs[0].toLowerCase() + "." : "");
+      var repeated = tip.match(/healing or lifesteal items|spirit items|weapon items|% (?:bullet|spirit) resist/i);
+      if (tip && tip !== lead && (!repeated || lead.indexOf(repeated[0]) < 0)) rows.push([change ? "SbcInfo SbcNewItem" : "SbcInfo", tip]);
+      if (!reroll && chance) rows.push(["SbcInfo", "Keep this pick. " + chance]);
+    }
+    if (!reroll) advice.reasons.forEach(function (t) {
+      if (/^Wins \d+%/.test(t) && / won \d+% of games with /.test(lead)) return;
+      if (t !== lead && !/^Close call:|^Imbue it on /i.test(t)) rows.push(["", t]);
+    });
+    return {
+      reroll: reroll, tentative: incomplete || lean || conditional || advice.pick === null,
+      badge: incomplete ? "Check" : reroll ? "Best here" : conditional ? "Situational" : lean ? "Lean" : "Best pick",
+      title: reroll ? "Re-roll" : name || (advice.broker ? advice.title : "Check cards"),
+      alt: alt.charAt(0).toUpperCase() + alt.slice(1), lead: detail ? brief(lead, 110) : "",
+      rows: rows.slice(0, !detail ? 0 : s.reasonDetail === "compact" ? 1 : 2)
+    };
+  }
+
+  function showCards(advice, opts, s, call) {
     for (var i = 0; i < opts.length; i++) {
       var p = opts[i];
       var c = advice ? advice.cards[i] : null;
       var edge = c && typeof c.edge === "number" ? c.edge : null;
       var best = !!advice && advice.pick === i;
       flag(p, "SbcBest", best);
-      flag(p, "SbcCloseCall", best && closeCall);
+      flag(p, "SbcCloseCall", best && call.tentative);
       flag(p, "SbcOther", !!c && !best);
-      flag(p, "SbcDim", s.dimOtherCards && !!c && !best && !wantReroll);
+      flag(p, "SbcDim", s.dimOtherCards && !!c && c.known && !best && !call.tentative && !call.reroll);
       flag(p, "SbcPos", edge !== null && edge >= 0.05);
       flag(p, "SbcNeg", edge !== null && edge <= -0.05);
       flag(p, "SbcAnimOff", s.animations === "off");
@@ -1248,48 +1358,30 @@
         flag(find(p, id), "SbcEmpty", !visible);
         flag(find(p, id), "SbcNoteImbue", !!(b && b.imbue));
       }
-      setText(p, "SbcBadgeText", wantReroll ? "Best here" : closeCall ? "Lean" : "Best pick");
+      setText(p, "SbcBadgeText", best ? call.badge : "");
       setText(p, "SbcBadgeEdge", !c ? "" : edge !== null ? signed(edge) : c.known ? "" : "?");
     }
   }
 
-  function showBanner(advice, s) {
-    var wantReroll = !!(advice.reroll && s.showReroll);
-    var name = advice.pick === null ? "" : advice.cards[advice.pick].name;
-    setText(root, "SbcItem", wantReroll ? "Re-roll" : name);
-    var alt = wantReroll && name ? "or take " + name : "";
-    setText(root, "SbcAlt", alt);
-    flag(find(root, "SbcAlt"), "SbcEmpty", !alt);
-    var lead = wantReroll && advice.rerollReason ? rerollLine(advice.rerollReason) : (advice.reasons[0] || "");
-    setText(root, "SbcReason", s.reasonDetail === "pick" ? "" : brief(lead, 96));
-    flag(find(root, "SbcReason"), "SbcEmpty", s.reasonDetail === "pick" || !lead);
+  function showBanner(advice, call) {
+    setText(root, "SbcItem", call.title);
+    setText(root, "SbcAlt", call.alt);
+    flag(find(root, "SbcAlt"), "SbcEmpty", !call.alt);
+    setText(root, "SbcReason", call.lead);
+    flag(find(root, "SbcReason"), "SbcEmpty", !call.lead);
     for (var i = 0; i < CATEGORIES.length; i++) {
       flag(root, "SbcCat_" + CATEGORIES[i], advice.pickCategory === CATEGORIES[i]);
     }
-    flag(root, "SbcRerollOn", wantReroll);
+    flag(root, "SbcRerollOn", call.reroll);
     flag(root, "SbcSwapA", swapParity);
     flag(root, "SbcSwapB", !swapParity);
   }
 
-  function showWhy(advice, s) {
+  function showWhy(call) {
     var box = find(root, "SbcReasons");
     if (!box) return;
     empty(box);
-    if (s.reasonDetail === "pick") return;
-    var wantReroll = !!(advice.reroll && s.showReroll);
-    var rawReasons = advice.reasons.slice(wantReroll ? 0 : 1, 5).filter(function (t) {
-      return !(advice.imbue && /^Imbue it on /i.test(t));
-    });
-    var rows = [];
-    if (wantReroll && advice.rerollTargets && advice.rerollTargets.length) {
-      rows.push(["SbcInfo", "Reroll for: " + advice.rerollTargets.join(", ")]);
-    }
-    for (var i = 0; i < rawReasons.length; i++) rows.push(["", rawReasons[i]]);
-
-    if (!wantReroll && s.showReroll && advice.rerollReason) rows.push(["SbcInfo", advice.rerollReason]);
-    if (advice.caveat) rows.push(["SbcWarn", advice.caveat]);
-    var limit = s.reasonDetail === "compact" ? 1 : 2;
-    rows.slice(0, limit).forEach(function (r) {
+    call.rows.forEach(function (r) {
       var row = make("Panel", box, "SbcReasonRow" + (r[0] ? " " + r[0] : ""));
       make("Panel", row, "SbcBullet");
       make("Label", row, "SbcReasonText", brief(r[1], 120));
@@ -1340,14 +1432,16 @@
 
   function show(advice, opts, s) {
     applyVisualSettings(s);
-    showCards(advice, opts, s);
+    if (!s.enabled) advice = null;
+    var call = advice && draftCall(advice, s);
+    showCards(advice, opts, s, call);
     showBonusButtons(advice, s);
     flag(root, "SbcOn", !!advice && s.enabled);
     syncDraftUpdate();
     if (!advice || !s.enabled) return;
     try {
-      showBanner(advice, s);
-      showWhy(advice, s);
+      showBanner(advice, call);
+      showWhy(call);
       showAbilities(advice, s);
       showDetails(advice, opts, s);
     } catch (e) {
@@ -1370,13 +1464,8 @@
     return opts.length > 0;
   }
 
-  function readDraftInput(cards, side, bar, round, choice, s) {
-    var own = find(root, "DraftPanelContents") || root;
-    var rerollLbl = find(own, "ReRollCount");
-    var rerolls = ok(rerollLbl)
-      ? numberIn([rerollLbl], /(\d+)/)
-      : numberIn(labels(own, { CitadelItemDraftOption: 1 }), /(\d+)\s*re-?rolls?\s+remaining/i);
-    scanRecentPurchases();
+  /** Your items: picks tracked here, the HUD's item slots and the purchase feed, then the Broker's. */
+  function ownedNames(side) {
     // The HUD shows only some item slots at a time (a bonus item can leave it after the next pick), and Street
     // Brawl has no selling, so an item seen there stays owned for the match unless an upgrade absorbs it.
     // Because it stays, the HUD is trusted again only a moment after it stops following a teammate: the top bar
@@ -1385,6 +1474,7 @@
     if (hudFollowsOther(side) || Date.now() - hudOtherAt < HUD_SETTLE_MS) hudOwned = [];
     for (var h = 0; h < hudOwned.length; h++) {
       var seen = hudOwned[h];
+      if (isBrokerItem(seen)) { addBrokerItem(seen); continue; }
       if (hudSeen.indexOf(seen) >= 0 || taken.indexOf(seen) >= 0) continue;
       taken = pruneAbsorbed(taken, seen);
       hudSeen = pruneAbsorbed(hudSeen, seen);
@@ -1398,14 +1488,28 @@
     for (var j = 0; j < ownFeed.length; j++) {
       if (mergedOwned.indexOf(ownFeed[j]) < 0) mergedOwned.push(ownFeed[j]);
     }
+    return mergedOwned.concat(brokerOwned);
+  }
+  /** 5 with the Broker's extra active slot, unless you set a lower limit. */
+  function activeLimit(s) { return brokerSeen && s.maxActiveItems === 4 ? 5 : s.maxActiveItems; }
+
+  function readDraftInput(cards, side, bar, round, choice, s) {
+    var own = find(root, "DraftPanelContents") || root;
+    var rerollLbl = find(own, "ReRollCount");
+    var rerolls = ok(rerollLbl)
+      ? numberIn([rerollLbl], /(\d+)/)
+      : numberIn(labels(own, { CitadelItemDraftOption: 1 }), /(\d+)\s*re-?rolls?\s+remaining/i);
+    scanRecentPurchases();
+    var mergedOwned = ownedNames(side);
     var enemyItems = feedItemsForHeroes(side.enemies);
     var allyItems = feedItemsForHeroes(side.allies);
 
     // Throttle full 120-icon top-bar scans during a single draft choice to eliminate frame stutter.
-    var stageKey = (round || 0) + ":" + (choice || 0) + ":" + shownNames;
+    var stageKey = (round || 0) + ":" + (choice || 0) + ":" + shownNames + ":" + side.enemies.join(",");
     var now = Date.now();
     if (!cachedEnemySummary || stageKey !== cachedSummaryStage || (now - cachedSummaryAt) >= TEAM_SUMMARY_MS) {
-      cachedEnemySummary = summarizeTeamBuild(side.foes);
+      enemyCounts = {};
+      cachedEnemySummary = summarizeTeamBuild(side.foes, enemyCounts);
       cachedAllySummary = summarizeTeamBuild(side.friends);
       cachedSummaryStage = stageKey;
       cachedSummaryAt = now;
@@ -1415,8 +1519,10 @@
       cards: cards,
       heroId: side.hero,
       enemyHeroIds: side.enemies,
+      enemySeats: enemySeats(side.enemies, round),
       allyHeroIds: side.allies,
       ownedItemNames: mergedOwned,
+      imbuedSlots: typeof SbcCore !== "undefined" && SbcCore.confirmedImbues ? SbcCore.confirmedImbues(root) : {},
       enemyItemNames: enemyItems,
       allyItemNames: allyItems,
       enemyBuildSummary: cachedEnemySummary,
@@ -1427,14 +1533,94 @@
       round: round,
       choice: choice,
       rerolls: rerolls ? rerolls.value : null,
-      maxActiveItems: s.maxActiveItems,
+      maxActiveItems: activeLimit(s),
       holdPick: true
     };
+  }
+
+  function showImbueReminder(s) {
+    var remind = s.enabled && Date.now() < imbueUntil;
+    flag(find(root, "SbcImbue"), "SbcEmpty", !remind);
+    if (remind) setText(root, "SbcImbue", imbueReminder);
+  }
+
+  /** The Broker uses this same panel with the class "christmas". The class can lag behind the cards, so readable cards decide. */
+  function isBrokerDraft(cards) {
+    var broker = cards.some(function (c) { return isBrokerItem(c.name); });
+    return broker || (has(root, "christmas") && !cards.some(function (c) { return !!resolveCatalogName(c.name); }));
+  }
+
+  /** Standard and Ranked play 6v6 and show the Broker in this panel too; the results here are Street Brawl's. */
+  function isLargeMatch(side) { return side.enemies.length > 4 || side.allies.length > 3; }
+
+  /** A Broker offer: its hidden CountLabel is stale, and none of the normal draft's tracking, review or memory runs here. */
+  function evaluateBroker(opts, cards, s) {
+    var input, key;
+    if (typeof SbcCore === "undefined" || !SbcCore.adviseBroker) {
+      fail("The advice script did not load.");
+      return true;
+    }
+    try {
+      var bar = topBar(), side = teams(bar);
+      if (isLargeMatch(side)) {
+        lastKey = null;
+        closePicker();
+        markBar(bar, false);
+        flag(root, "SbcOn", false);
+        show(null, opts, s);
+        return true;
+      }
+      commitCandidate();
+      brokerSeen = true;
+      var names = cards.map(function (c) { return c.name; });
+      if (names.join("|") !== brokerNames) { commitBroker(); brokerNames = names.join("|"); }
+      opts.forEach(function (p, i) { if (has(p, "selected") || has(p, "Selected")) brokerCandidate = names[i]; });
+      closePicker();
+      showImbueReminder(s);
+      // The item columns under the top bar would cover his sign and description.
+      markBar(bar, false);
+      scanRecentPurchases();
+      input = {
+        cards: names.map(function (name) { return { name: name }; }),
+        heroId: side.hero,
+        ownedItemNames: ownedNames(side),
+        enemyHeroIds: side.enemies,
+        enemyItemNames: feedItemsForHeroes(side.enemies),
+        imbuedSlots: SbcCore.confirmedImbues ? SbcCore.confirmedImbues(root) : {},
+        draftAbilityChart: s.draftAbilityChart,
+        abilityRanks: s.draftAbilityChart ? readAbilityRanks(side.me) : null,
+        abilityPoints: s.draftAbilityChart ? readAbilityPoints() : null,
+        maxActiveItems: activeLimit(s)
+      };
+      key = "broker" + JSON.stringify({ input: input, ui: [s.enabled, s.reasonDetail, s.dimOtherCards, s.animations, s.uiScale] });
+    } catch (e) {
+      $.Msg(TAG + "Broker read failed: " + e);
+      return true;
+    }
+    if (key === lastKey) {
+      if (lastAdvice) showDetails(lastAdvice, opts, s);
+      return true;
+    }
+    lastKey = key;
+    swapParity = !swapParity;
+    try { lastAdvice = SbcCore.adviseBroker(input); } catch (e) { $.Msg(TAG + "Broker advice failed: " + e); fail("Advice failed (" + e + ")"); return true; }
+    if (s.debugProbe) $.Msg(TAG + "Broker offer " + JSON.stringify(input));
+    show(lastAdvice, opts, s);
+    return true;
   }
 
   function evaluateDraft() {
     if (isRetired()) return false;
     var s = settings();
+    var startedAt = s.debugProbe ? Date.now() : 0;
+    if (has(windowRoot(), "GameStatePostGame") || inHideout(windowRoot())) {
+      gState.draft = false;
+      markBar(null, false);
+      commitCandidate();
+      if (hasMatchState()) resetMatchState(null, "");
+      flag(root, "SbcOn", false);
+      return false;
+    }
     // Cards can outlive the draft. Release the scoreboard before any card read or early return.
     var showTopItems = gState.draft && s.enabled && s.showTeamItems;
     if (markedBar && (!showTopItems || scoreboardUp(markedBar, windowRoot()))) markBar(null, false);
@@ -1444,6 +1630,7 @@
     var closed = !opts.length || has(root, "Waiting") || has(root, "Finish") || has(root, "ShowLogo") || has(root, "NoDraftsAvailable");
     if (closed) {
       commitCandidate();
+      commitBroker();
       bonusStage = "";
       shownNames = "";
       markBar(markedBar, false);
@@ -1459,14 +1646,14 @@
       return true;
     }
     flag(root, "SbcWait", false);
+    if (isBrokerDraft(cards)) return evaluateBroker(opts, cards, s);
+    commitBroker();
 
     var input, key, side, w, bar;
     try {
       w = windowRoot();
       bar = topBar();
       side = teams(bar);
-      sawDraftThisMatch = true;
-
       var round = readRound(bar);
       // "CHOICE N OF M": M is 3, more when drafts from earlier rounds are still waiting.
       var countMatch = /(\d+)\s*of\s*(\d+)/i.exec(textOf(find(root, "CountLabel")));
@@ -1477,6 +1664,8 @@
 
       // ORDER MATTERS: detect new match & commit previous draft pick BEFORE reading/merging item lists!
       checkNewMatch(side.hero, side.enemies, round, pickNo);
+      var firstDraft = !sawDraftThisMatch;
+      sawDraftThisMatch = true;
       var stage = round + ":" + pickNo + "/" + pickOf;
       if (shownStage && stage !== shownStage && pickNo !== null) {
         commitCandidate();
@@ -1484,9 +1673,7 @@
       if (pickNo !== null) shownStage = stage;
       readBonusTooltips(cards, stage);
       trackDraftPick(opts, cards);
-      var remind = s.enabled && Date.now() < imbueUntil;
-      flag(find(root, "SbcImbue"), "SbcEmpty", !remind);
-      if (remind) setText(root, "SbcImbue", imbueReminder);
+      showImbueReminder(s);
 
       markBar(bar, showTopItems && !scoreboardUp(side.me || bar, w));
 
@@ -1509,6 +1696,7 @@
     }
     var advice = null;
     try { advice = SbcCore.advise(input); } catch (e) { $.Msg(TAG + "advise failed: " + e); fail("Advice failed (" + e + ")"); return true; }
+    if (SbcCore.recordDraft) SbcCore.recordDraft(root, input, advice, stage, s);
     if (s.debugProbe) {
       $.Msg(TAG + "items: own=[" + input.ownedItemNames.join(", ") + "] enemyFeed=[" + input.enemyItemNames.join(", ")
         + "] allyFeed=[" + input.allyItemNames.join(", ")
@@ -1519,6 +1707,9 @@
     }
     lastAdvice = advice;
     show(advice, opts, s);
+    if (s.debugProbe && s.enabled) $.Msg(TAG + "replay " + JSON.stringify({
+      input: input, client: advice.catalogClient, reset: firstDraft, observedAt: startedAt, elapsedMs: Date.now() - startedAt
+    }));
     return true;
   }
 
@@ -1550,6 +1741,7 @@
       if (!draftTimer && isDraftActive()) scheduleDraft();
       if (!tabTimer) updateAbilityHud();
     } else if (hasMatchState()) {
+      commitCandidate();
       resetMatchState(null, "");
       setApNudge(false, "", false, settings().uiScale);
     }
@@ -1566,7 +1758,7 @@
     else if (name === "gStreetBrawl") { gState.brawl = on; }
     else if (name === "InHideout" || name === "connectedToHideout") {
       gState.hideout = on;
-      if (on) { resetMatchState(null, ""); setApNudge(false, "", false, settings().uiScale); }
+      if (on) { commitCandidate(); resetMatchState(null, ""); setApNudge(false, "", false, settings().uiScale); }
     }
   }
 

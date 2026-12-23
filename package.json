@@ -1,6 +1,6 @@
 {
   "name": "deadlock-street-brawl-companion",
-  "version": "0.9.5",
+  "version": "0.10.0",
   "description": "In-game Deadlock Street Brawl mod for live draft recommendations, team/enemy build tracking, Tab ability upgrade guidance, and Escape-menu settings",
   "author": "Street Brawl Companion",
   "private": true,
@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "replay": "node scripts/replay-drafts.mjs",
     "mod:build": "node scripts/build-mod.mjs",
     "mod:install": "node scripts/build-mod.mjs --install",
     "mod:manifest": "node scripts/build-mod.mjs --write-manifest",

@@ -8,7 +8,7 @@
 //  1. Fetch the deadlock-api asset snapshot for the client version (scripts/sync-catalog.mjs --fetch).
 //  2. Find the SteamTracking/GameTracking-Deadlock commit for that version and download the
 //     auxiliary Valve files listed in the previous source manifest, then repin both sync scripts.
-//  3. Rebuild the catalogue from the saved archive, then the context catalogue, icon caches and
+//  3. Rebuild the catalogue from the saved archive, then the context catalogue, Broker items, icon caches and
 //     Street Brawl statistics (games since STREET_BRAWL_PATCH_START in src/screen/street-brawl-fetch.ts).
 //  4. Repin the item base-fact table in src/screen/screen-advice.ts to the new snapshot.
 //  5. Rebuild and install the in-game mod (`npm run mod:install`).
@@ -151,9 +151,11 @@ async function main() {
   }
   await node('scripts/sync-catalog.mjs', '--client-version', clientVersion, '--from-dir', `data/catalog-sources/${archive}`);
   await node('scripts/sync-context-catalog.mjs', '--rebuild');
+  await node('scripts/sync-broker-items.mjs', '--fetch');
   await node('scripts/sync-street-brawl-data.mjs');
   console.log('\n> repin item base facts');
   await repinBaseFacts(clientVersion, archive);
+  await node('scripts/replay-drafts.mjs');
 
   const after = await heroNames();
   const added = [...after].filter(([id]) => !before.has(id)).map(([, name]) => name);
