@@ -1,10 +1,10 @@
 {
-  "version": "0.10.0",
-  "tag": "v0.10.0",
-  "clientVersion": "6950",
+  "version": "0.11.0",
+  "tag": "v0.11.0",
+  "clientVersion": "6965",
   "releaseUrl": "https://github.com/rndaom/StreetBrawlCompanion/releases/latest",
   "assetName": "street_brawl_companion_dir.vpk",
-  "downloadUrl": "https://github.com/rndaom/StreetBrawlCompanion/releases/download/v0.10.0/street_brawl_companion_dir.vpk",
-  "sha256": "fe520f380ef877e93e6ae59c2b9658d10a4e0d3fbd91a50286caa88592fda849",
-  "notes": "Added advice for the Broker's holiday items and updated for Deadlock client 6950. The panels now move clear of the holiday draft screen."
+  "downloadUrl": "https://github.com/rndaom/StreetBrawlCompanion/releases/download/v0.11.0/street_brawl_companion_dir.vpk",
+  "sha256": "8e6819fdffbd905b3d043419c3094ced5df6d4b89f27ebf69ba9ff97e1bffe5d",
+  "notes": "New look: one blue tag marks the item, re-roll, upgrade or imbue to choose. Upgrades are marked only when you can buy them. Updated for Deadlock client 6965."
 }
