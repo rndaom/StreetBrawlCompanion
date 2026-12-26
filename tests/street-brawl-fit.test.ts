@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { streetBrawlData, type StreetBrawlData } from '../src/screen/street-brawl-data';
-import { bestOfThree, COUNTER_EDGE, COUNTER_NOISE, counterResidual, draftPool, enhancedPoints, expectedBest, GOOD_DRAW_SHARE, itemDelta, poolMean, poolPercentile, rerollPlan,
+import { setStreetBrawlData, streetBrawlData, type StreetBrawlData } from '../src/screen/street-brawl-data';
+import { bestOfThree, COUNTER_EDGE, COUNTER_NOISE, counterResidual, draftPool, enhancedPoints, expectedBest, GOOD_DRAW_SHARE, itemDelta, MIN_REROLL_GAIN, poolMean, poolPercentile, rerollPlan,
   shrinkToward, streetBrawlFit } from '../src/screen/street-brawl-fit';
 import { matchInsights } from '../src/screen/match-insights';
 
@@ -184,6 +184,23 @@ describe('fresh-draft model and reroll decision', () => {
     expect(rerollPlan(6, 2, [coin])).toMatchObject({ reroll: true, refresh: 7.5 });
     expect(rerollPlan(-100, 0, [coin]).reroll).toBe(false);
     expect(rerollPlan(-100, -1, [coin]).reroll).toBe(false);
+  });
+
+  it('keeps the card when a fresh draft is worth only a little more', () => {
+    const flat = { values: [5], probs: [1] };
+    expect(rerollPlan(5 - MIN_REROLL_GAIN + 0.01, 1, [flat]).reroll).toBe(false);
+    expect(rerollPlan(5 - MIN_REROLL_GAIN - 0.01, 1, [flat]).reroll).toBe(true);
+  });
+
+  it('draws Valve\'s rarer items less often and Golden Goose Egg never', () => {
+    // Extra Regen and Extra Health share a tier; without a Good list every other weight is equal.
+    const heroId = 'hero_haze', bare = { ...data, heroes: { ...data.heroes, [heroId]: { ...data.heroes[heroId]!, good: [] } } };
+    expect(setStreetBrawlData(bare)).toBe(true);
+    try {
+      const weight = (id: string) => draftPool(heroId, data.items[id]!.tier)!.find(entry => entry.id === id)?.weight;
+      expect(weight('upgrade_endurance')! / weight('upgrade_health')!).toBeCloseTo(0.4, 10);
+      expect(weight('upgrade_goose_egg')).toBeUndefined();
+    } finally { setStreetBrawlData(data); }
   });
 
   it('matches a brute-force simulation of the round', () => {

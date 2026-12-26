@@ -1,11 +1,9 @@
-import { itemDetails } from './card-details';
 import { APP_CATALOG } from '../app/catalog';
-import { evaluateScreenOffers, resetDraftMemory, type TeamBuildSummary, type StreetBrawlAdvice } from '../screen/screen-advice';
+import { evaluateScreenOffers, resetDraftMemory, type PickWhy, type TeamBuildSummary, type StreetBrawlAdvice } from '../screen/screen-advice';
 import type { ScreenOffer } from '../shared/screen-reading';
 import { abilityPlan, type PrecomputedAbilityState } from '../screen/ability-plan';
-import { buildPlan, type BuildPlan } from '../screen/build-plan';
 import { adaptAbilityPlan } from '../screen/adaptive-abilities';
-export * from './match-review';
+import { imbueTarget } from '../screen/imbue-advice';
 import { absorbedComponents } from '../screen/item-bundles';
 import { streetBrawlData } from '../screen/street-brawl-data';
 import { CONTEXT_CATALOG } from '../shared/context-catalog';
@@ -28,18 +26,13 @@ export interface ModCard {
   bonus?: boolean;
   /** One entry per visible bonus slot. Empty while the icon is unresolved. */
   bonusNames?: readonly string[];
-  bonusEnhanced?: readonly boolean[];
 }
 export interface ModInput {
   /** Left, middle, right. */
   cards: ModCard[];
   /** The game's numeric hero id (the top bar's hero badge). */
   heroId: number | string | null;
-  enemySeats?: readonly {
-    heroId: string | number; itemNames: string[]; newItems: string[];
-    weaponItems?: number; spiritItems?: number; vitalityItems?: number;
-  }[];
-  /** Zero-based slots confirmed by the player in the Match tab. */
+  /** Zero-based ability slots of your imbued items, by item name. */
   imbuedSlots?: Record<string, number>;
   enemyHeroIds?: readonly (number | string)[];
   allyHeroIds?: readonly (number | string)[];
@@ -57,12 +50,11 @@ export interface ModInput {
   enemyBuildSummary?: TeamBuildSummary | null;
   allyBuildSummary?: TeamBuildSummary | null;
   round?: number | null; choice?: number | null; rerolls?: number | null;
-  draftAbilityChart?: boolean;
   /** Upgrade tiers (0-3) you have on abilities 1-4, when the mod could read them. */
   abilityRanks?: readonly (number | null)[] | null;
   /** Live unspent ability points read from #APContainer, if available. */
   abilityPoints?: number | null;
-  /** Max active items (with a button to press) the player wants to own, 0-4 (4 = no limit), or 5 while the Broker's extra slot is there. */
+  /** Max active items (with a button to press) the player wants to own, 0-4 (4 = the game's own slots), or 5 while the Broker's extra slot is there. */
   maxActiveItems?: number;
   /** When false, skip pick-hold stability against the previous call (useful for stateless tests). */
   holdPick?: boolean;
@@ -108,28 +100,34 @@ export interface ModCardAdvice {
   /** Composite score relative to the tier average, absent without hero data. */
   edge: number | null; percentile: number | null;
   reasons: string[];
-  main: ReturnType<typeof itemDetails> | null;
-  bonuses: ((ReturnType<typeof itemDetails> & { edge: number | null }) | null)[];
-  bonusEdge: number | null;
   absorbs: string[];
+  imbue: ModImbue | null;
 }
-export interface ModAdvice extends Pick<StreetBrawlAdvice, 'confidence' | 'decision' | 'decisiveReason' |
-  'alternativePosition' | 'rerollChance' | 'bonusImpact'> {
-  buildPlan: BuildPlan;
+/** The ability (slot 0-3) an imbue item should go on. */
+export interface ModImbue { slot: number; ability: string; icon: string | null }
+/** The one short reason shown under the recommended card. */
+export interface ModWhy {
+  /** Which picture goes with it: a hero (your own or an enemy), a stat, one of your abilities, an owned item, or none. */
+  kind: 'hero' | 'stat' | 'ability' | 'item' | 'none';
+  /** Full s2r:// path of that picture, or null. */
+  icon: string | null;
+  /** At most about 28 characters, about the recommended card itself. */
+  text: string;
+}
+export interface ModAdvice extends Pick<StreetBrawlAdvice, 'confidence' | 'decision' | 'alternativePosition' | 'rerollChance'> {
   /** Zero-based position of the card to take, or null when no card could be judged. */
   pick: number | null;
   /** True when the best card only narrowly leads the runner-up ("Lean"). */
   closeCall: boolean;
-  title: string; reasons: string[]; caveat: string | null; imbue: string | null;
+  /** Why the recommended card, for the chip under it; null when there is nothing specific to say. */
+  why: ModWhy | null;
+  title: string; reasons: string[]; caveat: string | null; imbue: ModImbue | null;
   reroll: boolean; rerollReason: string;
-  /** Top unoffered high-value items in this draft's tier worth rolling toward. */
-  rerollTargets: string[];
   cards: ModCardAdvice[];
   hero: string | null; enemies: string[]; allies: string[];
   owned: string[]; enemyItems: string[]; allyItems: string[];
   /** The pick's colour group (weapon, vitality, spirit), and the owned items with their icons. */
   pickCategory: string | null; build: ModIcon[];
-  abilityAdvice: ModAbilityAdvice | null;
   /** Numeric ids or item names the catalogue does not know. */
   unknownOwned: string[];
   catalogClient: string;
@@ -161,7 +159,8 @@ function whole(value: number | null | undefined): number | null {
  */
 function gameIcon(imageUrl: string | undefined, folder = ''): string | null {
   const path = imageUrl?.split('/images/')[1]?.replace(/\.(png|webp)$/, '');
-  return path ? `s2r://panorama/images/${folder}${path}_psd.vtex` : null;
+  // Vindicta's small portrait is the one picture the game made from a .png.
+  return path ? `s2r://panorama/images/${folder}${path}_${path === 'heroes/hornet_sm' ? 'png' : 'psd'}.vtex` : null;
 }
 
 const ABILITIES_BY_HERO = new Map<string, { heroId: string; slot: number; name: string; imageUrl?: string }[]>();
@@ -231,11 +230,9 @@ export function resolveItem(nameOrId: string | number | null | undefined): { id:
   return holiday ? { id: holiday.id, name: holiday.name, category: holiday.category, icon: gameIcon(holiday.imageUrl), broker: true } : null;
 }
 
-/** Lower-tier icons for manually identifying a bonus the HUD could not name. */
-export function bonusOptions(category: string, mainId: string) {
-  const tier = ITEMS_BY_ID.get(mainId)?.tier ?? 5;
-  return APP_CATALOG.items.filter(item => item.category === category && item.tier && item.tier < tier)
-    .sort((a, b) => a.tier! - b.tier!).map(item => ({ name: item.name, icon: gameIcon(item.imageUrl) }));
+/** Every item the draft can show, by catalogue id (also the game's localization token) and English name. */
+export function catalogItems(): { id: string; name: string }[] {
+  return [...APP_CATALOG.items, ...BROKER_ITEMS].map(({ id, name }) => ({ id, name }));
 }
 
 /** Resolve a hero by numeric id (HeroBadge.heroid) or catalog id (`hero_bebop`). */
@@ -298,18 +295,23 @@ export function abilityAdvice(
     enemies: (context.enemyHeroIds ?? []).map(resolveHero).filter(h => h !== null),
     imbuedSlots: context.imbuedSlots ?? {},
   }) : base;
-  const path = plan?.path ?? (done < 12 ? fallbackAbilityPath(mine, ranks) : []);
+  let path = plan?.path ?? (done < 12 ? fallbackAbilityPath(mine, ranks) : []);
+  const ap = whole(abilityPoints);
+  // Every round gives about as many points as the dearest upgrade costs, so points left over buy the plan's
+  // earliest upgrade within reach instead of waiting for a dearer one.
+  const reachable = ap ? path.findIndex((slot, index) => path.indexOf(slot) === index && ABILITY_TIER_COSTS[ranks[slot]!]! <= ap) : -1;
+  const early = reachable > 0;
+  if (early) path = [path[reachable]!, ...path.slice(0, reachable), ...path.slice(reachable + 1)];
   const steps = mine.map(() => [0, 0, 0]);
   const reached = [...ranks];
   path.forEach((slot, index) => { const tier = reached[slot]!++; if (tier < 3) steps[slot]![tier] = done + index + 1; });
-  const ap = whole(abilityPoints);
   let next: ModAbilityNext | null = null;
   if (path.length > 0) {
-    const firstSlot = plan ? plan.slot : path[0]!;
-    const firstTier = plan ? plan.tier : ranks[firstSlot]! + 1;
-    const firstCost = plan ? plan.cost : ABILITY_TIER_COSTS[firstTier - 1]!;
-    const firstName = plan ? plan.ability : mine[firstSlot]!.name;
-    const firstReason = plan ? plan.reason : 'Fallback order (no Street Brawl ability stats for this hero yet).';
+    const firstSlot = path[0]!;
+    const firstTier = ranks[firstSlot]! + 1;
+    const firstCost = ABILITY_TIER_COSTS[firstTier - 1]!;
+    const firstName = mine[firstSlot]!.name;
+    const firstReason = early ? 'The best upgrade you can buy now.' : plan ? plan.reason : 'Fallback order (no Street Brawl ability stats for this hero yet).';
     // Build the full immediately affordable spend chain when holding multiple AP (e.g. 6 AP -> T1, T2, T2).
     const spendNow: ModAbilityStep[] = [];
     if (ap !== null && ap > 0) {
@@ -325,7 +327,7 @@ export function abilityAdvice(
         spendNow.push({ slot, name: mine[slot]!.name, tier: t, cost });
       }
     }
-    const thenNames = plan ? plan.then : path.slice(1, 3).map(slot => mine[slot]!.name);
+    const thenNames = plan && !early ? plan.then : path.slice(1, 4).map(slot => mine[slot]!.name);
     next = {
       slot: firstSlot, name: firstName, tier: firstTier, cost: firstCost, reason: firstReason,
       then: thenNames, spendNow,
@@ -377,9 +379,50 @@ function resolveItemList(ids?: readonly (number | string)[], names?: readonly st
   return { resolved, unknown, broker: [...broker] };
 }
 
-/** 0-4 from the settings, 5 with the Broker's extra slot; anything else is no limit. */
+/** 0-4 from the settings, 5 with the Broker's extra slot; anything else is left to the game's own slots. */
 function activeLimit(value: number | undefined): number | undefined {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= BROKER_ACTIVE_SLOTS ? value : undefined;
+}
+
+function imbueFor(itemId: string | undefined, heroId: string | null): ModImbue | null {
+  const target = itemId ? imbueTarget(itemId, heroId) : null;
+  if (!target) return null;
+  const ability = ABILITIES_BY_HERO.get(heroId!)?.find(entry => entry.slot === target.slot);
+  return { slot: target.slot, ability: target.ability, icon: gameIcon(ability?.imageUrl, 'hud/') };
+}
+
+/** The ability to put an item on, by the item's name; null when it does not go on one. */
+export function imbueAdvice(name: string, heroIdOrNumber: string | number | null): ModImbue | null {
+  return imbueFor(ITEMS_BY_NAME.get(key(name))?.id, resolveHero(heroIdOrNumber)?.id ?? null);
+}
+
+const STAT_ICONS = 's2r://panorama/images/';
+const WHY: Record<PickWhy['factor'], { kind: ModWhy['kind']; text: string; icon?: string }> = {
+  'own-hero': { kind: 'hero', text: 'Strong on ' },
+  'own-hero-best': { kind: 'hero', text: 'Strongest on ' },
+  enemy: { kind: 'hero', text: 'Good vs ' },
+  'enemy-team': { kind: 'none', text: 'Good vs this team' },
+  pair: { kind: 'item', text: 'Works with ' },
+  defense: { kind: 'stat', text: 'You need defense', icon: 'hud/core/icon_fortitude_shield.vsvg' },
+  'bullet-resist': { kind: 'stat', text: 'You need bullet resist', icon: 'icons/properties/armor_bullet.vsvg' },
+  'bullet-pierce': { kind: 'stat', text: 'Beats their bullet resist', icon: 'icons/properties/armor_debuff_bullet_reduction.vsvg' },
+  'spirit-pierce': { kind: 'stat', text: 'Beats their spirit resist', icon: 'icons/properties/armor_debuff_spirit_reduction.vsvg' },
+  'team-bullets': { kind: 'stat', text: "Helps your team's guns", icon: 'icons/properties/armor_debuff_bullet_reduction.vsvg' },
+  'team-spirit': { kind: 'stat', text: "Helps your team's spirit", icon: 'icons/properties/armor_debuff_spirit_reduction.vsvg' },
+  enhanced: { kind: 'none', text: 'Enhanced version' },
+  'higher-tier': { kind: 'none', text: 'Higher tier' },
+  'free-slot': { kind: 'none', text: 'Needs no active slot' },
+};
+/** The words and picture for the advisor's reason. An imbue item always says which ability it goes on. */
+function whyFor(why: PickWhy | null | undefined, imbue: ModImbue | null): ModWhy | null {
+  if (imbue) return { kind: 'ability', icon: imbue.icon, text: `Imbue ${imbue.ability}` };
+  if (!why) return null;
+  const { kind, text, icon } = WHY[why.factor];
+  const about = why.heroId ? HEROES_BY_ID.get(why.heroId) : why.itemId ? ITEMS_BY_ID.get(why.itemId) : undefined;
+  if ((kind === 'hero' || kind === 'item') && !about) return null;
+  const words = text + (about?.name ?? '');
+  // The longest item names only fit after a shorter verb.
+  return { kind, icon: icon ? STAT_ICONS + icon : gameIcon(about?.imageUrl), text: words.length > 28 && kind === 'item' ? `Fits ${about!.name}` : words };
 }
 
 /** Advice for a Broker offer. Reads and writes none of the normal draft's memory. */
@@ -390,12 +433,10 @@ export function adviseBroker(input: ModInput): ModAdvice {
   const actives = owned.resolved.filter(item => facts[item.id]?.active === true).length + owned.broker.filter(item => item.active).length;
   return {
     ...brokerAdvice(input.cards.map(({ name }) => ({ name, item: brokerItem(name) ?? null })), hero, actives, activeLimit(input.maxActiveItems)),
-    broker: true, buildPlan: { direction: '', strengths: [], needs: [], targets: [], threats: [], priorities: [] },
-    rerollChance: null, bonusImpact: 'none', imbue: null, reroll: false, rerollReason: '', rerollTargets: [],
+    broker: true, rerollChance: null, imbue: null, why: null, reroll: false, rerollReason: '',
     hero: hero?.name ?? null, enemies: [], allies: [],
     owned: owned.resolved.map(item => item.name), enemyItems: [], allyItems: [],
     build: owned.resolved.map(item => ({ name: item.name, category: item.category, icon: gameIcon(item.imageUrl) })),
-    abilityAdvice: input.draftAbilityChart === false ? null : abilityAdvice(hero?.id ?? null, input.abilityRanks, input.abilityPoints, input),
     unknownOwned: owned.unknown, catalogClient: APP_CATALOG.clientVersion,
   };
 }
@@ -418,20 +459,17 @@ export function advise(input: ModInput): ModAdvice {
   const cards = input.cards.slice(0, 3).map((card, position) => {
     const item = ITEMS_BY_NAME.get(key(card.name)) ?? null;
     const bonusNames = card.bonusNames?.length ? card.bonusNames.slice(0, 2) : card.bonus ? [''] : [];
-    const bonuses = bonusNames.map((raw, i) => {
-      const bonus = resolveItem(raw);
-      return bonus && !bonus.broker ? itemDetails(bonus.id, bonus.name, !!card.bonusEnhanced?.[i], hero?.id ?? null) : null;
-    });
+    const bonuses = bonusNames.map(raw => ITEMS_BY_NAME.get(key(raw)));
     const absorbsIds = item ? absorbedComponents(item.id, ownedIds) : [];
     return { card, position, item, bonuses, absorbsIds };
   });
   const offers: ScreenOffer[] = cards.filter(entry => entry.item !== null).map(({ card, position, item, bonuses, absorbsIds }) => {
-    const known = bonuses.filter(bonus => bonus !== null);
+    const known = bonuses.filter(bonus => bonus !== undefined);
     const unreadBonuses = bonuses.length - known.length;
     return {
       position, itemId: item!.id, name: item!.name,
       bonusIds: known.length || !unreadBonuses ? known.map(bonus => bonus.id) : null,
-      bonusEnhanced: known.map(bonus => bonus.enhanced), unreadBonuses, bonusExpected: bonuses.length > 0,
+      unreadBonuses, bonusExpected: bonuses.length > 0,
       ...(absorbsIds.length ? { absorbsIds } : {}),
       variant: card.enhanced ? 'enhanced' : item!.tier === 5 || card.legendary ? 'legendary' : 'base',
       variantRead: !card.legendary || item!.tier === 5,
@@ -439,7 +477,8 @@ export function advise(input: ModInput): ModAdvice {
     };
   });
 
-  const maxActive = activeLimit(input.maxActiveItems);
+  // The Broker's own active items use some of the slots.
+  const maxActive = (activeLimit(input.maxActiveItems) ?? BROKER_ACTIVE_SLOTS - 1) - ownedRes.broker.filter(item => item.active).length;
   const context = {
     heroId: hero?.id ?? null, round: whole(input.round), choice: whole(input.choice), rerolls: whole(input.rerolls),
     enemyHeroIds: enemies.map(enemy => enemy.id),
@@ -449,22 +488,10 @@ export function advise(input: ModInput): ModAdvice {
     allyItemIds: allyItemRes.resolved.map(item => item.id),
     enemyBuildSummary: input.enemyBuildSummary ?? null,
     allyBuildSummary: input.allyBuildSummary ?? null,
-    ...(maxActive !== undefined ? { maxActiveItems: maxActive } : {}),
+    maxActiveItems: maxActive,
   };
-  const plan = buildPlan({ ...context, offeredItemIds: offers.map(o => o.itemId),
-    // The Broker's own active items use some of the five slots.
-    ...(maxActive === BROKER_ACTIVE_SLOTS ? { maxActiveItems: maxActive - ownedRes.broker.filter(item => item.active).length } : {}),
-    enemyPlayers: (input.enemySeats ?? []).flatMap(seat => {
-      const enemy = resolveHero(seat.heroId);
-      return enemy ? [{
-        heroId: enemy.id, itemIds: resolveItemList([], seat.itemNames, true).resolved.map(i => i.id),
-        newItemIds: resolveItemList([], seat.newItems, true).resolved.map(i => i.id),
-        weaponItems: seat.weaponItems, spiritItems: seat.spiritItems, vitalityItems: seat.vitalityItems,
-      }] : [];
-    }),
-  });
   const advice = evaluateScreenOffers(offers, APP_CATALOG, {
-    ...context, buildPlan: plan, incompleteCards: offers.length !== cards.length,
+    ...context, incompleteCards: offers.length !== cards.length,
     ...(input.holdPick === true && lastShownPick ? { shownPick: lastShownPick } : {}),
   });
 
@@ -475,24 +502,21 @@ export function advise(input: ModInput): ModAdvice {
   }
 
   const ranked = new Map((advice?.ranked ?? []).map(entry => [entry.position, entry]));
+  const pickImbue = imbueFor(offers.find(offer => offer.position === advice?.preferredPosition)?.itemId, context.heroId);
   return {
-    buildPlan: plan, confidence: advice?.confidence ?? 'unknown', decision: advice?.decision ?? 'incomplete',
-    decisiveReason: advice?.decisiveReason ?? 'No readable cards.', alternativePosition: advice?.alternativePosition ?? null,
-    rerollChance: advice?.rerollChance ?? null, bonusImpact: advice?.bonusImpact ?? 'none',
+    confidence: advice?.confidence ?? 'unknown', decision: advice?.decision ?? 'incomplete',
+    alternativePosition: advice?.alternativePosition ?? null, rerollChance: advice?.rerollChance ?? null,
     pick: advice?.preferredPosition ?? null,
     closeCall: advice?.closeCall === true,
+    why: whyFor(advice?.why, pickImbue),
     title: advice?.title ?? 'No card could be judged',
-    reasons: advice?.reasons ?? [], caveat: advice?.caveat ?? null, imbue: advice?.imbue ?? null,
+    reasons: advice?.reasons ?? [], caveat: advice?.caveat ?? null, imbue: pickImbue,
     reroll: advice?.rerollSuggested === true, rerollReason: advice?.rerollReason ?? '',
-    rerollTargets: advice?.rerollTargets ?? [],
-    cards: cards.map(({ card, position, item, bonuses, absorbsIds }) => {
+    cards: cards.map(({ card, position, item, absorbsIds }) => {
       const entry = ranked.get(position);
-      let knownIndex = 0;
       return {
         position, name: item?.name ?? card.name, known: item !== null,
-        main: item ? itemDetails(item.id, item.name, !!card.enhanced, hero?.id ?? null, card.rare) : null,
-        bonuses: bonuses.map(bonus => bonus && { ...bonus, edge: entry?.bonusEdges?.[knownIndex++] ?? null }),
-        bonusEdge: entry?.bonusEdge ?? null, absorbs: absorbsIds.map(id => ITEMS_BY_ID.get(id)!.name),
+        absorbs: absorbsIds.map(id => ITEMS_BY_ID.get(id)!.name), imbue: imbueFor(item?.id, context.heroId),
         edge: entry?.edge ?? null, percentile: entry?.tierPercentile ?? null, reasons: entry?.reasons ?? [],
       };
     }),
@@ -504,12 +528,16 @@ export function advise(input: ModInput): ModAdvice {
     allyItems: allyItemRes.resolved.map(item => item.name),
     pickCategory: cards.find(entry => entry.position === advice?.preferredPosition)?.item?.category ?? null,
     build: ownedRes.resolved.map(item => ({ name: item.name, category: item.category, icon: gameIcon(item.imageUrl) })),
-    abilityAdvice: input.draftAbilityChart === false ? null : abilityAdvice(hero?.id ?? null, input.abilityRanks, input.abilityPoints, input),
     unknownOwned: ownedRes.unknown,
     catalogClient: APP_CATALOG.clientVersion,
   };
 }
 export const catalogClient = APP_CATALOG.clientVersion;
+/** When the statistics were fetched (ISO time). */
+export const statsThrough = streetBrawlData().fetchedAt;
 
 declare const __SBC_MOD_VERSION__: string | undefined;
+declare const __SBC_DEBUG__: boolean | undefined;
 export const modVersion = typeof __SBC_MOD_VERSION__ === 'string' ? __SBC_MOD_VERSION__ : '0.9.0';
+/** True in a build made with --debug. */
+export const debug = typeof __SBC_DEBUG__ === 'boolean' && __SBC_DEBUG__;

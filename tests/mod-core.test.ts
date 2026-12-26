@@ -60,9 +60,9 @@ describe('mod pick advice', () => {
     expect(advise({ ...draft, ownedItemNames: names, enemyItemNames: names, allyItemNames: names })).toEqual(plain);
     expect(plain).not.toHaveProperty('broker');
     const bonus = advise({ ...draft, cards: [{ name: 'Quicksilver Reload', rare: true, bonusNames: [names[0]!] }, ...draft.cards.slice(1)] });
-    expect(bonus.cards[0]!.bonuses.map(item => item?.name)).not.toContain(names[0]);
+    expect(bonus.cards[0]!.reasons.join(' ')).not.toContain(names[0]);
     const card = advise({ ...draft, cards: [{ name: names[0]! }, ...draft.cards.slice(1)] });
-    expect(card.cards[0]).toMatchObject({ known: false, edge: null, main: null });
+    expect(card.cards[0]).toMatchObject({ known: false, edge: null, imbue: null });
   });
 
   it('accepts five active slots, and a Broker offer changes nothing the next draft remembers', () => {
@@ -103,43 +103,61 @@ describe('mod pick advice', () => {
     }
   });
 
-  it('resolves every stock icon and shows Brawl stats for all Enhanced and Legendary cards', () => {
-    for (const item of APP_CATALOG.items) {
-      const icon = resolveItem(item.id)!.icon;
-      expect(resolveItem(icon)?.name).toBe(item.name);
-      const main = advise({ heroId: null, cards: [{ name: item.name, enhanced: true }] }).cards[0]!.main!;
-      expect(main.stats).toContain('→');
-      if (item.tier === 5) {
-        expect(main.effect).toBeTruthy();
-        expect(main.variant).toBe('Enhanced Legendary T5');
-      }
-    }
-    const cards = [{ name: 'Mystic Expansion', enhanced: true }, { name: 'Headhunter', rare: true }];
-    const advice = advise({ ...draft, cards });
-    expect(advice.caveat).toBeNull();
-    expect(advice.cards[0]!.main!.stats).toContain('Radius 16→31%');
-    expect(advice.cards[1]!.main!.variant).toBe('Rare T3');
+  it('resolves every stock icon', () => {
+    for (const item of APP_CATALOG.items) expect(resolveItem(resolveItem(item.id)!.icon)?.name).toBe(item.name);
+    expect(advise({ ...draft, cards: [{ name: 'Mystic Expansion', enhanced: true }, { name: 'Headhunter', rare: true }] }).caveat).toBeNull();
   });
 
-  it('scores a Legendary enhancement and both bonuses independently, even on a partial read', () => {
-    const get = (enhanced: boolean, bonusNames: string[], bonusEnhanced: boolean[] = []) =>
-      advise({ ...draft, cards: [{ name: 'Frostbite Charm', legendary: true, enhanced, bonusNames, bonusEnhanced },
-        { name: 'Echo Shard' }, { name: 'Refresher' }] });
-    const plain = get(false, []);
-    expect(get(true, []).cards[0]!.edge).toBeGreaterThan(plain.cards[0]!.edge!);
-    const partial = get(true, ['', 'Extra Health'], [false, true]);
-    expect(partial.caveat).toContain('not read');
-    expect(partial.cards[0]!.bonuses[0]).toBeNull();
-    expect(partial.cards[0]!.bonuses[1]!.stats).toContain('210→325');
-    expect(partial.cards[0]!.bonuses[1]!.edge).toBe(get(true, ['Extra Health'], [true]).cards[0]!.bonusEdge);
-    const one = get(true, ['Extra Health']);
-    const two = get(true, ['Extra Health', 'Quicksilver Reload']);
-    expect(two.caveat).toBeNull();
-    expect(two.cards[0]!.bonusEdge).toBeGreaterThan(one.cards[0]!.bonusEdge!);
-    expect(two.cards[0]!.bonuses[0]!.edge).toBe(one.cards[0]!.bonusEdge);
-    expect(two.cards[0]!.bonuses[1]!.edge).toBeGreaterThan(0);
-    expect(two.cards[0]!.bonuses[1]!.imbue).toMatchObject({ slot: 1, ability: 'Sticky Bomb' });
-    expect(get(true, ['Extra Health'], [true]).cards[0]!.bonusEdge).toBeGreaterThan(one.cards[0]!.bonusEdge!);
+  it('scores a Legendary enhancement, but not the free items of a Bonus! card', () => {
+    const get = (enhanced: boolean, bonusNames: string[]) => advise({ ...draft, cards: [{ name: 'Frostbite Charm', legendary: true, enhanced, bonusNames },
+      { name: 'Echo Shard' }, { name: 'Refresher' }] });
+    const plain = get(false, []), enhanced = get(true, []);
+    expect(enhanced.cards[0]!.edge).toBeGreaterThan(plain.cards[0]!.edge!);
+    for (const names of [['', 'Extra Health'], ['Extra Health', 'Quicksilver Reload']]) {
+      const bonus = get(true, names);
+      expect(bonus.cards[0]!.edge).toBe(enhanced.cards[0]!.edge);
+      expect(bonus.decision).toBe(enhanced.decision);
+      expect(bonus.caveat).toBeNull();
+      expect(bonus.cards[0]!.reasons.join(' ')).toMatch(/Bonus! Also gives Extra Health/);
+    }
+  });
+
+  it('gives the pick one short reason about that card, with a picture the game has', () => {
+    // Every picture folder and file ending used here was checked against the game's own package (client 6965).
+    const stats = ['hud/core/icon_fortitude_shield', 'icons/properties/armor_bullet', 'icons/properties/armor_debuff_bullet_reduction',
+      'icons/properties/armor_debuff_spirit_reduction'].map(name => `s2r://panorama/images/${name}.vsvg`);
+    const heroes = APP_CATALOG.heroes, seen = new Set<string>();
+    let state = 11;
+    const random = (n: number) => { state = (Math.imul(state, 1103515245) + 12345) >>> 0; return Math.floor(state / 4294967296 * n); };
+    for (let draw = 0; draw < 1500; draw++) {
+      const pool = APP_CATALOG.items.filter(item => item.tier === 1 + draw % 4);
+      const names = [0, 1, 2].map(() => pool.splice(random(pool.length), 1)[0]!.name);
+      const hero = heroes[draw % heroes.length]!, enemies = [1, 7, 13, 20].map(step => heroes[(draw + step) % heroes.length]!);
+      const owned = APP_CATALOG.items.filter(item => item.tier !== 1 + draw % 4);
+      const ownedNames = Array.from({ length: random(6) }, () => owned[random(owned.length)]!.name);
+      const result = advise({ cards: names.map((name, i) => ({ name, enhanced: i === 0 && draw % 9 === 0 })), heroId: hero.id, enemyHeroIds: enemies.map(e => e.id),
+        ownedItemNames: ownedNames, round: null, rerolls: 0,
+        enemyBuildSummary: draw % 5 ? null : { weaponItems: 7, spiritItems: 2, vitalityItems: 3, avgBulletResist: 35, avgSpiritResist: 10 } });
+      const pick = result.cards[result.pick!]!, why = result.why;
+      expect(result.imbue).toEqual(pick.imbue);
+      if (pick.imbue) {
+        expect(why).toEqual({ kind: 'ability', icon: pick.imbue.icon, text: `Imbue ${pick.imbue.ability}` });
+        expect(why!.icon).toMatch(/^s2r:\/\/panorama\/images\/hud\/abilities\/.+_psd\.vtex$/);
+      }
+      if (!why) continue;
+      seen.add(why.kind);
+      expect(why.text.length).toBeLessThanOrEqual(28);
+      if (why.kind === 'hero') {
+        const about = /^Good vs /.test(why.text) ? enemies : [hero];
+        expect(about.map(entry => entry.name)).toContain(why.text.replace(/^(Good vs|Strong on|Strongest on) /, ''));
+        expect(why.icon).toMatch(/^s2r:\/\/panorama\/images\/heroes\/[a-z_]+_sm_(psd|png)\.vtex$/);
+        expect(why.icon!.endsWith('_png.vtex')).toBe(why.text.endsWith('Vindicta'));
+      }
+      if (why.kind === 'item') expect(result.owned).toContain(why.text.replace(/^(Works with|Fits) /, ''));
+      if (why.kind === 'stat') expect(stats).toContain(why.icon);
+      if (why.kind === 'none') expect(why.icon).toBeNull();
+    }
+    expect([...seen].sort()).toEqual(['ability', 'hero', 'item', 'none', 'stat']);
   });
 
   it('covers every imbue tooltip and respects non-ultimate restrictions on all heroes', () => {
@@ -171,7 +189,7 @@ describe('mod pick advice', () => {
   });
 
   it('orders the twelve ability upgrades from nothing when the levels were not read', () => {
-    const plan = advise(draft).abilityAdvice!;
+    const plan = abilityAdvice(draft.heroId)!;
     expect(plan.ranksRead).toBe(false);
     expect(plan.abilities).toHaveLength(4);
     expect(plan.abilities.flatMap(ability => ability.steps).sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
@@ -183,7 +201,7 @@ describe('mod pick advice', () => {
   });
 
   it('continues the ability order from the levels you have', () => {
-    const plan = advise({ ...draft, abilityRanks: [1, 0, 2, 0] }).abilityAdvice!;
+    const plan = abilityAdvice(draft.heroId, [1, 0, 2, 0])!;
     expect(plan).toMatchObject({ ranksRead: true, done: 3 });
     expect(plan.abilities.map(ability => ability.rank)).toEqual([1, 0, 2, 0]);
     expect(plan.abilities[0]!.steps[0]).toBe(0);
@@ -192,7 +210,7 @@ describe('mod pick advice', () => {
     expect(plan.next).not.toBeNull();
     expect(plan.abilities[plan.next!.slot]!.steps[plan.next!.tier - 1]).toBe(4);
     // levels that cannot be right are treated as not read
-    expect(advise({ ...draft, abilityRanks: [4, 0, 0, 0] }).abilityAdvice!.ranksRead).toBe(false);
+    expect(abilityAdvice(draft.heroId, [4, 0, 0, 0])!.ranksRead).toBe(false);
     expect(abilityAdvice(null)).toBeNull();
   });
 
@@ -200,7 +218,7 @@ describe('mod pick advice', () => {
     expect(advise({ ...draft, ownedItemIds: ['123'], ownedItemNames: ['Fake Relic'] }).unknownOwned).toEqual(['123', 'Fake Relic']);
   });
 
-  it('computes absorbed upgrade components and passes them to Bonus! evaluation', () => {
+  it('computes absorbed upgrade components and names them on the card', () => {
     const absorbed = absorbedNames('Headhunter', ['Headshot Booster', 'Restorative Shot']);
     expect(absorbed).toEqual(['Headshot Booster']);
     const advice = advise({
@@ -233,34 +251,16 @@ describe('mod pick advice', () => {
       cards: [{ name: 'Echo Shard' }, { name: 'Extra Regen' }, { name: 'Monster Rounds' }],
     });
     expect(capped.pick).not.toBe(0);
-    expect(capped.reasons.join(' ')).toMatch(/active item/i);
+    expect(capped.reasons.join(' ')).toMatch(/active slot/i);
   });
 
-  it('factors in enemy items, ally items, and top-bar build summaries', () => {
-    const againstSpirit = advise({
-      ...draft,
-      cards: [{ name: 'Spirit Shielding' }, { name: 'Battle Vest' }, { name: 'Enduring Speed' }],
-      enemyBuildSummary: { weaponItems: 1, spiritItems: 6, vitalityItems: 2, avgBulletResist: 15, avgSpiritResist: 20 },
-    });
-    expect(againstSpirit.cards[0]!.reasons.join(' ')).toMatch(/spirit damage/i);
-
+  it('counters high enemy resists from the top bar', () => {
     const againstArmor = advise({
       ...draft,
       cards: [{ name: 'Armor Piercer' }, { name: 'Lucky Shot' }, { name: 'Glass Cannon' }],
       enemyBuildSummary: { weaponItems: 3, spiritItems: 3, vitalityItems: 4, avgBulletResist: 38, avgSpiritResist: 18 },
     });
     expect(againstArmor.cards[0]!.reasons.join(' ')).toMatch(/bullet resist/i);
-
-    const allyOverlap = advise({
-      ...draft,
-      cards: [{ name: 'Healbane' }, { name: 'Enduring Speed' }, { name: 'Quicksilver Reload' }],
-      allyHeroIds: [heroNumber('Abrams'), heroNumber('Dynamo')],
-      allyItemNames: ['Healbane', 'Toxic Bullets'],
-      enemyItemNames: ['Leech', 'Healing Nova', 'Healing Booster'],
-    });
-    expect(allyOverlap.allies).toEqual(['Abrams', 'Dynamo']);
-    expect(allyOverlap.allyItems).toEqual(['Healbane', 'Toxic Bullets']);
-    expect(allyOverlap.cards[0]!.reasons.join(' ')).toMatch(/already carries 2 anti-heal/i);
   });
 
   it('reports live AP affordability and multi-step spendNow chain in abilityAdvice', () => {
@@ -277,6 +277,24 @@ describe('mod pick advice', () => {
     expect(multi.next!.spendNow.length).toBeGreaterThanOrEqual(2);
     const totalCost = multi.next!.spendNow.reduce((sum, step) => sum + step.cost, 0);
     expect(totalCost).toBeLessThanOrEqual(6);
+  });
+
+  it('names an upgrade in reach before a better one that is too dear', () => {
+    const infernus = Number(heroNumber('Infernus')), levels = [1, 2, 1, 0];
+    expect(abilityAdvice(infernus, levels, 5)!.next).toMatchObject({ slot: 1, tier: 3, cost: 5, canAfford: true });
+    expect(abilityAdvice(infernus, levels, 1)!.next).toMatchObject({ slot: 3, tier: 1, cost: 1, canAfford: true });
+    expect(abilityAdvice(infernus, levels, 0)!.next).toMatchObject({ canAfford: false });
+    // From any levels: whenever the points buy something, that is what it names.
+    const costs = [1, 2, 5];
+    for (let state = 0; state < 255; state++) {
+      const ranks = [state & 3, state >> 2 & 3, state >> 4 & 3, state >> 6 & 3];
+      for (const ap of [1, 2, 4, 5]) {
+        const next = abilityAdvice(infernus, ranks, ap)!.next!;
+        expect(next.tier).toBe(ranks[next.slot]! + 1);
+        expect(next.cost).toBe(costs[next.tier - 1]);
+        expect(next.canAfford).toBe(ranks.some(rank => rank < 3 && costs[rank]! <= ap));
+      }
+    }
   });
 
   it('allows upgrading an already-owned active item at the active-item cap', () => {
@@ -319,14 +337,21 @@ describe('mod pick advice', () => {
     expect(allyGun.cards[0]!.reasons.join(' ')).not.toMatch(/Amplifies your team's gun damage/i);
     expect(allyGun.cards[1]!.reasons.join(' ')).toMatch(/Amplifies your team's gun damage/i);
     expect(allyGun.cards[2]!.reasons.join(' ')).toMatch(/Imbue it on /i);
-    expect(Array.isArray(allyGun.rerollTargets)).toBe(true);
     expect(typeof allyGun.closeCall).toBe('boolean');
   });
 
   it('normalizes mod settings leniently without throwing', () => {
     expect(normalizeModSettings(null)).toEqual(DEFAULT_MOD_SETTINGS);
-    expect(normalizeModSettings({ maxActiveItems: 2, animations: 'reduced', uiScale: 113, reasonDetail: 'bogus', tabAbilityGuide: false }))
-      .toMatchObject({ maxActiveItems: 2, animations: 'reduced', uiScale: 115, reasonDetail: 'full', tabAbilityGuide: false });
+    expect(normalizeModSettings({ v: 2, maxActiveItems: 2, animations: 'reduced', uiScale: 113, showReason: false, bogus: 1 }))
+      .toEqual({ ...DEFAULT_MOD_SETTINGS, maxActiveItems: 2, uiScale: 115, showReason: false });
+  });
+
+  it('carries version 1 settings over to version 2', () => {
+    expect(normalizeModSettings({ v: 1, t: 7, enabled: true, maxActiveItems: 1, showReroll: false, reasonDetail: 'pick', showTeamItems: true,
+      tabAbilityGuide: true, apReminder: false, animations: 'off', uiScale: 90, debugProbe: true }))
+      .toEqual({ ...DEFAULT_MOD_SETTINGS, t: 7, maxActiveItems: 1, showReroll: false, showReason: false, animations: false, uiScale: 90 });
+    expect(normalizeModSettings({ v: 1, enabled: false }))
+      .toEqual({ ...DEFAULT_MOD_SETTINGS, recommendItems: false, recommendUpgrades: false, recommendImbues: false });
   });
 
   it('O(n^2) bestOfThree matches brute-force O(n^3) exactly for arbitrary weights and eligibility', () => {

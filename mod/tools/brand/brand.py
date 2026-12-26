@@ -17,23 +17,20 @@ FONTS = os.environ.get('SBC_FONTS') or next(
 if not FONTS:
     sys.exit('Deadlock fonts not found: set SBC_FONTS=<Deadlock>/game/citadel/panorama/fonts')
 
-# Card ring colours sampled from the draft screen; edge colours and the stamp from mod/src/sbc.css.
+# Card ring colours sampled from the draft screen; the tag and its ring from mod/src/sbc.css.
 BG, EDGE, CREAM, LINE = '#0E100C', '#1C1E19', '#F2E6CE', '#D8CBB6'
 CAT = {'weapon': '#D08A1C', 'vitality': '#6FA51C', 'spirit': '#A372CB'}
-POS, NEG = '#8CF0B8', '#FF9C8A'
+TAG, RING = '#365B92', '#85B5FF'
 
 HEAD = f'''<!doctype html><meta charset=utf8><style>
 @font-face{{font-family:Oracle;src:url("file://{FONTS}/valveoracle-semibold.ttf")}}
-@font-face{{font-family:Pulp;src:url("file://{FONTS}/valvepulp-bold.ttf")}}
+@font-face{{font-family:Radiance;font-weight:700;src:url("file://{FONTS}/radiance-bold.otf")}}
 html,body{{margin:0;background:transparent}}
 .art{{position:relative;overflow:hidden;background:{BG};color:{CREAM}}}
 .art svg{{position:absolute;inset:0}}
 .t{{position:absolute;left:0;right:0;text-align:center;font-family:Oracle;line-height:.98;white-space:nowrap}}
-.stamp{{position:absolute;transform:translate(-50%,-50%) rotate(-2deg);background:linear-gradient(#FFF4E2,#EAD9B8);border:2px solid {BG};
-  border-radius:2px;font-family:Oracle;color:{BG};white-space:nowrap;display:flex;align-items:baseline;box-shadow:0 4px 12px #0008}}
-.stamp i{{font-style:normal;opacity:.8}}
-.edge{{position:absolute;transform:translate(-50%,-50%);background:#0E100CEB;border:1px solid #D4B47566;border-radius:2px;
-  font-family:Pulp;letter-spacing:.06em;white-space:nowrap}}
+.tag{{position:absolute;transform:translate(-50%,-50%);background:{TAG};border-radius:4px;font-family:Radiance;font-weight:700;
+  letter-spacing:.02em;white-space:nowrap}}
 </style>'''
 
 
@@ -57,19 +54,17 @@ def card(cx, cy, r, cat, dim=False):
             f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{c}" stroke-width="{w:.1f}"/></g>')
 
 
-def board(xs, y, r, stamp_px, edge_px):
-    """Vitality, weapon (best) and spirit cards in a row on the draft board's doubled rule, each with the mod's tag."""
+def board(xs, y, r, tag_px):
+    """Vitality, weapon (best) and spirit cards in a row on the draft board's doubled rule, the best one with the mod's tag."""
     x0, x1 = xs[0] - r * 2.2, xs[-1] + r * 2.2
     svg = (f'<line x1="{x0}" y1="{y}" x2="{x1}" y2="{y}" stroke="{LINE}" stroke-opacity=".12" stroke-width="3"/>'
            f'<line x1="{x0}" y1="{y + 9}" x2="{x1}" y2="{y + 9}" stroke="{LINE}" stroke-opacity=".07" stroke-width="1"/>'
            + ''.join(f'<circle cx="{x}" cy="{y}" r="{r * 1.55:.1f}" fill="none" stroke="{LINE}" stroke-opacity=".08" stroke-width="1.5"/>' for x in xs)
            + card(xs[0], y, r, 'vitality', True) + card(xs[2], y, r, 'spirit', True) + card(xs[1], y, r, 'weapon'))
-    s = stamp_px
-    html = (f'<div class="stamp" style="left:{xs[1]}px;top:{y - r - 4}px;font-size:{s}px;padding:{s * .2:.0f}px {s * .8:.0f}px {s * .12:.0f}px;gap:{s * .38:.0f}px">'
-            f'BEST PICK<i style="font-size:{s * .92:.1f}px">+3.1</i></div>')
-    for x, val in ((xs[0], '+0.4'), (xs[2], '-1.2')):
-        html += (f'<div class="edge" style="left:{x}px;top:{y - r - 2}px;font-size:{edge_px}px;color:{POS if val[0] == "+" else NEG};'
-                 f'padding:{edge_px * .22:.0f}px {edge_px * .6:.0f}px {edge_px * .12:.0f}px">{val}</div>')
+    svg += f'<circle cx="{xs[1]}" cy="{y}" r="{r * 1.1:.1f}" fill="none" stroke="{RING}" stroke-width="{r * .075:.1f}"/>'
+    s = tag_px
+    html = (f'<div class="tag" style="left:{xs[1]}px;top:{y - r * 1.1:.0f}px;font-size:{s}px;'
+            f'padding:{s * .16:.0f}px {s * .6:.0f}px {s * .2:.0f}px">RECOMMENDED</div>')
     return svg, html
 
 
@@ -87,7 +82,7 @@ def render(name, w, h, scale, svg, html, frame):
     print('wrote', os.path.relpath(out, REPO))
 
 
-svg, html = board([440, 600, 760], 132, 56, 20, 13)
+svg, html = board([440, 600, 760], 132, 56, 17)
 render('readme-header', 1200, 375, 2, svg, html + '<div class="t" style="top:248px;font-size:64px">Street Brawl Companion</div>', True)
-svg, html = board([430, 640, 850], 200, 88, 27, 18)
+svg, html = board([430, 640, 850], 200, 88, 25)
 render('social-preview', 1280, 640, 1, svg, html + '<div class="t" style="top:360px;font-size:112px">Street Brawl<br>Companion</div>', False)

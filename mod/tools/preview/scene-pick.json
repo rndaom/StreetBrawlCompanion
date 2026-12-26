@@ -1,3 +1,3 @@
-{"round":2,"choice":1,"rerolls":1,"hero":35,"ranks":null,"enemies":[13,17,15,49],
- "taken":["Restorative Shot","Rapid Recharge","Melee Lifesteal"],
- "cards":[{"name":"Enduring Speed","cls":["isArmor"]},{"name":"Improved Spirit","cls":["isTech"]},{"name":"Trophy Collector","cls":["isArmor"]}]}
+{"page":"draft.html?look=a&state=pick&still","round":2,"choice":2,"rerolls":1,"hero":81,"enemies":[13,17,15,49],
+ "taken":["Healbane"],"advice":{"pick":1,"decision":"best","closeCall":false,"reroll":false,"why":{"kind":"stat","icon":"s2r://panorama/images/hud/icon_fortitude_shield.vsvg","text":"You need defense"}},
+ "cards":[{"name":"Hollow Point","cls":["isWeapon"]},{"name":"Torment Pulse","cls":["isTech","isEnhanced"]},{"name":"Radiant Regeneration","cls":["isTech"]}]}

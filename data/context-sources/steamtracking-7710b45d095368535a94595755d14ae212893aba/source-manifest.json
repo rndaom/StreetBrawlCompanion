@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "commit": "7710b45d095368535a94595755d14ae212893aba",
+  "sources": [
+    {
+      "file": "convars.txt",
+      "sourcePath": "DumpSource2/convars.txt",
+      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/7710b45d095368535a94595755d14ae212893aba/DumpSource2/convars.txt",
+      "bytes": 534460,
+      "sha256": "c37ea5d5c2fb402250bf73fd79729fb08240bc9be8b2e7c849d78b108bbab15c",
+      "retrievedAt": "2026-12-26T17:07:09.853Z"
+    },
+    {
+      "file": "abilities.vdata",
+      "sourcePath": "game/citadel/pak01_dir/scripts/abilities.vdata",
+      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/7710b45d095368535a94595755d14ae212893aba/game/citadel/pak01_dir/scripts/abilities.vdata",
+      "bytes": 8815250,
+      "sha256": "19665666e36564e93692a05e09121704e1a87cdae485a22fbfb209c65f263740",
+      "retrievedAt": "2026-12-26T17:07:10.259Z"
+    },
+    {
+      "file": "citadel_hud_ability_upgrade_button.xml",
+      "sourcePath": "game/citadel/pak01_dir/panorama/layout/citadel_hud_ability_upgrade_button.xml",
+      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/7710b45d095368535a94595755d14ae212893aba/game/citadel/pak01_dir/panorama/layout/citadel_hud_ability_upgrade_button.xml",
+      "bytes": 808,
+      "sha256": "3e33eb188e1e63efe13bac9567c644561b3547897de06ef9dbf359be2fe7fe06",
+      "retrievedAt": "2026-12-26T17:07:10.412Z"
+    },
+    {
+      "file": "citadel_hud_ability_upgrade_pips.xml",
+      "sourcePath": "game/citadel/pak01_dir/panorama/layout/citadel_hud_ability_upgrade_pips.xml",
+      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/7710b45d095368535a94595755d14ae212893aba/game/citadel/pak01_dir/panorama/layout/citadel_hud_ability_upgrade_pips.xml",
+      "bytes": 1538,
+      "sha256": "374c8afa3261a3cdad6f7826f0110bec45a5745862dace86952802ab18a92517",
+      "retrievedAt": "2026-12-26T17:07:10.531Z"
+    },
+    {
+      "file": "steam.inf",
+      "sourcePath": "game/citadel/steam.inf",
+      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/7710b45d095368535a94595755d14ae212893aba/game/citadel/steam.inf",
+      "bytes": 176,
+      "sha256": "89a33b8a712749c2d2b395a8d8c09bb5f14fc0e8f0ff570de29f3d4053e1145e",
+      "retrievedAt": "2026-12-26T17:07:10.653Z"
+    }
+  ]
+}

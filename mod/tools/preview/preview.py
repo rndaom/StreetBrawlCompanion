@@ -1,81 +1,163 @@
-"""Rough browser preview of the mod's panels over a game screenshot: translates the Panorama style sheet to web CSS.
-usage: preview.py <repo> <dom.html fragment> <screenshot.png, or - for plain stand-ins from stock.html> <out.html> [width]"""
-import os, re, sys
-repo, dom, shot, out = sys.argv[1:5]
-width = int(sys.argv[5]) if len(sys.argv) > 5 else 1920
-stock = open(os.path.join(os.path.dirname(dom), 'stock.html')).read() if shot == '-' else ''
-backdrop = '#332b3a' if shot == '-' else f'url("file://{shot}") no-repeat'
-aspect = 'AspectRatio16x10' if width == 1728 else 'AspectRatio21x9' if width > 1920 else 'AspectRatio16x9'
-css = re.sub(r'/\*.*?\*/', '', open(repo + '/mod/src/sbc.css').read(), flags=re.S)
-def grad(m):
-    kind, body = m.group(1), m.group(2)
-    stops = re.findall(r'(from|to|color-stop)\(\s*([^)]*?)\s*\)', body)
-    cols = []
-    for k, v in stops:
-        if k == 'from': cols.append(v + ' 0%')
-        elif k == 'to': cols.append(v + ' 100%')
-        else: p, c = [x.strip() for x in v.split(',')]; cols.append(f'{c} {float(p)*100}%')
-    cols.sort(key=lambda c: float(c.split()[-1][:-1]))
-    if kind == 'radial': return 'radial-gradient(circle, ' + ', '.join(cols) + ')'
-    pts = re.findall(r'(\d+)%\s+(\d+)%', body)[:2]
-    return f'linear-gradient(to {"right" if pts[0][0] != pts[1][0] else "bottom"}, ' + ', '.join(cols) + ')'
-def decl(k, v):
-    v = re.sub(r'gradient\(\s*(linear|radial),(.*)\)\s*$', grad, v)
-    if k == 'flow-children': return f'--flow:{v}'
-    if k == 'horizontal-align': return f'--ha:{v}'
-    if k == 'vertical-align': return f'--va:{v}'
-    if k == 'ignore-parent-flow': return '--ipf:1'
-    if k == 'background-color' and 'gradient' in v: return f'background:{v}'
-    if k == 'width' and 'fill-parent-flow' in v: return 'flex:1;min-width:0'
-    if k == 'text-shadow': a = v.split(); return f'text-shadow:{a[0]} {a[1]} {a[2]} {a[4]}'
-    if k == 'box-shadow': a = v.split(); return f'outline:0px solid transparent;filter:drop-shadow({a[1]} {a[2]} {a[3]} {a[0]})'
-    if k == 'visibility' and v == 'collapse': return 'display:none'
-    if k == 'visibility' and v == 'visible': return 'display:revert-layer;--show:1'
-    if k == 'pre-transform-scale2d': return f'transform:scale({v})'
-    if k == 'transform': m = re.search(r"[-0-9.]+deg", v); return f'rotate:{m.group(0)}' if m else ''
-    if k == 'font-family': return 'font-family:' + {'oracle': 'GOracle,"Impact","Arial Narrow",sans-serif', 'block': 'GPulp,"Arial Black","Helvetica",sans-serif', 'sans': 'GSans,"Helvetica",sans-serif'}[v]
+"""Browser preview of the mod's marks: translates the Panorama style sheets to web CSS and lays the panels out like the game.
+usage: preview.py <repo> <work folder> <backdrop: - | draft screenshot.png | folder with rebuilt game pages> <width>"""
+import glob, json, os, re, sys
+repo, work, backdrop, width = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4])
+read = lambda path: open(path, encoding='utf8').read()
+marks = json.loads(read(work + '/marks.json'))
+page = os.path.join(backdrop, marks['page'].split('?')[0]) if os.path.isdir(backdrop) and marks['page'] else ''
+art = {}
+for f in sorted(glob.glob(os.path.join(backdrop, '..', 'kit', 'img', '**', '*.*'), recursive=True)) if page else []:
+    art.setdefault(os.path.basename(f).rsplit('.', 1)[0], 'file://' + os.path.realpath(f))
+def picture(source):
+    name = re.sub(r'(_(psd|png|svg|jpg))?\.\w+$', '', source.rsplit('/', 1)[-1])
+    return f'url("{art[name]}")' if name in art else 'radial-gradient(circle closest-side,#fff 0 88%,#0000 90%)'
+def gradient(m):
+    stops = []
+    for kind, value in re.findall(r'(from|to|color-stop)\(\s*([^)]*?)\s*\)', m.group(1)):
+        at, colour = [x.strip() for x in value.split(',')] if kind == 'color-stop' else ('0' if kind == 'from' else '1', value)
+        stops.append((float(at), colour))
+    return 'radial-gradient(circle closest-side, ' + ', '.join(f'{c} {a * 100:g}%' for a, c in sorted(stops)) + ')'
+def declaration(k, v, frame):
+    if k in ('flow-children', 'horizontal-align', 'vertical-align', 'ignore-parent-flow'): return f'--{k}:{v}'
+    if k == 'background-color' and 'gradient' in v: return 'background:' + re.sub(r'gradient\(\s*radial,(.*)\)\s*$', gradient, v)
+    if k == 'background-image': return 'background-image:' + picture(re.search(r'"(.*)"', v).group(1))
+    if k == 'wash-color': return f'background-color:{v};--washed:1'
+    if k == 'text-shadow': a = v.split(); return f'text-shadow:{a[0]} {a[1]} {a[2]} {a[4]},{a[0]} {a[1]} {a[2]} {a[4]}'
+    if k == 'visibility': return 'display:none' if v == 'collapse' else 'display:block'
+    if k == 'pre-transform-scale2d': return f'scale:{v}'
+    if k in ('brightness', 'saturation'):
+        value = 'saturate' if k == 'saturation' else k
+        return f'filter:{value}({v})' if frame else f'--{k}:{v};filter:brightness(var(--brightness,1)) saturate(var(--saturation,1))!important'
+    if k == 'font-family': return 'font-family:Radiance,sans-serif'
     if k == 'font-weight' and v == 'semi-bold': return 'font-weight:600'
     if k == 'ui-scale': return f'zoom:{v}'
-    if k == 'text-overflow' and v == 'shrink': return 'overflow:hidden'
-    if k.startswith(('animation', 'transition')): return ''
+    if k == 'text-overflow': return '--shrink:1'
+    if k.startswith('transition'): return ''
     return f'{k}:{v}'
-def rule(m):
-    sel, body = m.group(1), m.group(2)
-    if sel.strip().startswith('@'): return ''
-    sel = re.sub(r'\bImage\b', 'img', re.sub(r'\bLabel\b', 'span', sel))
-    return sel + '{' + ';'.join(filter(None, (decl(*[x.strip() for x in d.split(':', 1)]) for d in body.split(';') if ':' in d))) + '}\n'
-web = re.sub(r'@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}', '', css)
-web = re.sub(r'([^{}]+)\{([^{}]*)\}', rule, web)
-# The game's own fonts, read from the game folder when SBC_FONTS points at <Deadlock>/game/citadel/panorama/fonts.
-fonts = os.environ.get('SBC_FONTS', '')
-face = lambda name, file, weight='400', style='normal': f'@font-face{{font-family:{name};src:url("file://{fonts}/{file}");font-weight:{weight};font-style:{style}}}\n' if fonts else ''
-faces = (face('GOracle', 'valveoracle-medium.ttf') + face('GOracle', 'valveoracle-semibold.ttf', '700') + face('GPulp', 'valvepulp-bold.ttf', '100 900')
-         + face('GSans', 'radiance-regular.otf') + face('GSans', 'radiance-semibold.otf', '600') + face('GSans', 'radiance-bold.otf', '700')
-         + face('GSans', 'radiance-regularitalic.otf', '400', 'italic') + face('GSans', 'radiance-semibolditalic.otf', '600', 'italic'))
-html = f'''<!doctype html><meta charset=utf8><style>
-{faces}@property --flow{{syntax:"*";inherits:false}} @property --ha{{syntax:"*";inherits:false}} @property --va{{syntax:"*";inherits:false}} @property --ipf{{syntax:"*";inherits:false}}
-html,body{{margin:0;width:{width}px;height:1080px;overflow:hidden;background:{backdrop};color:#fff}}
-*{{box-sizing:border-box}} span{{display:block;line-height:1.15}} img{{display:block;background:radial-gradient(circle,#ffffffaa 0 30%,#0000 32%)}}
-.Card{{position:absolute;width:400px;height:400px}}
-#Stock div{{position:absolute;display:flex;align-items:center;justify-content:center;font:18px GSans,sans-serif;white-space:nowrap}}
-{web}</style><body class={aspect}><div id=Stock>{stock}</div><div id=ItemDraft class="ROOTCLASSES" style="position:absolute;inset:0">{open(dom).read()}</div>
-<script>
-for (const e of document.querySelectorAll('#ItemDraft *')) {{
-  if (e.classList.contains('Card')) continue;
-  const cs = getComputedStyle(e), ps = getComputedStyle(e.parentElement);
-  const flow = cs.getPropertyValue('--flow').trim(), pflow = ps.getPropertyValue('--flow').trim();
-  const ha = cs.getPropertyValue('--ha').trim(), va = cs.getPropertyValue('--va').trim();
-  if (flow && flow !== 'none') {{ e.style.display = cs.display === 'none' ? 'none' : 'flex'; e.style.flexDirection = flow.startsWith('down') ? 'column' : 'row'; if (flow.endsWith('wrap')) e.style.flexWrap = 'wrap'; }}
-  if (pflow && pflow !== 'none' && !cs.getPropertyValue('--ipf')) {{
-    const cross = pflow.startsWith('down') ? ha : va;
-    e.style.alignSelf = cross === 'center' ? 'center' : cross === 'right' || cross === 'bottom' ? 'flex-end' : 'flex-start';
-    e.style.flexShrink = 0; e.style.position = 'relative';
-  }} else {{
-    e.style.position = 'absolute'; let t = '';
-    if (ha === 'center') {{ e.style.left = '50%'; t += 'translateX(-50%) '; }} else if (ha === 'right') e.style.right = ps.paddingRight; else e.style.left = ps.paddingLeft;
-    if (va === 'center') {{ e.style.top = '50%'; t += 'translateY(-50%)'; }} else if (va === 'bottom') e.style.bottom = ps.paddingBottom; else e.style.top = ps.paddingTop;
-    if (t) e.style.transform = t;
-  }}
-}}
-</script>'''
-open(out, 'w').write(html)
+def body(text, frame=False):
+    return '{' + ';'.join(filter(None, (declaration(*[x.strip() for x in d.split(':', 1)], frame) for d in text.split(';') if ':' in d))) + '}\n'
+css = ''
+for sheet in ('sbc', 'sbc_abilities'):
+    text = re.sub(r'/\*.*?\*/', '', read(f'{repo}/mod/src/{sheet}.css'), flags=re.S)
+    for name, frames in re.findall(r"@keyframes\s+'?(\w+)'?\s*\{((?:[^{}]*\{[^{}]*\})*)[^{}]*\}", text):
+        css += f'@keyframes {name}{{' + re.sub(r'\{([^{}]*)\}', lambda m: body(m.group(1), True), frames) + '}\n'
+    text = re.sub(r'@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}', '', text)
+    css += re.sub(r'([^{}]+)\{([^{}]*)\}', lambda m: re.sub(r'\bLabel\b', '.Label', m.group(1)) + body(m.group(2)), text)
+
+head = ''.join(f'@property --{p}{{syntax:"*";inherits:false}}' for p in
+               ('flow-children', 'horizontal-align', 'vertical-align', 'ignore-parent-flow', 'washed', 'brightness', 'saturation', 'shrink'))
+head += '''
+.rec,.alt,#rr,#imb,.tag{display:none!important}
+.advised .card>.body,.card>.body{filter:none!important}
+.under,.over{position:absolute;inset:0}
+.Panel,.Label,.Image{position:absolute;box-sizing:border-box;margin:0;font-family:Radiance,sans-serif}
+.Label{line-height:1.2;white-space:nowrap}
+.abil>.pulse{display:none!important}.pip .fill.next{opacity:0!important}.pip.SbcTierNext .fill.next{opacity:1!important}
+#button_container>*{position:absolute;inset:0;background-size:100% 100%}
+'''
+if page:
+    html = read(page).replace('<head>', f'<head><base href="file://{os.path.realpath(backdrop)}/">', 1)
+else:
+    picture_css = f'url("file://{os.path.realpath(backdrop)}") no-repeat' if os.path.isfile(backdrop) else '#332b3a'
+    head += '''html,body{margin:0;width:%dpx;height:1080px;overflow:hidden;background:%s;color:#fff}
+.stock,.card,.abil,.pip{position:absolute;box-sizing:border-box}.card{width:400px;height:400px}.abil{width:97.2px;height:97.2px}.abil>*,.fill{position:absolute;inset:0}
+.pip{width:83px;height:19.4px;border-radius:50px;background:#23231E;overflow:hidden}.fill{opacity:0;border-radius:inherit}
+.stock{display:flex;align-items:center;justify-content:center;font:700 18px sans-serif;white-space:nowrap}''' % (width, picture_css)
+    if os.path.isfile(backdrop): head += '.stock{visibility:hidden}'
+    html = f'<!doctype html><meta charset=utf8><head></head><body><div id=screen>{read(work + "/stock.html")}</div></body>'
+for src in set(re.findall(r'data-src=\\?"([^"\\]+)', json.dumps(marks))): head += f'[data-src="{src}"]{{background:{picture(src)} center/contain no-repeat}}\n'
+script = r'''
+const M = MARKS, css = (e, n) => getComputedStyle(e).getPropertyValue(n).trim(), num = v => parseFloat(v) || 0;
+const put = (parent, cls, html, first) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; parent[first ? 'prepend' : 'append'](d); return d; };
+const washed = e => {
+  const image = css(e, 'background-image');
+  if (css(e, '--washed') && image !== 'none') Object.assign(e.style, { mask: image + ' center/100% 100% no-repeat', backgroundBlendMode: 'multiply' });
+};
+// Panorama's layout: children stack in the corner of their parent unless it has a flow, and are placed by alignment.
+function lay(e) {
+  const kids = [...e.children].filter(k => css(k, 'display') !== 'none');
+  kids.forEach(lay);
+  const flow = css(e, '--flow-children') === 'right', inFlow = k => flow && !css(k, '--ignore-parent-flow');
+  const pad = s => num(css(e, 'padding-' + s)) + num(css(e, 'border-' + s + '-width')), margin = (k, s) => num(css(k, 'margin-' + s));
+  let x = 0, w = 0, h = 0;
+  for (const k of kids) {
+    const limit = num(css(k, 'max-width'));
+    if (css(k, '--shrink') && limit) {
+      const text = document.createRange(), room = limit - num(css(k, 'padding-left')) - num(css(k, 'padding-right'));
+      text.selectNodeContents(k);
+      k.style.height = k.offsetHeight + 'px';
+      while (text.getBoundingClientRect().width / k.currentCSSZoom > room && num(css(k, 'font-size')) > 6) k.style.fontSize = num(css(k, 'font-size')) - 0.25 + 'px';
+      k.style.lineHeight = num(k.style.height) + 'px';
+    }
+    k.w = k.offsetWidth; k.h = k.offsetHeight;
+    k.x = inFlow(k) ? (x += margin(k, 'left')) : 0;
+    if (inFlow(k)) x += k.w + margin(k, 'right');
+    w = Math.max(w, x, inFlow(k) ? 0 : k.w); h = Math.max(h, k.h);
+  }
+  if (kids.length && css(e, 'position') === 'absolute' && e.classList.contains('Panel')) {
+    if (!e.offsetWidth || e.offsetWidth <= pad('Left') + pad('Right') + 1 || flow) e.style.width = w + pad('left') + pad('right') + 'px';
+    if (e.offsetHeight <= pad('top') + pad('bottom') + 1) e.style.height = h + pad('top') + pad('bottom') + 'px';
+  }
+}
+function place(e) {
+  const W = e.clientWidth, H = e.clientHeight, s = getComputedStyle(e);
+  const inner = [num(s.paddingLeft), num(s.paddingTop), W - num(s.paddingLeft) - num(s.paddingRight), H - num(s.paddingTop) - num(s.paddingBottom)];
+  for (const k of e.children) {
+    if (css(k, 'display') === 'none') continue;
+    const c = getComputedStyle(k), m = side => num(c['margin' + side]), ha = css(k, '--horizontal-align'), va = css(k, '--vertical-align');
+    const flow = css(e, '--flow-children') === 'right' && !css(k, '--ignore-parent-flow'), w = k.offsetWidth, h = k.offsetHeight, z = num(c.zoom) || 1;
+    const left = flow ? k.x : ha === 'center' ? (inner[2] - w * z + m('Left') - m('Right')) / 2 : ha === 'right' ? inner[2] - w * z - m('Right') : m('Left');
+    const top = va === 'center' ? (inner[3] - h * z + m('Top') - m('Bottom')) / 2 : va === 'bottom' ? inner[3] - h * z - m('Bottom') : m('Top');
+    Object.assign(k.style, { margin: 0, left: (inner[0] + left) / z + 'px', top: (inner[1] + top) / z + 'px', width: w + 'px', height: h + 'px' });
+    place(k);
+  }
+}
+function draw() {
+  const screenEl = document.querySelector('#screen,#stage'), made = [];
+  M.root.split(' ').filter(Boolean).forEach(c => screenEl.classList.add(c));
+  document.querySelectorAll('.card').forEach((c, i) => {
+    const mark = M.cards[i];
+    if (!mark) return;
+    c.className += ' ' + mark.cls;
+    c.style.overflow = 'hidden';
+    made.push(put(c, 'under', mark.under, true), put(c, 'over', mark.over));
+  });
+  if (M.reroll) {
+    const holder = put(document.querySelector('#reroll-button'), 'over', M.reroll), b = holder.getBoundingClientRect();
+    Object.assign(holder.style, { inset: 'auto', left: 0, top: 0, zoom: 1.4, width: b.width / 1.4 + 'px', height: b.height / 1.4 + 'px' });
+    made.push(holder);
+  }
+  const pips = [...document.querySelectorAll('.pip')];
+  pips.forEach(p => { const d = document.createElement('div'); d.id = 'AbilityUpgradePips'; p.replaceWith(d); d.append(p); });
+  document.querySelectorAll('div.abil').forEach((a, i) => {
+    const icon = M.icons[i], b = a.getBoundingClientRect();
+    const face = document.createElement('div');
+    face.id = 'button_container'; face.style.cssText = 'position:absolute;inset:0';
+    a.querySelector('.disc').classList.add('ability_bg'); a.querySelector('.ring').classList.add('ability_ring');
+    face.append(a.querySelector('.disc'), a.querySelector('.ring')); a.prepend(face);
+    a.className += ' ' + icon.cls;
+    // The label hangs from the icon's container, whose bottom is the same for all four.
+    const slot = put(document.querySelector('.open') || TAB ? put(screenEl, 'wants_scoreboard', '') : screenEl, icon.cls, icon.marks);
+    slot.id = 'slot_signature_' + (i + 1);
+    Object.assign(slot.style, { position: 'absolute', zoom: 0.81, left: (b.left + b.width / 2) / 0.81 - 100 + 'px', top: 1051 / 0.81 - 200 + 'px', width: '200px', height: '200px' });
+    made.push(slot);
+    if (pips.length) icon.pips.forEach((cls, t) => {
+      const pip = pips[i * 3 + t], flash = pip.querySelector('.fill.next');
+      pip.className += ' ' + cls; flash.classList.add('upgradeReadyFlash');
+      for (const e of [pip, flash]) if (/Tier/.test(cls)) e.style.borderWidth = num(css(e, 'border-width')) * 0.486 + 'px';
+    });
+  });
+  made.forEach(e => { lay(e); place(e); e.querySelectorAll('*').forEach(washed); });
+  document.querySelectorAll('.ability_ring').forEach(washed);
+  document.getAnimations().forEach(a => {
+    if (!/^Sbc/.test(a.animationName || '')) return;
+    a.pause();
+    a.currentTime = a.effect.getTiming().iterations === Infinity ? a.effect.getTiming().duration / 2 : a.effect.getTiming().duration;
+  });
+}
+setTimeout(() => Promise.all([400, 600, 700].map(w => document.fonts.load(w + ' 19px Radiance')).concat(document.fonts.load('italic 700 15px Radiance'))).then(draw), 1500);
+'''.replace('MARKS', json.dumps(marks).replace('</', '<\\/'), 1).replace('TAB', 'true' if 'state=tab' in marks['page'] else 'false', 1)
+# Function form: the script holds backslashes and dollars.
+html = html.replace('</head>', '<style>' + head + css + '</style></head>', 1)
+html = html.replace('</body>', '<script>' + script + '</script></body>', 1)
+open(work + '/preview.html', 'w', encoding='utf8').write(html)

@@ -8,10 +8,11 @@
 //  1. Fetch the deadlock-api asset snapshot for the client version (scripts/sync-catalog.mjs --fetch).
 //  2. Find the SteamTracking/GameTracking-Deadlock commit for that version and download the
 //     auxiliary Valve files listed in the previous source manifest, then repin both sync scripts.
-//  3. Rebuild the catalogue from the saved archive, then the context catalogue, Broker items, icon caches and
-//     Street Brawl statistics (games since STREET_BRAWL_PATCH_START in src/screen/street-brawl-fetch.ts).
+//  3. Rebuild the catalogue from the saved archive, then the context catalogue, Broker items and icon caches.
 //  4. Repin the item base-fact table in src/screen/screen-advice.ts to the new snapshot.
-//  5. Rebuild and install the in-game mod (`npm run mod:install`).
+//  5. Download the Street Brawl statistics (games since STREET_BRAWL_PATCHES in src/screen/street-brawl-fetch.ts). Last,
+//     because it is the step a busy API can fail: everything else is then in place and the step can be rerun alone.
+//  6. Rebuild and install the in-game mod (`npm run mod:install`).
 import { spawn } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
@@ -152,19 +153,19 @@ async function main() {
   await node('scripts/sync-catalog.mjs', '--client-version', clientVersion, '--from-dir', `data/catalog-sources/${archive}`);
   await node('scripts/sync-context-catalog.mjs', '--rebuild');
   await node('scripts/sync-broker-items.mjs', '--fetch');
-  await node('scripts/sync-street-brawl-data.mjs');
   console.log('\n> repin item base facts');
   await repinBaseFacts(clientVersion, archive);
+  await node('scripts/sync-street-brawl-data.mjs');
   await node('scripts/replay-drafts.mjs');
 
   const after = await heroNames();
   const added = [...after].filter(([id]) => !before.has(id)).map(([, name]) => name);
   const removed = [...before].filter(([id]) => !after.has(id)).map(([, name]) => name);
   console.log(`\nDone: client ${clientVersion}, ${after.size} heroes.${added.length ? ` New: ${added.join(', ')}.` : ''}${removed.length ? ` Removed: ${removed.join(', ')}.` : ''}`);
-  // Street Brawl statistics only count games since the last major balance patch (STREET_BRAWL_PATCH_START).
+  // Street Brawl statistics only count games since the last balance patch (STREET_BRAWL_PATCHES).
   const brawl = JSON.parse(await fs.readFile(path.join(root, 'data/street-brawl-data.json'), 'utf8'));
-  console.log(`Street Brawl statistics: games since ${brawl.window?.since?.slice(0, 10) ?? 'unknown'}. After a major item or balance patch,`
-    + ' move STREET_BRAWL_PATCH_START in src/screen/street-brawl-fetch.ts to its date and rerun node scripts/sync-street-brawl-data.mjs.');
+  console.log(`Street Brawl statistics: games since ${brawl.window?.since?.slice(0, 10) ?? 'unknown'}. After an item or balance patch,`
+    + ' add it to STREET_BRAWL_PATCHES in src/screen/street-brawl-fetch.ts and rerun node scripts/sync-street-brawl-data.mjs.');
   console.log('Next: npm test && npm run mod:install');
 }
 

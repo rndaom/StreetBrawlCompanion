@@ -21,15 +21,3 @@ export function draftTierOf(cards: readonly { tier: number | null | undefined; r
   }
   return [...counts].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0] ?? null;
 }
-
-/**
- * The draft tiers still to come from a place in the match, in order: this round's choices from
- * `choice` (1-3) on, then every later round's. Empty when the round is not in the table.
- */
-export function upcomingDraftTiers(round: number, choice: number): number[] {
-  const tiers: number[] = [];
-  for (let current = round; CHOICE_TIERS[current]; current++) {
-    tiers.push(...CHOICE_TIERS[current]!.slice(current === round ? Math.max(0, Math.min(3, choice) - 1) : 0));
-  }
-  return tiers;
-}

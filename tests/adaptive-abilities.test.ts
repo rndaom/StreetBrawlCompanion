@@ -26,9 +26,11 @@ describe('adaptive upgrades', () => {
     expect(plan.next!.spendNow).toHaveLength(12);
     expect(plan.next!.spendNow.reduce((s, entry) => s + entry.cost, 0)).toBe(32);
     const ranks = [...start];
+    let left = plan.abilityPoints!;
     for (const [i, step] of plan.next!.spendNow.entries()) {
-      expect(abilityAdvice('hero_bebop', ranks, 1, imbued)!.next!.slot).toBe(step.slot);
+      expect(abilityAdvice('hero_bebop', ranks, left, imbued)!.next!.slot).toBe(step.slot);
       expect(++ranks[step.slot]!).toBe(step.tier);
+      left -= step.cost;
       expect(plan.abilities[step.slot]!.steps[step.tier - 1]).toBe(i + 1);
     }
   });

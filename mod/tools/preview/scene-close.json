@@ -1,0 +1,3 @@
+{"page":"draft.html?look=a&state=close&still","round":1,"choice":1,"rerolls":1,"hero":81,"enemies":[13,17,15,49],
+ "advice":{"pick":0,"alternativePosition":1,"decision":"best","closeCall":true,"reroll":false,"why":{"kind":"hero","icon":"file://{images}/heroes/apollo_card.png","text":"Strong on Apollo"}},
+ "cards":[{"name":"Rebuttal","cls":["isArmor"]},{"name":"Mystic Regeneration","cls":["isTech"]},{"name":"Extra Regen","cls":["isArmor"]}]}

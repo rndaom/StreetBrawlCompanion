@@ -20,7 +20,7 @@ var SbcStore = (function () {
 
   var panel = null, ready = false, queue = [], pending = null, nextId = 1;
   var timer = null, loading = null, idle = null, held = false;
-  var listeners = [], updateListeners = [], current = null, remoteLoaded = false, remoteError = "";
+  var listeners = [], updateListeners = [], current = null;
   var updateState = null;
 
   function ok(p) { return !!(p && (!p.IsValid || p.IsValid())); }
@@ -43,12 +43,12 @@ var SbcStore = (function () {
     if (typeof SbcCore !== "undefined" && SbcCore.normalizeModSettings) {
       return SbcCore.normalizeModSettings(raw);
     }
+    // Only without SbcCore. The same defaults as DEFAULT_MOD_SETTINGS in src/mod/settings.ts.
     var def = {
-      v: 1, t: 0, enabled: true, maxActiveItems: 4, showReroll: true, reasonDetail: "full",
-      showTeamItems: true, matchReview: false, tabAbilityGuide: true, apReminder: true, draftAbilityChart: false,
-      dimOtherCards: true, animations: "full", uiScale: 100, debugProbe: false
+      v: 2, t: 0, recommendItems: true, maxActiveItems: 4, showReason: true, showReroll: true,
+      showTeamItems: false, recommendUpgrades: true, recommendImbues: true, animations: true, uiScale: 100
     };
-    if (!raw || typeof raw !== "object") return def;
+    if (!raw || typeof raw !== "object" || raw.v !== def.v) return def;
     var out = {};
     for (var k in def) out[k] = Object.prototype.hasOwnProperty.call(raw, k) ? raw[k] : def[k];
     return out;
@@ -262,7 +262,11 @@ var SbcStore = (function () {
     return normalize(current);
   }
 
-  function set(from, patch, persistCb) {
+  function persist(from, s) {
+    request(from || $.GetContextPanel(), "set", JSON.stringify(s));
+  }
+
+  function set(from, patch) {
     var next = normalize(current || readSession(from));
     for (var k in patch) {
       if (patch.hasOwnProperty(k)) next[k] = patch[k];
@@ -272,24 +276,12 @@ var SbcStore = (function () {
     current = next;
     writeSession(from, next);
     notify();
-    request(from || $.GetContextPanel(), "set", JSON.stringify(next), function (err) {
-      remoteError = err ? String(err) : "";
-      if (persistCb) persistCb(err || null, next);
-    });
+    persist(from, next);
     return next;
   }
 
-  function reset(from, persistCb) {
-    var def = normalize(null);
-    def.t = Date.now();
-    current = def;
-    writeSession(from, def);
-    notify();
-    request(from || $.GetContextPanel(), "set", JSON.stringify(def), function (err) {
-      remoteError = err ? String(err) : "";
-      if (persistCb) persistCb(err || null, def);
-    });
-    return def;
+  function reset(from) {
+    return set(from, normalize(null));
   }
 
   function updateInfo(from) {
@@ -350,21 +342,21 @@ var SbcStore = (function () {
     else if (!current) current = normalize(null);
     request(from || $.GetContextPanel(), "get", null, function (err, value) {
       if (err) {
-        remoteError = String(err);
         if (cb) cb(err, get(from));
         // The page was unreachable; look for an update again once the connection had time to come up.
         if (err !== "disabled") $.Schedule(RETRY, function () { checkUpdate(from); });
         return;
       }
-      remoteLoaded = true;
-      remoteError = "";
       if (value) {
         try {
-          var parsed = normalize(JSON.parse(value));
+          var stored = JSON.parse(value);
+          var parsed = normalize(stored);
           if (!current || parsed.t >= (current.t || 0)) {
             current = parsed;
             writeSession(from, parsed);
             notify();
+            // Without SbcCore an older save reads as the defaults; it must not be replaced by them.
+            if (stored.v !== parsed.v && typeof SbcCore !== "undefined") persist(from, parsed);
           }
         } catch (e) {}
       }
@@ -387,10 +379,6 @@ var SbcStore = (function () {
     if (typeof fn === "function") updateListeners.push(fn);
   }
 
-  function status() {
-    return { loaded: remoteLoaded, error: remoteError };
-  }
-
   return {
     get: get,
     set: set,
@@ -398,7 +386,6 @@ var SbcStore = (function () {
     load: load,
     hold: hold,
     onChange: onChange,
-    status: status,
     normalize: normalize,
     checkUpdate: checkUpdate,
     updateInfo: updateInfo,

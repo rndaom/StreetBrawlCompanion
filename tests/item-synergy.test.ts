@@ -85,21 +85,21 @@ describe('item-pair synergy in the pick', () => {
     expect(pairSynergy(offered, ownedC, data)).toBeNull();
   });
 
-  it('scores the shrunk lift (no noise band: the shrinking alone is calibrated), capped at 2 points', () => {
+  it('scores the shrunk lift at a fifth, capped at half a point', () => {
     setStreetBrawlData(withPairs([[offered, ownedA, 0.02, 1_000_000]], 1));
-    // 2.0 points shrunk by 1,000,000 / 1,000,001, at 60 per win-rate point.
-    expect(ownedSynergy(offered, [ownedA]).points).toBeCloseTo(0.02 * 60, 3);
-    expect(streetBrawlFit(offered, hero, [], [ownedA]).points).toBeCloseTo(streetBrawlFit(offered, hero).points + 1.2, 1);
+    // 2.0 points shrunk by 1,000,000 / 1,000,001, at 12 per win-rate point.
+    expect(ownedSynergy(offered, [ownedA]).points).toBeCloseTo(0.02 * 12, 3);
+    expect(streetBrawlFit(offered, hero, [], [ownedA]).points).toBeCloseTo(streetBrawlFit(offered, hero).points + 0.24, 1);
     // A small lift scores in proportion; a pair of `priorMatches` games keeps half of its lift.
     setStreetBrawlData(withPairs([[offered, ownedA, 0.004, 1_000_000]], 1));
-    expect(ownedSynergy(offered, [ownedA]).points).toBeCloseTo(0.004 * 60, 3);
+    expect(ownedSynergy(offered, [ownedA]).points).toBeCloseTo(0.004 * 12, 3);
     setStreetBrawlData(withPairs([[offered, ownedA, 0.004, 1_000]], 1_000));
-    expect(ownedSynergy(offered, [ownedA]).points).toBeCloseTo(0.002 * 60, 3);
-    // Four strong partners would add 6.6 points; the cap holds it at 2 (and at -2 the other way).
+    expect(ownedSynergy(offered, [ownedA]).points).toBeCloseTo(0.002 * 12, 3);
+    // Four strong partners would add 1.6 points; the cap holds it at 0.5 (and at -0.5 the other way).
     setStreetBrawlData(withPairs([ownedA, ownedB, ownedC, ownedD].map(id => [offered, id, 0.033, 1_000_000] as [string, string, number, number]), 1));
-    expect(ownedSynergy(offered, [ownedA, ownedB, ownedC, ownedD]).points).toBe(2);
+    expect(ownedSynergy(offered, [ownedA, ownedB, ownedC, ownedD]).points).toBe(0.5);
     setStreetBrawlData(withPairs([ownedA, ownedB, ownedC, ownedD].map(id => [offered, id, -0.033, 1_000_000] as [string, string, number, number]), 1));
-    expect(ownedSynergy(offered, [ownedA, ownedB, ownedC, ownedD]).points).toBe(-2);
+    expect(ownedSynergy(offered, [ownedA, ownedB, ownedC, ownedD]).points).toBe(-0.5);
   });
 
   it('is exactly today\'s result with no owned items, no pair data or no pair for the owned items', () => {
@@ -122,8 +122,8 @@ describe('item-pair synergy in the pick', () => {
     expect(fit.reasons.join(' ')).toContain(`Pairs well with your ${nameA} (+${good}).`);
     expect(fit.concerns.join(' ')).toContain(`Pairs poorly with your ${nameB} (-${bad}).`);
     setStreetBrawlData(withPairs([[offered, ownedA, 0.045, 50_000]]));
-    // +2 synergy points against the item's own result.
-    if (streetBrawlFit(offered, null).points < 2) expect(streetBrawlFit(offered, null, [], [ownedA]).reasons[0]).toMatch(/^Pairs well with your /);
+    // +0.5 synergy points against the item's own result.
+    if (streetBrawlFit(offered, null).points < 0.5) expect(streetBrawlFit(offered, null, [], [ownedA]).reasons[0]).toMatch(/^Pairs well with your /);
     // Below the naming edge: scored, not named.
     setStreetBrawlData(withPairs([[offered, ownedA, SYNERGY_EDGE * 0.9, 1_000_000]], 1));
     const quiet = streetBrawlFit(offered, null, [], [ownedA]);
@@ -155,7 +155,7 @@ describe('item-pair synergy in the pick', () => {
     setStreetBrawlData(withPairs([[offered, partner, 0.04, 1_000_000]], 1));
     const plain = draftPool(hero, tier)!, owned = draftPool(hero, tier, [], { owned: [partner] })!;
     const card = (pool: typeof plain) => pool.find(entry => entry.id === offered)!.value;
-    expect(card(owned) - card(plain)).toBeCloseTo(2, 6);
+    expect(card(owned) - card(plain)).toBeCloseTo(0.04 * 12, 5);
     expect(owned.filter(entry => entry.id !== offered).map(entry => entry.value)).toEqual(plain.filter(entry => entry.id !== offered).map(entry => entry.value));
   });
 });

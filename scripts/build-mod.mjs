@@ -5,11 +5,12 @@
  *   1. Bundles src/mod/core.ts -> mod/dist/sbc_core.js (with trimmed client data for fast HUD startup).
  *   2. Reads stock Deadlock layouts from the local game's pak01_dir.vpk (no Valve files are stored in this repo).
  *   3. Patches only unconflicted layouts (verified against CompLock HUD++ and other installed addons).
- *   4. Compiles standalone custom layouts (sbc_settings, sbc_ap_nudge), stylesheets, and scripts into
+ *   4. Compiles standalone custom layouts (sbc_settings), stylesheets, and scripts into
  *      mod/dist/street_brawl_companion_dir.vpk.
  *
  * Usage:
- *   node scripts/build-mod.mjs [--install] [--game <Deadlock folder>] [--skeleton <out.json>]
+ *   node scripts/build-mod.mjs [--install] [--debug] [--game <Deadlock folder>] [--skeleton <out.json>]
+ *   --debug turns on the console diagnostics (SbcCore.debug); such a build cannot write the release manifest.
  */
 import { build } from 'esbuild';
 import crypto from 'node:crypto';
@@ -35,13 +36,14 @@ const PKG = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
 const MOD_VERSION = String(PKG.version || '0.9.0');
 const REPO_URL = 'https://github.com/rndaom/StreetBrawlCompanion';
 const VPK_ASSET_NAME = 'street_brawl_companion_dir.vpk';
+// Its own name, so a debug build is never uploaded as the release.
+const DEBUG_VPK_NAME = 'street_brawl_companion_debug_dir.vpk';
 const MARK = Buffer.from('street-brawl-companion-mod');
 const LEGACY_MARK = Buffer.from('street-brawl-companion-poc');
 
 const LAYOUTS = {
   draft: 'panorama/layout/citadel_item_draft_panel.vxml_c',
   option: 'panorama/layout/citadel_item_draft_option.vxml_c',
-  abilityBtn: 'panorama/layout/citadel_hud_ability_button.vxml_c',
   abilityPips: 'panorama/layout/citadel_hud_ability_upgrade_pips.vxml_c',
   abilityIcon: 'panorama/layout/hud_ability_icon.vxml_c',
 };
@@ -96,109 +98,133 @@ const includeRef = compiledPath => ({
   child: { eType: 'REFERENCE_COMPILED', name: compiledPath },
 });
 
-export function draftPanels() {
-  const title = text => L(null, 'SbcTitle', text);
-  return [
-    P('Panel', 'Sbc', null, [
-      P('Panel', 'SbcLeft', null, [
-        L('SbcItem'), L('SbcAlt'), L('SbcImbue', 'SbcEmpty'), L('SbcReason'), P('Panel', 'SbcReasons'),
-        P('Panel', 'SbcBonusButtons'),
-        P('Panel', 'SbcDraftUpdate', 'SbcEmpty', [
-          P('Panel', 'SbcDraftUpdateDot'),
-          L('SbcDraftUpdateText', null, ''),
-        ]),
-      ]),
-      P('Panel', 'SbcReroll', null, [L('SbcRerollText', null, 'Recommended')]),
-      P('Panel', 'SbcDetails', 'SbcEmpty'),
-      P('Panel', 'SbcBonusPicker', 'SbcEmpty'),
-      P('Panel', 'SbcRight', null, [
-        title('Ability order'), P('Panel', 'SbcAbilities'), L('SbcAbilityNext'), L('SbcAbilityNote', 'SbcNote'),
-      ]),
-    ], { hittestchildren: 'true' }),
-  ];
+/** The game takes one :not() per element, with only another pseudo-class after it. Anything else makes it reject the
+ *  sheet and every layout that includes it, and Deadlock does not start without its ability icon layout. */
+export function checkStyle(name, css) {
+  for (const [part, rest] of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/:not\([^()]*\)([^\s>,{]*)/g)) {
+    if (/^[^:]|:not\(|[.#]/.test(rest)) throw new Error(`${name}: the game cannot read the selector part "${part}"`);
+  }
 }
 
+/** The game's own words, translated in every language. */
+const RECOMMENDED = '#Citadel_HeroBuilds_AP_Next_Indicator';
+
 export function optionFirstPanels() {
-  return [P('Panel', 'SbcCardHalo')];
+  return [P('Panel', 'SbcHalo', null, [P('Panel', 'SbcHaloGlow'), P('Panel', 'SbcHaloRing')])];
 }
 
 export function optionLastPanels() {
   return [
-    P('Panel', 'SbcBadge', null, [L('SbcBadgeText', null, 'Best pick'), L('SbcBadgeEdge')]),
-    P('Panel', 'SbcCardNotes', 'SbcEmpty', [L('SbcMainNote'), L('SbcBonusOne'), L('SbcBonusTwo')]),
+    P('Panel', 'SbcMarks', null, [
+      L('SbcTag', null, RECOMMENDED),
+      P('Panel', 'SbcWhy', 'SbcEmpty', [
+        P('Panel', 'SbcWhyPicture', null, [P('Image', 'SbcWhyIcon', null, [], { scaling: 'stretch-to-fit-preserve-aspect' })]),
+        L('SbcWhyLead', 'SbcEmpty', ''), L('SbcWhyText', null, ''),
+      ]),
+    ]),
+    P('Panel', 'SbcStar', null, [P('Panel', 'SbcStarIcon')]),
   ];
 }
 
-export function settingsLayoutAst() {
-  // Note: Panorama's BLoadLayout keeps the target panel's own id (#SbcSettingsHost) and loads the XML root
-  // panel's children into it. Wrapping #SbcBackdrop + #SbcSettingsPanel inside an outer root Panel ensures
-  // #SbcSettingsPanel keeps its exact id and layout rules when loaded dynamically.
-  return {
-    eType: 'ROOT',
-    vecChildren: [
-      {
-        eType: 'STYLES',
-        vecChildren: [
-          includeRef('panorama/styles/citadel_base_styles.vcss'),
-          includeRef('panorama/styles/sbc_settings.vcss'),
-        ],
-      },
-      P('Panel', null, 'SbcOverlayRoot', [
-        P('Panel', 'SbcBackdrop', null, [], { hittest: 'true' }),
-        P('Panel', 'SbcSettingsPanel', null, [
-          P('Panel', 'SbcSettingsInner', null, [
-            P('Panel', 'SbcSettingsHead', null, [
-              P('Panel', 'SbcSettingsTitleRow', null, [
-                P('Panel', 'SbcSettingsTitles', null, [
-                  L('SbcSettingsTitle', null, 'STREET BRAWL'),
-                ]),
-                P('Button', 'SbcSettingsClose', null, [], { hittest: 'true' }),
-              ], { hittest: 'true' }),
-            ], { hittest: 'true' }),
-            P('Panel', 'SbcUpdateBanner', null, [
-              P('Panel', 'SbcUpdateHead', null, [
-                P('Panel', 'SbcUpdateGem'),
-                L('SbcUpdateTitle', null, 'Update available'),
-              ]),
-              L('SbcUpdateDesc', null, "Auto-updater didn't apply this update yet."),
-              P('Panel', 'SbcUpdateActions', null, [
-                P('Button', 'SbcUpdateOpen', null, [L('SbcUpdateOpenLabel', null, 'Open GitHub')], { hittest: 'true' }),
-                P('Button', 'SbcUpdateCopy', null, [L('SbcUpdateCopyLabel', null, 'Copy link')], { hittest: 'true' }),
-              ], { hittest: 'true' }),
-            ], { hittest: 'true' }),
-            P('Panel', 'SbcSettingsTabs', null, [], { hittest: 'true' }),
-            P('Panel', 'SbcSettingsBodies', null, [], { hittest: 'true' }),
-            P('Panel', 'SbcSettingsFoot', null, [
-              P('Panel', 'SbcSettingsStatusGem'),
-              L('SbcSettingsStatus', null, 'Ready'),
-              L('SbcSettingsVersion', null, ''),
-              P('Button', 'SbcSettingsReset', null, [L('SbcSettingsResetLabel', null, 'Reset defaults')], { hittest: 'true' }),
-            ], { hittest: 'true' }),
-          ], { hittest: 'true' }),
-          P('Panel', null, 'SbcCorner SbcCornerTL'),
-          P('Panel', null, 'SbcCorner SbcCornerTR'),
-          P('Panel', null, 'SbcCorner SbcCornerBL'),
-          P('Panel', null, 'SbcCorner SbcCornerBR'),
-        ], { hittest: 'true' }),
-      ], { hittest: 'false' }),
-    ],
-  };
+export function abilityIconPanels() {
+  return [
+    P('Panel', 'SbcMark', null, [
+      L('SbcMarkTag', null, RECOMMENDED),
+      P('Panel', 'SbcImbueMark', null, [
+        P('Image', 'SbcImbueIcon', null, [], { scaling: 'stretch-to-fit-preserve-aspect' }),
+        L('SbcImbueText', null, '#item_info_imbue'), L('SbcImbuedText', null, '#Citadel_Ability_IsImbued'),
+      ]),
+    ]),
+  ];
 }
 
-export function apNudgeLayoutAst() {
+/** The game's own sheets the settings page builds on, in include order. */
+const SETTINGS_STOCK_STYLES = ['citadel_base_styles', 'popups/popup_settings'];
+
+const settingsRow = (kind, key, label, control) => {
+  const reset = P('CitadelButton', null, 'XSmall Fill ResetButton SettingsRowResetButton', [],
+    { imagesrc: 's2r://panorama/images/icons/reset.vsvg', hittest: 'true' });
+  // Like the game's rows, the arrow follows the last choice, and has its own place in the other kinds.
+  const inline = kind === 'Radio';
+  return P('Panel', `SbcRow_${key}`, `SettingsRow SettingsRow${kind}`, [
+    P('Panel', null, 'HR1px'),
+    P('Panel', null, 'SettingsRowBackground Shadow'),
+    P('Panel', null, 'SettingsRowBackground'),
+    P('Panel', null, 'SettingContent', [...(label ? [L(null, 'SettingLabel', label)] : []), ...control, ...(inline ? [reset] : [])]),
+    ...(inline ? [] : [reset]),
+  ], { hittest: 'true' });
+};
+const toggleRow = (key, label) => settingsRow('Toggle', key, null, [
+  P('Button', null, 'SbcToggle', [
+    L(null, 'SettingLabel', label),
+    P('Panel', null, 'SwitchButton', [P('Panel', null, 'SbcHandle')]),
+  ], { hittest: 'true' }),
+]);
+const choices = (group, texts) => P('Panel', null, 'SbcChoices',
+  texts.map(text => P('RadioButton', null, null, [], { group, text, hittest: 'true' })));
+const settingsGroup = (title, rows) => P('Panel', null, 'SettingsSubsectionContainer', [
+  P('Panel', null, 'SubsectionBackground'),
+  P('Panel', null, 'SettingsSubsectionTitleContainer', [L(null, 'SettingsSectionSubtitle', title)]),
+  P('Panel', null, 'SettingsSectionColumnContainer', [P('Panel', null, 'SettingsSectionColumn', rows)]),
+], { hittest: 'true' });
+
+export function settingsLayoutAst() {
+  // BLoadLayout keeps the target panel's own id (#SbcSettingsHost) and only takes the root panel's children,
+  // so nothing may rely on the root panel here.
   return {
     eType: 'ROOT',
     vecChildren: [
       {
         eType: 'STYLES',
-        vecChildren: [
-          includeRef('panorama/styles/citadel_base_styles.vcss'),
-          includeRef('panorama/styles/sbc_abilities.vcss'),
-        ],
+        vecChildren: [...SETTINGS_STOCK_STYLES, 'sbc_settings'].map(name => includeRef(`panorama/styles/${name}.vcss`)),
       },
-      P('Panel', null, 'SbcApRoot', [
-        P('Panel', 'SbcApNudge', null, [P('Panel', 'SbcApNudgeGem'), L('SbcApNudgeText', null, '')], { hittestchildren: 'false' }),
-      ], { hittest: 'false', hittestchildren: 'false' }),
+      P('Panel', null, null, [
+        P('Panel', 'SbcBackdrop', null, [], { hittest: 'true' }),
+        P('Panel', 'SettingsBody', null, [
+          P('Panel', 'SbcSettingsPage', 'SettingsSectionContainer', [
+            P('Panel', null, 'SettingsSectionTitleContainer', [
+              L(null, 'SettingsSectionTitle', 'Street Brawl'),
+              P('Button', 'SbcResetAll', null, [P('Image', null, null, [], { src: 's2r://panorama/images/icons/reset.vsvg' })], { hittest: 'true' }),
+            ]),
+            settingsGroup('Draft', [
+              toggleRow('recommendItems', 'Recommend items'),
+              settingsRow('Radio', 'maxActiveItems', 'Active items', [choices('SbcActiveItems', ['0', '1', '2', '3', 'Any'])]),
+              toggleRow('showReason', 'Show reason'),
+              toggleRow('showReroll', 'Recommend re-rolls'),
+              toggleRow('showTeamItems', 'Show everyone\u2019s items'),
+            ]),
+            settingsGroup('Abilities', [
+              toggleRow('recommendUpgrades', 'Recommend upgrades'),
+              toggleRow('recommendImbues', 'Recommend imbues'),
+            ]),
+            settingsGroup('Display', [
+              toggleRow('animations', 'Animations'),
+              settingsRow('Slider', 'uiScale', 'Size', [
+                P('Slider', 'Slider', 'HorizontalSlider', [
+                  L(null, 'SbcSizeDefault', '100%'),
+                  P('Panel', null, 'SbcSizeNotch'),
+                ], { direction: 'horizontal', hittest: 'true' }),
+                L(null, 'SbcSizeValue', '100%'),
+                // Shown instead of the slider if the game does not let a script use one.
+                choices('SbcSizes', ['85%', '90%', '95%', '100%', '105%', '110%', '115%', '120%']),
+              ]),
+            ]),
+          ], { hittest: 'true' }),
+        ]),
+        P('Button', 'SbcBack', 'FooterButton light', [
+          P('CitadelBinding', null, null, [], { action: 'MenuBack' }),
+          L(null, 'FooterCommandLabel', '#menu_exit_db_page'),
+        ], { hittest: 'true' }),
+        P('Panel', 'SbcAbout', null, [
+          L('SbcVersion', null, ''),
+          L('SbcStats', null, ''),
+          P('Panel', 'SbcUpdate', null, [
+            L('SbcUpdateText', null, ''),
+            P('Button', 'SbcUpdateOpen', null, [L(null, null, 'Open')], { hittest: 'true' }),
+            P('Button', 'SbcUpdateCopy', null, [L('SbcUpdateCopyLabel', null, 'Copy link')], { hittest: 'true' }),
+          ]),
+        ]),
+      ]),
     ],
   };
 }
@@ -396,7 +422,7 @@ function skeletonOf(node) {
   };
 }
 
-function checkAddonCollisions(addonsDir, targetPakName, ourFilePaths) {
+export function checkAddonCollisions(addonsDir, targetPakName, ourFilePaths) {
   const targetMatch = /^pak(\d+)_dir\.vpk$/i.exec(targetPakName);
   const targetNum = targetMatch ? Number(targetMatch[1]) : 99;
   const collisions = [];
@@ -419,10 +445,8 @@ function checkAddonCollisions(addonsDir, targetPakName, ourFilePaths) {
   return collisions;
 }
 
-export async function buildMod(options = {}) {
-  const distDir = path.join(MOD_DIR, 'dist');
-  fs.mkdirSync(distDir, { recursive: true });
-  const coreOut = path.join(distDir, 'sbc_core.js');
+/** Bundle src/mod/core.ts into one script; a debug bundle has SbcCore.debug set. */
+export async function bundleCore(coreOut, debug = false) {
   await build({
     entryPoints: [path.join(ROOT, 'src/mod/core.ts')],
     outfile: coreOut,
@@ -433,14 +457,27 @@ export async function buildMod(options = {}) {
     platform: 'neutral',
     target: 'es2020',
     mainFields: ['module', 'main'],
-    define: { __SBC_MOD_VERSION__: JSON.stringify(MOD_VERSION) },
+    define: { __SBC_MOD_VERSION__: JSON.stringify(MOD_VERSION), __SBC_DEBUG__: String(debug) },
     plugins: [trimDataPlugin],
   });
+}
+
+export async function buildMod(options = {}) {
+  const debug = options.debug === true;
+  if (debug && options.writeManifest) throw new Error('A debug build cannot write the release manifest.');
+  const distDir = path.join(MOD_DIR, 'dist');
+  fs.mkdirSync(distDir, { recursive: true });
+  const coreOut = path.join(distDir, 'sbc_core.js');
+  await bundleCore(coreOut, debug);
   const coreKb = Math.round(fs.statSync(coreOut).size / 1024);
-  console.log(`Bundled ${path.relative(ROOT, coreOut)} (${coreKb} KB).`);
+  console.log(`Bundled ${path.relative(ROOT, coreOut)} (${coreKb} KB${debug ? ', debug' : ''}).`);
 
   if (options.skeletonOnly) {
-    fs.writeFileSync(options.skeletonOnly, JSON.stringify({ draft: draftPanels().map(skeletonOf) }));
+    fs.writeFileSync(options.skeletonOnly, JSON.stringify({
+      optionFirst: optionFirstPanels().map(skeletonOf),
+      optionLast: optionLastPanels().map(skeletonOf),
+      abilityIcon: abilityIconPanels().map(skeletonOf),
+    }));
     return { coreOut, coreKb };
   }
 
@@ -450,10 +487,12 @@ export async function buildMod(options = {}) {
   const version = /ClientVersion=(\d+)/.exec(steamInf)?.[1] ?? 'unknown';
   const stockIndex = readVpkIndex(path.join(citadel, 'pak01_dir.vpk'));
   const readStock = filePath => readVpkFile(stockIndex, filePath);
+  for (const name of SETTINGS_STOCK_STYLES) {
+    if (!stockIndex.entries.has(`panorama/styles/${name}.vcss_c`)) throw new Error(`The game no longer has ${name}.vcss, which the settings page includes.`);
+  }
 
   const files = {
     [LAYOUTS.draft]: patchLayout(readStock(LAYOUTS.draft), 'CitadelItemDraftPanel', {
-      last: draftPanels(),
       styles: ['sbc'],
       scripts: SCRIPTS.map(([name]) => name),
     }),
@@ -462,21 +501,20 @@ export async function buildMod(options = {}) {
       last: optionLastPanels(),
       styles: ['sbc'],
     }),
-    [LAYOUTS.abilityBtn]: patchLayout(readStock(LAYOUTS.abilityBtn), 'CitadelHudAbilityButton', {
-      styles: ['sbc_abilities'],
-    }),
     [LAYOUTS.abilityPips]: patchLayout(readStock(LAYOUTS.abilityPips), 'CitadelHudAbilityUpgradePips', {
       styles: ['sbc_abilities'],
     }),
     [LAYOUTS.abilityIcon]: patchLayout(readStock(LAYOUTS.abilityIcon), 'CitadelAbilityIcon', {
+      last: abilityIconPanels(),
       styles: ['sbc_abilities'],
     }),
     'panorama/layout/sbc_settings.vxml_c': buildLayoutResource('sbc_settings', settingsLayoutAst()),
-    'panorama/layout/sbc_ap_nudge.vxml_c': buildLayoutResource('sbc_ap_nudge', apNudgeLayoutAst()),
   };
 
   for (const [name, relPath] of STYLES) {
-    files[`panorama/styles/${name}.vcss_c`] = buildStyleResource(name, fs.readFileSync(path.join(MOD_DIR, relPath)));
+    const css = fs.readFileSync(path.join(MOD_DIR, relPath));
+    checkStyle(name, css.toString('utf8'));
+    files[`panorama/styles/${name}.vcss_c`] = buildStyleResource(name, css);
   }
   for (const [name, relPath] of SCRIPTS) {
     files[`panorama/scripts/${name}.vjs_c`] = buildScriptResource(name, fs.readFileSync(path.join(MOD_DIR, relPath)));
@@ -487,7 +525,7 @@ export async function buildMod(options = {}) {
   );
 
   const pack = vpkWrite(files);
-  const vpkOut = path.join(distDir, VPK_ASSET_NAME);
+  const vpkOut = path.join(distDir, debug ? DEBUG_VPK_NAME : VPK_ASSET_NAME);
   fs.writeFileSync(vpkOut, pack);
   console.log(`Packed ${path.relative(ROOT, vpkOut)} (${Math.round(pack.length / 1024)} KB, ${Object.keys(files).length} files) for client ${version}.`);
 
@@ -578,6 +616,7 @@ if (path.resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
   const notesIdx = args.indexOf('--notes');
   buildMod({
     install: args.includes('--install'),
+    debug: args.includes('--debug'),
     writeManifest: args.includes('--write-manifest'),
     notes: notesIdx >= 0 ? args[notesIdx + 1] : null,
     game: gameIdx >= 0 ? args[gameIdx + 1] : null,
