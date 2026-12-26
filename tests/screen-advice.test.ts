@@ -116,34 +116,24 @@ describe('visible screen-offer guidance', () => {
     expect(unknownHero?.limitations.join(' ')).toContain('Hero not identified');
   });
 
-  it('includes actually identified bonuses and their quantities in the full bundle', () => {
+  it('names identified bonuses and their quantities without changing the score', () => {
     const offers = [offer('upgrade_active_reload', 0), offer('upgrade_improved_spirit', 1), offer('upgrade_kinetic_sash', 2)];
     const context = { ...unknownContext, heroId: 'hero_gigawatt' };
     const before = evaluateScreenOffers(offers, catalog, context)!;
     offers[0]!.bonusIds = ['upgrade_improved_spirit', 'upgrade_improved_spirit'];
     const after = evaluateScreenOffers(offers, catalog, context)!;
-    expect(after.preferredPosition).toBe(0);
-    expect(after.ranked.find(entry => entry.position === 0)!.score)
-      .toBeGreaterThan(before.ranked.find(entry => entry.position === 0)!.score);
+    expect(after.preferredPosition).toBe(before.preferredPosition);
+    expect(after.ranked.map(entry => entry.score)).toEqual(before.ranked.map(entry => entry.score));
     expect(after.ranked.find(entry => entry.position === 0)!.reasons.join(' ')).toContain('2× Extra Spirit');
-    expect(after.reasons.join(' ')).toContain('2× Extra Spirit');
-    expect(after.limitations.join(' ')).toContain('stacking rules');
   });
 
-  it('still picks the best known card when bonus coverage is unread, with a caveat', () => {
+  it('gives the same advice without a caveat when bonus coverage is unread', () => {
+    const plain = evaluateScreenOffers(baseOffers(), catalog, unknownContext)!;
     const offers = baseOffers();
     offers[1]!.bonusIds = null;
-    const advice = evaluateScreenOffers(offers, catalog, unknownContext);
-    expect(advice).not.toBeNull();
-    expect(advice?.preferredPosition).toBe(0);
-    expect(advice?.title).toBe('Pick Leech');
-    expect(advice?.caveat).toContain('not read');
-    expect(advice?.ranked).toHaveLength(3);
-    expect(advice?.reasons.join(' ')).toContain('Bullet and spirit lifesteal');
-    expect(advice?.limitations.join(' ')).toContain('bonus coverage is unread');
-    expect(advice?.comparisonPosition).toBe(0);
-    // The unread bonus is the caveat; the reasons stay plain statements.
-    expect(advice?.reasons.join(' ')).not.toMatch(HEDGE);
+    const advice = evaluateScreenOffers(offers, catalog, unknownContext)!;
+    expect(advice).toEqual(plain);
+    expect(advice.caveat).toBeUndefined();
   });
 
   it.each(['unknown', 'enhanced', 'legendary', 'corrupted'] as const)('picks the best known base card and flags unread %s modifiers', variant => {
@@ -224,10 +214,9 @@ describe('visible screen-offer guidance', () => {
     expect(none.ranked).toHaveLength(3);
   });
 
-  it.each(['item', 'bonus', 'quality', 'warning'] as const)('still picks the best known card when %s evidence on another card is uncertain', failure => {
+  it.each(['item', 'quality', 'warning'] as const)('still picks the best known card when %s evidence on another card is uncertain', failure => {
     const offers = baseOffers();
     if (failure === 'item') offers[2]!.itemId = 'unidentified-item';
-    if (failure === 'bonus') offers[2]!.bonusIds = ['unidentified-bonus'];
     if (failure === 'quality') offers[2]!.confidence = 0.84;
     if (failure === 'warning') offers[2]!.warning = 'Bonus icon is ambiguous.';
     const advice = evaluateScreenOffers(offers, catalog, unknownContext);
@@ -517,29 +506,16 @@ describe('visible screen-offer guidance', () => {
     expect(incompatible.limitations.join(' ')).toContain('does not match the supported base mechanics');
   });
 
-  it('credits the free item of a Bonus! card and names it', () => {
-    const offers = baseOffers();
-    const before = evaluateScreenOffers(offers, catalog, unknownContext)!;
-    // Active Reload (position 1) carries a read bonus item.
-    const withBonus = offers.map(entry => entry.position === 1 ? { ...entry, bonusIds: ['upgrade_endurance'], bonusExpected: true } : entry);
-    const after = evaluateScreenOffers(withBonus, catalog, unknownContext)!;
-    const score = (advice: typeof before) => advice.ranked.find(entry => entry.position === 1)!.score;
-    expect(score(after)).toBeGreaterThan(score(before) + 0.7);
-    expect(after.ranked.find(entry => entry.position === 1)!.reasons.join(' ')).toContain('Bonus! Also gives Extra Regen for free.');
-    // Other cards are unchanged.
-    expect(after.ranked.find(entry => entry.position === 0)!.score).toBe(before.ranked.find(entry => entry.position === 0)!.score);
-  });
-
-  it('credits an expected but unidentified bonus and says which owned item the upgrade absorbs', () => {
+  it('says that a Bonus! card gives a free item and which owned item the upgrade absorbs, for no points', () => {
     const offers = [offer('upgrade_superior_stamina', 1, { bonusIds: null, bonusExpected: true, absorbsIds: ['upgrade_improved_stamina'] }),
       offer('upgrade_greater_withering_whip', 0), offer('upgrade_magic_storm', 2)];
     const plain = evaluateScreenOffers(offers.map(entry => ({ ...entry, bonusIds: [], bonusExpected: undefined, absorbsIds: undefined })), catalog, unknownContext)!;
     const advice = evaluateScreenOffers(offers, catalog, unknownContext)!;
     const entry = advice.ranked.find(value => value.position === 1)!;
-    expect(entry.score).toBeGreaterThan(plain.ranked.find(value => value.position === 1)!.score);
+    expect(entry.score).toBe(plain.ranked.find(value => value.position === 1)!.score);
     expect(entry.reasons.join(' ')).toContain('Bonus! card: it also gives a free lower-tier item.');
     expect(entry.reasons.join(' ')).toContain('Upgrades your Extra Stamina, which it absorbs.');
-    expect(advice.caveat).toMatch(/Bonus! card's free item was not read/);
+    expect(advice.caveat).toBeUndefined();
   });
 
   it('does not offer the base-item fallback comparison in an explicitly spectated or ended view', () => {

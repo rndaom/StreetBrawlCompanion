@@ -1,5 +1,4 @@
 import brokerData from '../../data/broker-items.json';
-import { grouped } from '../screen/street-brawl-fit';
 import type { ModAdvice, ModCardAdvice } from './core';
 
 /** The Broker's holiday items (data/broker-items.json). They never enter the normal draft's catalogue. */
@@ -40,7 +39,7 @@ function standing(delta: number, tier: number, scope: string): string {
     : `Win rate ${gap} points ${delta > 0 ? 'above' : 'below'} the average tier ${tier} Broker item (${scope}).`;
 }
 
-export type BrokerAdvice = Pick<ModAdvice, 'pick' | 'closeCall' | 'decision' | 'confidence' | 'decisiveReason' |
+export type BrokerAdvice = Pick<ModAdvice, 'pick' | 'closeCall' | 'decision' | 'confidence' |
   'alternativePosition' | 'title' | 'reasons' | 'caveat' | 'cards' | 'pickCategory'>;
 
 /** Advice for the one to three cards of a Broker offer, ranked by real results against the same tier's other items. */
@@ -63,12 +62,7 @@ export function brokerAdvice(
       position, name: item?.name ?? name, known: item !== null,
       edge: judged ? sample.delta * 100 : null, percentile: null,
       reasons: judged ? [standing(sample.delta, item!.tier, scope)] : [],
-      main: item && {
-        id: item.id, name: item.name, variant: `Broker T${item.tier}`, stats: item.stats, enhanced: false, special: true,
-        effect: item.description, imbue: null,
-        result: sample ? `${Math.round(sample.winRate * 1000) / 10}% wins in ${grouped(sample.matches)} games (${scope})` : '',
-      },
-      bonuses: [], bonusEdge: null, absorbs: [],
+      absorbs: [], imbue: null,
     };
     return { position, item, card, judged, delta: sample?.delta ?? 0, variance };
   });
@@ -89,7 +83,6 @@ export function brokerAdvice(
     return {
       pick: null, closeCall: false, decision: 'incomplete', confidence: 'unknown', alternativePosition: null, pickCategory: null, cards,
       title: entries.some(entry => entry.item) ? 'Not enough results' : 'No card could be judged',
-      decisiveReason: 'Too few results to compare these items. Hover a card for its details.',
       reasons: [], caveat: activeOffered ? `${fullLine}.` : null,
     };
   }
@@ -111,7 +104,7 @@ export function brokerAdvice(
     pick: best.position, closeCall: !clear,
     decision: missing.length ? 'incomplete' : full && best.item!.active ? 'situational' : clear ? 'best' : 'lean',
     confidence: certain ? errors >= STRONG_LEAD ? 'high' : 'medium' : 'low',
-    decisiveReason: reasons[0]!, alternativePosition: runner?.position ?? null,
+    alternativePosition: runner?.position ?? null,
     title: best.card.name, reasons, caveat, cards, pickCategory: best.item!.category,
   };
 }

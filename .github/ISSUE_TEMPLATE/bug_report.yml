@@ -46,5 +46,5 @@ body:
     id: logs
     attributes:
       label: Console or updater logs
-      description: Include `[SBC]` console output (if Console Diagnostics is enabled) or `updater.log` lines if relevant. Do not include personal paths or tokens.
+      description: Include `[SBC]` console output or `updater.log` lines if relevant. Do not include personal paths or tokens.
       render: text

@@ -10,7 +10,7 @@ import { verifyStaticContextGlyphs } from './sync-context-glyphs.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUTPUT = 'data/context-catalog.json';
 const PINNED_NAMES = ['steam-info', 'items', 'heroes', 'generic-data'];
-const AUX_COMMIT = '03a825eb5ac38751e6a3d45fc8d0f2313a48b724';
+const AUX_COMMIT = '7710b45d095368535a94595755d14ae212893aba';
 const AUX_ARCHIVE = `context-sources/steamtracking-${AUX_COMMIT}`;
 function ensure(value, message) { if (!value) throw new Error(message); }
 export function contextHash(bytes) { return createHash('sha256').update(bytes).digest('hex'); }

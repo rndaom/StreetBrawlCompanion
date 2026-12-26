@@ -67,19 +67,22 @@ describe('holdShownPick', () => {
     expect(holdShownPick(order([1, 2.1, 2]).filter(entry => entry.position !== 2), cards, { offers: cards, position: 2 }).pick?.position).toBe(1);
   });
   it('does not let a lead that rests on newly unconfirmed card details move the pick', () => {
-    const tooltip = cards.map(entry => entry.position === 1 ? { ...entry, bonusIds: null, bonusExpected: true } : entry);
+    const tooltip = cards.map(entry => entry.position === 1 ? { ...entry, variant: 'unknown' as const } : entry);
     const result = holdShownPick(order([1, 3, 2], tooltip), tooltip, { offers: cards, position: 2 });
     expect(result.pick?.position).toBe(2);
     expect(result.kept).toBe('unconfirmed');
     // The shown pick's own details turning unreadable does not hand the pick away either.
     const heldUnread = cards.map(entry => entry.position === 2 ? { ...entry, variant: 'unknown' as const } : entry);
     expect(holdShownPick(order([1, 3, 2], heldUnread), heldUnread, { offers: cards, position: 2 }).kept).toBe('unconfirmed');
+    // An unread free item changes no score, so it holds nothing back.
+    const bonus = cards.map(entry => entry.position === 1 ? { ...entry, bonusIds: null, bonusExpected: true } : entry);
+    expect(holdShownPick(order([1, 3, 2], bonus), bonus, { offers: cards, position: 2 }).pick?.position).toBe(1);
   });
   it('applies only the margin to details that were already unconfirmed when the pick was shown', () => {
-    const bonusCard = cards.map(entry => entry.position === 1 ? { ...entry, bonusIds: null, bonusExpected: true } : entry);
-    expect(holdShownPick(order([1, 3, 2], bonusCard), bonusCard, { offers: bonusCard, position: 2 }).pick?.position).toBe(1);
+    const unknown = cards.map(entry => entry.position === 1 ? { ...entry, variant: 'unknown' as const } : entry);
+    expect(holdShownPick(order([1, 3, 2], unknown), unknown, { offers: unknown, position: 2 }).pick?.position).toBe(1);
     // A detail that changed and is read clearly is new information like any other.
-    const confirmed = cards.map(entry => entry.position === 1 ? { ...entry, bonusIds: ['upgrade_headshot_booster'], bonusExpected: true } : entry);
+    const confirmed = cards.map(entry => entry.position === 1 ? { ...entry, variant: 'enhanced' as const } : entry);
     expect(holdShownPick(order([1, 3, 2], confirmed), confirmed, { offers: cards, position: 2 }).pick?.position).toBe(1);
   });
 });
@@ -112,26 +115,17 @@ describe('evaluateScreenOffers keeps the shown pick for the same cards', () => {
     expect(held.title).toBe(`Pick ${necroCards[1]!.name}`);
   });
 
-  it('a bonus misread under a tooltip on one frame does not change the pick, and a clean read keeps it', () => {
+  it('a bonus misread under a tooltip changes neither the scores nor the pick', () => {
     // Paige, round 2, choice 3 (2026-11-14 match): hovering the cards marks Headhunter as a Bonus! card with an unread free item.
     const cards = [offer('upgrade_warp_stone', 0), offer('upgrade_headhunter', 1), offer('upgrade_express_shot', 2)];
-    const context: ScreenOfferContext = { heroId: 'hero_bookworm', round: 2, rerolls: 0, choice: 3,
-      enemyHeroIds: ['hero_werewolf', 'hero_priest', 'hero_bebop', 'hero_viscous'],
-      ownedItemIds: ['upgrade_active_reload', 'upgrade_bullet_resist_shredder', 'upgrade_magic_shield', 'upgrade_magic_storm', 'upgrade_sprint_booster', 'upgrade_weighted_shots'] };
+    const context: ScreenOfferContext = { heroId: 'hero_bookworm', round: 2, rerolls: 0, choice: 3 };
     scoreCards(cards, context, [0, 2, 2.1]);
     const first = evaluate(cards, context);
     expect(first.preferredPosition).toBe(2);
-    const tooltip = cards.map(entry => entry.position === 1
-      ? { ...entry, bonusIds: null, bonusExpected: true, warning: 'Bonus items are not fully recognized; the full bundle remains unconfirmed.' } : entry);
-    const unheld = evaluate(tooltip, context);
-    // The unread free item is worth far more than the 0.1 Headhunter trails by (2.4 points in the real draft).
-    expect(scoreAt(unheld, 1)).toBeGreaterThan(scoreAt(unheld, 2) + CLOSE_CALL_MARGIN);
-    const held = evaluate(tooltip, { ...context, shownPick: shownAfter(cards, first) });
-    expect(held.preferredPosition).toBe(2);
-    expect(held.reasons[0]).toBe('Headhunter only leads on a read with unconfirmed card details; the pick stays on Express Shot.');
-    // The reader keeps the Bonus! flag on the card, but the next clean read has no unread bonus to value.
-    const clean = cards.map(entry => entry.position === 1 ? { ...entry, bonusExpected: true } : entry);
-    expect(evaluate(clean, { ...context, shownPick: shownAfter(cards, held) }).preferredPosition).toBe(2);
+    const tooltip = cards.map(entry => entry.position === 1 ? { ...entry, bonusIds: null, bonusExpected: true } : entry);
+    const next = evaluate(tooltip, context);
+    expect(next.preferredPosition).toBe(2);
+    expect(cards.map(card => scoreAt(next, card.position))).toEqual(cards.map(card => scoreAt(first, card.position)));
   });
 
   it('new cards and a card read after the first two are evaluated afresh', () => {

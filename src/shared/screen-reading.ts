@@ -211,8 +211,7 @@ export interface ScreenOffer {
   position: number; itemId: string; name: string;
   /** Null is unread/unknown bonus coverage; [] is a confirmed no-bonus card. */
   bonusIds: string[] | null;
-  /** Parallel to bonusIds, with unread slots counted separately. */
-  bonusEnhanced?: boolean[];
+  /** Bonus slots the card shows beyond bonusIds. */
   unreadBonuses?: number;
   /** Stock HUD supplied a known variant with catalogued stats. */
   variantRead?: boolean;
@@ -239,8 +238,6 @@ export interface ScreenAdvice {
   rerollSuggested?: boolean;
   /** One short, player-facing warning about unread card details. */
   caveat?: string;
-  /** For an imbue item: which of your abilities to put it on. */
-  imbue?: string;
   factsUsed?: { scope: 'own' | 'ally' | 'enemy' | 'round' | 'catalog'; label: string; observedAt?: number; playerSeat?: number }[];
 }
 export interface ScreenAbilityAdvice {

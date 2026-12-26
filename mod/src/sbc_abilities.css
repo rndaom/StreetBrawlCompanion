@@ -1,109 +1,152 @@
-/* Street Brawl Companion: native Tab ability upgrade highlights and unspent AP reminder.
-   Included on unconflicted citadel_hud_ability_button, citadel_hud_ability_upgrade_pips,
-   hud_ability_icon, and sbc_ap_nudge (zero conflict with CompLock HUD++).
-   Only the exact tier pill to buy next is marked: a cream ring when affordable, amber when it is worth saving for.
-   The pill already shows its cost, so there is no extra tag. */
+/* Street Brawl Companion: the marks on the ability bar. Included in the game's ability icon and
+   upgrade pips layouts. They repeat the game's own "build_suggestion" look, in rules of our own because the Tab screen's
+   green flash (IconClickable) animates the same colours. */
 
-/* ---- Let the ring's glow draw past the recommended column's box when Tab is held ---- */
-CitadelHudAbilityButton.SbcUpgradeNext,
-CitadelAbilityIcon.SbcUpgradeNext,
-CitadelHudAbilityUpgradePips.SbcUpgradeNext {
-  overflow: noclip;
-}
+/* The hero build's own suggestion, while we name an upgrade. */
+.SbcGuide.SbcHud.build_suggestion .build_suggestion_container { visibility: collapse; }
+.SbcGuide.build_suggestion.ability_upgradable .ability_bg { animation-name: SbcReadyPulse; }
+.SbcGuide.build_suggestion .canAffordUpgrade .upgradeReadyFlash { border: 0px solid #ffffff00; brightness: 1; }
 
-/* ---- Ring the exact #AbilityUnlock1..3 tier pill to click next (one-shot flash, no infinite repaint).
-   Cream, because the game already paints every affordable pill green. ---- */
-.abilityUpgradeContainer.SbcTierNext {
-  border: 2px solid #FFF7EA;
-  box-shadow: #FFEFD7B3 0px 0px 10px 1px;
-  animation-name: SbcTierIn;
-  animation-duration: 0.24s;
-  animation-timing-function: ease-out;
-}
-.SbcAnimReduced .abilityUpgradeContainer.SbcTierNext,
-.SbcAnimOff .abilityUpgradeContainer.SbcTierNext {
-  animation-name: none;
-}
-.abilityUpgradeContainer.SbcTierSave {
-  border: 2px solid #FFB13D;
-  box-shadow: #FFB13DA6 0px 0px 10px 1px;
-}
-.abilityUpgradeContainer.SbcTierNeutral {
-  border: 2px solid #D4B475;
-  box-shadow: #D4B47566 0px 0px 8px 0px;
-}
-
-/* ---- Compact unspent-AP reminder above #hud_signature (outside drafts & Tab) ---- */
-#SbcApNudgeHost {
+/* ---- label over the ability, where the game puts its own ---- */
+#SbcMark { visibility: collapse; }
+.SbcHud #SbcMark {
+  visibility: visible;
   ignore-parent-flow: true;
   horizontal-align: center;
   vertical-align: bottom;
-  margin-bottom: 174px;
-  visibility: collapse;
-  z-index: 40;
+  margin-bottom: 95px;
+  overflow: noclip;
 }
-#SbcApNudgeHost.SbcShow {
-  visibility: visible;
-}
-/* UI scale presets for the unspent-AP reminder */
-#SbcApNudgeHost.SbcScale85 { ui-scale: 85%; }
-#SbcApNudgeHost.SbcScale90 { ui-scale: 90%; }
-#SbcApNudgeHost.SbcScale95 { ui-scale: 95%; }
-#SbcApNudgeHost.SbcScale100 { ui-scale: 100%; }
-#SbcApNudgeHost.SbcScale105 { ui-scale: 105%; }
-#SbcApNudgeHost.SbcScale110 { ui-scale: 110%; }
-#SbcApNudgeHost.SbcScale115 { ui-scale: 115%; }
-#SbcApNudgeHost.SbcScale120 { ui-scale: 120%; }
-#SbcApNudge {
-  width: fit-children;
-  height: fit-children;
-  flow-children: right;
-  padding: 6px 14px 5px 12px;
-  border-radius: 2px;
-  background-color: gradient( linear, 0% 0%, 0% 100%, from( #1D1F19EB ), to( #0E100CEB ) );
-  border: 1px solid #D4B47573;
-  box-shadow: #0E100CBB 0px 4px 14px 0px;
+/* The two middle abilities sit higher. Without Tab the game's own "hold Tab" line covers the place its label has. */
+#slot_signature_2 #SbcMark, #slot_signature_3 #SbcMark { margin-bottom: 90px; }
+.wants_scoreboard #slot_signature_2 #SbcMark, .wants_scoreboard #slot_signature_3 #SbcMark { margin-bottom: 110px; }
+#SbcMarkTag, #SbcImbueMark {
+  horizontal-align: center;
+  vertical-align: bottom;
   opacity: 0;
-  transform: translateY( 6px );
-  transition-property: opacity, transform, border-color;
-  transition-duration: 0.18s;
+  transform: translateY( 4px );
+  transition-property: opacity, transform;
+  transition-duration: 0.11s;
   transition-timing-function: ease-out;
 }
-#SbcApNudge.SbcShow {
-  opacity: 1;
-  transform: translateY( 0px );
+.SbcNext #SbcMarkTag, .SbcImbue #SbcImbueMark, .SbcImbued #SbcImbueMark { opacity: 1; transition-duration: 0.2s; }
+.SbcNext #SbcMarkTag { transform: translateY( 0px ); }
+.SbcImbue #SbcImbueMark, .SbcImbued #SbcImbueMark { transform: translateY( 10px ); }
+#SbcMarkTag {
+  max-width: 109px;
+  padding: 0px 5px 1px 5px;
+  border-radius: 5px;
+  background-color: #365B92;
+  font-weight: bold;
+  font-size: 16px;
+  text-align: center;
+  text-transform: uppercase;
+  text-overflow: shrink;
 }
-#SbcApNudge.SbcAfford {
-  border-color: #4DC280;
-  box-shadow: #62E59B4D 0px 0px 16px 0px;
+#SbcImbueMark { flow-children: right; transform: translateY( 14px ); }
+#SbcImbueIcon {
+  width: 26px;
+  height: 26px;
+  margin-right: 4px;
+  border-radius: 2px;
+  border: 1px solid #10130D88;
 }
-#SbcApNudgeGem {
-  width: 6px;
-  height: 6px;
-  margin: 0px 10px 0px 2px;
+#SbcImbueMark Label {
   vertical-align: center;
-  background-color: #D4B475;
-  transform: rotateZ( 45deg );
-}
-#SbcApNudge.SbcAfford #SbcApNudgeGem {
-  background-color: #62E59B;
-  box-shadow: #62E59BAA 0px 0px 6px 0px;
-}
-#SbcApNudgeText {
-  vertical-align: center;
-  font-family: block;
-  font-size: 13px;
-  letter-spacing: 1.5px;
+  height: 21px;
+  padding: 1px 6px 0px 7px;
+  background-color: #CE90FF;
+  font-weight: bold;
+  font-size: 15px;
+  letter-spacing: 1px;
+  color: #FFFFFF;
+  text-shadow: 0px 0px 3px 3.0 #10130D;
   text-transform: uppercase;
   white-space: nowrap;
-  color: #FFEFD7;
-  text-shadow: 0px 1px 3px 2.0 #0E100C;
 }
-#SbcApNudge.SbcAfford #SbcApNudgeText {
-  color: #C8FFE0;
-}
+#SbcImbueText { font-style: italic; }
+#SbcImbuedText { visibility: collapse; }
+.SbcImbued #SbcImbueText { visibility: collapse; }
+.SbcImbued #SbcImbuedText { visibility: visible; }
 
-@keyframes 'SbcTierIn' {
-  0% { brightness: 1.5; }
-  100% { brightness: 1.0; }
+/* ---- the ability itself: its ring becomes a pulsing disc over the plain face. An ability on cooldown keeps the
+   game's dark face. ---- */
+.SbcNext:not(.upgradeApplied) #button_container .ability_bg,
+.SbcImbue:not(.upgradeApplied) #button_container .ability_bg {
+  wash-color: #E8E4EA;
+  opacity: 1;
+  animation-name: none;
+}
+.SbcNext:not(.upgradeApplied) #button_container .ability_ring,
+.SbcImbue:not(.upgradeApplied) #button_container .ability_ring {
+  visibility: visible;
+  background-image: url("s2r://panorama/images/hud/core/ability_frame_passive_0_psd.vtex");
+  opacity: 1;
+  animation-duration: 2s;
+  animation-timing-function: ease-out;
+  animation-iteration-count: infinite;
+}
+.SbcNext:not(.upgradeApplied) #button_container .ability_ring { wash-color: #85B5FF; animation-name: SbcNextPulse; }
+.SbcImbue:not(.upgradeApplied) #button_container .ability_ring { wash-color: #CE90FF; animation-name: SbcImbuePulse; }
+/* The game's own cooldown values. A second :not() above would do, but its parser rejects the whole sheet over one. */
+.SbcNext.cooling_down #button_container .ability_bg,
+.SbcImbue.cooling_down #button_container .ability_bg { opacity: 0.05; }
+.SbcNext.cooling_down #button_container .ability_ring,
+.SbcImbue.cooling_down #button_container .ability_ring {
+  background-image: url("s2r://panorama/images/hud/core/ability_frame_passive_1_psd.vtex");
+  wash-color: #000000;
+  animation-name: none;
+}
+.SbcNext.cooling_down.Tier0 #button_container .ability_ring,
+.SbcImbue.cooling_down.Tier0 #button_container .ability_ring { visibility: collapse; }
+
+/* ---- the upgrade pip to buy next, and the one to save for ---- */
+#AbilityUpgradePips .SbcTierNext .upgradeReadyFlash {
+  background-color: #FFFFFF;
+  wash-color: #85B5FF;
+  border: 2px solid #FFFFFF;
+  border-radius: 100px;
+  brightness: 1;
+  animation-name: SbcPipPulse;
+  animation-duration: 2s;
+  animation-timing-function: ease-out;
+  animation-iteration-count: infinite;
+}
+#AbilityUpgradePips .SbcTierNext:hover .upgradeReadyFlash { wash-color: #FFFFFF; animation-name: none; }
+
+/* ---- settings ---- */
+.SbcScale85 #SbcMarkTag, .SbcScale85 #SbcImbueMark { ui-scale: 85%; }
+.SbcScale90 #SbcMarkTag, .SbcScale90 #SbcImbueMark { ui-scale: 90%; }
+.SbcScale95 #SbcMarkTag, .SbcScale95 #SbcImbueMark { ui-scale: 95%; }
+.SbcScale105 #SbcMarkTag, .SbcScale105 #SbcImbueMark { ui-scale: 105%; }
+.SbcScale110 #SbcMarkTag, .SbcScale110 #SbcImbueMark { ui-scale: 110%; }
+.SbcScale115 #SbcMarkTag, .SbcScale115 #SbcImbueMark { ui-scale: 115%; }
+.SbcScale120 #SbcMarkTag, .SbcScale120 #SbcImbueMark { ui-scale: 120%; }
+/* Animations off: our marks hold still, the game's own flashes stay as they are. */
+.SbcStill.SbcNext:not(.upgradeApplied) #button_container .ability_ring,
+.SbcStill.SbcImbue:not(.upgradeApplied) #button_container .ability_ring,
+.SbcStill #AbilityUpgradePips .SbcTierNext .upgradeReadyFlash { animation-name: none; }
+.SbcStill #SbcMarkTag { transform: translateY( 0px ); }
+.SbcStill #SbcImbueMark { transform: translateY( 10px ); }
+
+@keyframes 'SbcNextPulse' {
+  0% { opacity: 0.3; wash-color: #4D7EC8; pre-transform-scale2d: 1; brightness: 1; }
+  50% { opacity: 1; wash-color: #85B5FF; pre-transform-scale2d: 1.1; brightness: 1.2; }
+  100% { opacity: 0.3; wash-color: #4D7EC8; pre-transform-scale2d: 1; brightness: 1; }
+}
+@keyframes 'SbcImbuePulse' {
+  0% { opacity: 0.3; wash-color: #8A55B3; pre-transform-scale2d: 1; }
+  50% { opacity: 1; wash-color: #CE90FF; pre-transform-scale2d: 1.1; }
+  100% { opacity: 0.3; wash-color: #8A55B3; pre-transform-scale2d: 1; }
+}
+/* The game's green for an upgrade that can be bought. */
+@keyframes 'SbcReadyPulse' {
+  0% { opacity: 0.3; wash-color: #47A36C; pre-transform-scale2d: 1; }
+  50% { opacity: 1; wash-color: #47A36C; pre-transform-scale2d: 1.1; }
+  100% { opacity: 0.3; wash-color: #47A36C; pre-transform-scale2d: 1; }
+}
+@keyframes 'SbcPipPulse' {
+  0% { wash-color: #6F9FE6; }
+  50% { wash-color: #A0C6FF; }
+  100% { wash-color: #6F9FE6; }
 }

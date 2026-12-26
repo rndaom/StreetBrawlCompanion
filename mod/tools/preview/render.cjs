@@ -1,105 +1,116 @@
-// Runs the real sbc_draft.js + sbc_store.js against fake panels built from the real layout skeleton, and writes HTML.
+// Runs the real sbc_core.js, sbc_store.js and sbc_draft.js against fake panels built from the mod's own layout parts
+// (skeleton.json), and writes the marks they made as HTML.
 const fs = require('fs'), vm = require('vm');
-const [, , scratch, scenario, width = '1920'] = process.argv;
-function P(type, id, cls = [], kids = []) {
+const [, , work, scenario, size = '1920'] = process.argv;
+const width = +size;
+function P(type, id = '', cls = [], kids = [], text = '') {
   const p = {
-    paneltype: type, id, visible: true, style: {}, IsValid: () => true,
-    BHasClass: c => p._cls.includes(c),
-    AddClass: c => { if (!p._cls.includes(c)) p._cls.push(c); },
-    RemoveClass: c => { p._cls = p._cls.filter(x => x !== c); },
-    SetHasClass: (c, on) => { p._cls = p._cls.filter(x => x !== c); if (on) p._cls.push(c); },
-    GetChildCount: () => p._kids.length, GetChild: i => p._kids[i], GetParent: () => p._parent || null,
-    GetAttributeString: (n, d) => (p._attrs || {})[n] ?? d,
-    SetAttributeString: (n, v) => { p._attrs = p._attrs || {}; p._attrs[n] = String(v); },
-    RemoveAndDeleteChildren: () => { p._kids = []; }, SetImage: s => { p._src = s; },
-    SetPanelEvent: () => {}, BLoadLayout: () => {}, DeleteAsync: () => {},
-    FindChildTraverse(i) { for (const k of p._kids) { if (k.id === i) return k; const r = k.FindChildTraverse(i); if (r) return r; } return null; },
-    FindChildrenWithClassTraverse(c) { const out = []; for (const k of p._kids) { if (k._cls.includes(c)) out.push(k); out.push(...k.FindChildrenWithClassTraverse(c)); } return out; },
+    paneltype: type, id, text, visible: true, IsValid: () => true,
+    BHasClass: c => p.cls.includes(c),
+    SetHasClass: (c, on) => { p.cls = p.cls.filter(x => x !== c); if (on) p.cls.push(c); },
+    GetChildCount: () => p.kids.length, GetChild: i => p.kids[i], GetParent: () => p.up || null,
+    GetAttributeString: (n, d) => d, SetAttributeString: () => {},
+    RemoveAndDeleteChildren: () => { p.kids = []; }, DeleteAsync: () => {}, SetImage: s => { p.src = s; },
+    SetPanelEvent: () => {}, BLoadLayout: () => {},
+    FindChildTraverse(i) { for (const k of p.kids) { if (k.id === i) return k; const r = k.FindChildTraverse(i); if (r) return r; } return null; },
+    FindChildrenWithClassTraverse: c => p.kids.flatMap(k => [...(k.cls.includes(c) ? [k] : []), ...k.FindChildrenWithClassTraverse(c)]),
   };
-  for (const k of ['_cls', '_kids', '_parent', '_attrs', '_src']) Object.defineProperty(p, k, { enumerable: false, writable: true, value: k === '_cls' ? cls : k === '_kids' ? kids : null });
-  kids.forEach(k => k._parent = p);
+  p.cls = [...cls];
+  p.style = {};
+  p.kids = [];
+  kids.forEach(k => add(p, k));
   return p;
 }
-const L = (id, t, cls = []) => { const l = P('Label', id, cls); l.text = t ?? ''; return l; };
-const fromSkel = n => { const p = P(n.type, n.id, [...n.cls], n.kids.map(fromSkel)); if (n.type === 'Label') p.text = n.text; return p; };
-const skel = JSON.parse(fs.readFileSync(scratch + '/skeleton.json'));
-const sc = JSON.parse(fs.readFileSync(scenario));
-const card = c => P('CitadelItemDraftOption', '', [...c.cls], [
-  P('Panel', 'SbcCardHalo'), L('ItemName', c.name), P('Panel', 'SbcBadge', [], [L('SbcBadgeText', 'Best pick'), L('SbcBadgeEdge')]),
-  P('Panel', 'SbcCardNotes', ['SbcEmpty'], [L('SbcMainNote'), L('SbcBonusOne'), L('SbcBonusTwo')]),
+const add = (parent, k) => { k.up = parent; parent.kids.push(k); return k; };
+const ENGLISH = { '#Citadel_HeroBuilds_AP_Next_Indicator': 'Recommended', '#item_info_imbue': 'Imbue', '#Citadel_Ability_IsImbued': 'Imbued' };
+const localize = text => ENGLISH[text] || text;
+const fromSkeleton = n => P(n.type, n.id, n.cls, n.kids.map(fromSkeleton), localize(n.text));
+const skeleton = JSON.parse(fs.readFileSync(work + '/skeleton.json'));
+const scene = JSON.parse(fs.readFileSync(scenario));
+const label = (id, text, cls) => P('Label', id, cls, [], text);
+
+const card = c => P('CitadelItemDraftOption', '', ['DraftOption', ...(c.cls || [])],
+  [...skeleton.optionFirst.map(fromSkeleton), label('ItemName', c.name), ...skeleton.optionLast.map(fromSkeleton)]);
+const player = (cls, hero) => { const b = P('CitadelHeroBadge', 'HeroBadge'); b.heroid = hero; return P('CitadelHudTopBarPlayer', '', cls, [b]); };
+const icons = [0, 1, 2, 3].map(i => P('CitadelAbilityIcon', 'slot_signature_' + (i + 1), [], [
+  ...skeleton.abilityIcon.map(fromSkeleton),
+  P('CitadelHudAbilityUpgradePips', '', [], [P('Panel', 'AbilityUpgradePips', [], [1, 2, 3].map(t =>
+    P('Panel', 'AbilityUnlock' + t, (scene.ranks || [0, 0, 0, 0])[i] >= t ? ['hasAbilityUpgrade'] : [])))]),
+]));
+const options = P('Panel', 'OptionsContainer'), count = label('CountLabel', '');
+const reroll = P('Panel', 'ReRollPanel', [], [P('Button', 'ReRollButton'), label('ReRollCount', (scene.rerolls || 0) + ' Re-Roll Remaining')]);
+const root = P('CitadelItemDraftPanel', 'ItemDraft', [], [count, options, reroll]);
+const hud = P('CitadelHud', 'Hud', ['gStreetBrawl'], [
+  P('CitadelHudTopBar', 'TopBar', [], [
+    P('Panel', 'StretBrawlContainer', [], [label('', 'ROUND ' + (scene.round || 1), ['roundTitle'])]),
+    P('CitadelHudTopBarTeam', 'A', [], [player(['LocalPlayer'], scene.hero)]),
+    P('CitadelHudTopBarTeam', 'B', [], scene.enemies.map(e => player([], e))),
+  ]),
+  root,
+  P('Panel', 'AbilitiesContainer', [], [P('Panel', 'hud_signature', [], icons), P('Panel', 'APContainer', [], [label('', String(scene.ap ?? 0), ['APCurrencyAmount'])])]),
 ]);
-const pip = (i, on) => P('Panel', 'Pip' + i, on ? ['upgraded'] : []);
-const player = (cls, id, ranks) => {
-  const b = P('CitadelHeroBadge', 'HeroBadge'); b.heroid = id;
-  return P('CitadelHudTopBarPlayer', '', cls, [b, ...(ranks ? [1, 2, 3, 4].map(s => P('CitadelAbilityIcon', 'AbilityButton' + s, [], [pip(3, ranks[s - 1] > 2), pip(2, ranks[s - 1] > 1), pip(1, ranks[s - 1] > 0)])) : []), P('Panel', 'PlayerModsContainer', [], [])]);
-};
-const box = P('Panel', 'OptionsContainer'), count = L('CountLabel', 'CHOICE ' + sc.choice + ' OF 3'), rr = L('', sc.rerolls + ' Re-Roll Remaining'), rl = L('', 'ROUND ' + sc.round);
-const set = cs => { box._kids = cs; cs.forEach(k => k._parent = box); };
-const sbc = skel.draft.map(fromSkel);
-const root = P('CitadelItemDraftPanel', 'ItemDraft', [], [P('Panel', 'DraftPanelContents', [], [P('Panel', 'TitleContainer', [], [count]), box, P('Panel', 'ReRollPanel', [], [rr])]), ...sbc]);
-const bar = P('CitadelHudTopBar', 'TopBar', [], [P('Panel', 'GameClock', [], [rl]), P('CitadelHudTopBarTeam', 'A', [], [player(['LocalPlayer'], sc.hero, sc.ranks)]), P('CitadelHudTopBarTeam', 'B', [], sc.enemies.map(e => player([], e)))]);
-P('CitadelHud', 'Hud', [], [bar, root, P('Panel', 'ModsContainer', [], [])]);
+
 const handlers = {};
-const scheduled = [];
-const ctx = vm.createContext({
-  $: {
-    GetContextPanel: () => root,
-    Msg(m) { if (/failed/.test(m)) console.log('MSG', m); },
-    Schedule: (t, f) => { const id = scheduled.length + 1; scheduled.push({ id, t, f }); return id; },
-    CancelScheduled: id => { const idx = scheduled.findIndex(x => x.id === id); if (idx >= 0) scheduled.splice(idx, 1); },
-    RegisterForUnhandledEvent: (ev, f) => { handlers[ev] = f; },
-    RegisterEventHandler: () => {},
-    DispatchEvent: () => {},
-    CreatePanel: (t, parent, id) => { const p = P(t, id || '', [], []); p._parent = parent; parent._kids.push(p); return p; },
-  },
-});
-vm.runInContext(fs.readFileSync('mod/dist/sbc_core.js', 'utf8'), ctx);
-vm.runInContext(fs.readFileSync('mod/src/sbc_store.js', 'utf8'), ctx);
-if (sc.settings) vm.runInContext(`SbcStore.set(null, ${JSON.stringify(sc.settings)});`, ctx);
-set([]);
-vm.runInContext(fs.readFileSync('mod/src/sbc_draft.js', 'utf8'), ctx);
-const flushDraft = () => { if (handlers.GlobalClassChanged) handlers.GlobalClassChanged('gItemDraftOpen', true); };
-(sc.taken || []).forEach(name => {
-  rl.text = 'ROUND ' + Math.max(1, sc.round - 1); count.text = 'CHOICE 1 OF 3';
-  const c = card({ name, cls: [] });
-  set([c, card({ name: 'Extra Charge', cls: [] }), card({ name: 'Healing Rite', cls: [] })]);
-  flushDraft(); c._cls.push('selected'); flushDraft(); set([]); flushDraft();
-});
-root.SetHasClass('christmas', !!sc.broker);
-rl.text = 'ROUND ' + sc.round; count.text = 'CHOICE ' + sc.choice + ' OF 3';
-const cards = sc.cards.map(card); set(cards);
-if (sc.hover !== undefined) cards[sc.hover].BHasHoverStyle = () => true;
-flushDraft();
+const ctx = vm.createContext({ $: {
+  GetContextPanel: () => root, Localize: localize,
+  Msg: m => { if (/failed|marks:/.test(m)) console.log(m); },
+  Schedule: () => 1, CancelScheduled: () => {}, RegisterEventHandler: () => {}, DispatchEvent: () => {},
+  RegisterForUnhandledEvent: (event, f) => { handlers[event] = f; },
+  CreatePanel: (type, parent, id) => add(parent, P(type, id)),
+} });
+const run = code => vm.runInContext(code, ctx);
+run('var clock = 1e9; Date.now = function () { return clock; };');
+for (const file of ['mod/dist/sbc_core.js', 'mod/src/sbc_store.js']) run(fs.readFileSync(file, 'utf8'));
+// A scene can fix the call it shows, so its picture does not change with the statistics.
+ctx.scene = scene;
+run(`SbcCore = Object.assign({}, SbcCore, { debug: true });
+  if (scene.advice) { var advise = SbcCore.advise; SbcCore.advise = function (input) { return Object.assign(advise(input), scene.advice); }; }
+  if (scene.next !== undefined) SbcCore.abilityAdvice = function () { return { ranksRead: true, next: scene.next }; };
+  SbcStore.set(null, scene.settings || {});`);
+run(fs.readFileSync('mod/src/sbc_draft.js', 'utf8'));
+const read = () => { for (let i = 0; i < 2; i++) { handlers.GlobalClassChanged('gItemDraftOpen', true); run('clock += 500'); } };
+const deal = cards => { options.kids = []; cards.forEach(c => add(options, c)); return cards; };
+const take = name => { const c = deal([name, 'Extra Charge', 'Healing Rite'].map(n => card({ name: n }))); read(); c[0].cls.push('selected'); read(); };
+(scene.taken || []).forEach((name, i) => { count.text = `CHOICE ${i + 1} OF 20`; take(name); });
+count.text = scene.choice ? `CHOICE ${scene.choice} OF 3` : 'CHOICE 20 OF 20';
+root.SetHasClass('christmas', !!scene.broker);
+let cards = [];
+if (scene.cards) { cards = deal(scene.cards.map(card)); read(); } else {
+  if (scene.imbue) take(scene.imbue);
+  deal([]);
+  handlers.GlobalClassChanged('gItemDraftOpen', false);
+  if (scene.tab) handlers.GlobalClassChanged('gScoreboardOpen', true);
+}
+
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const html = p => {
-  const tag = p.paneltype === 'Label' ? 'span' : p.paneltype === 'Image' ? 'img' : 'div';
-  return `<${tag}${p.id ? ` id="${p.id}"` : ''} class="${p._cls.join(' ')}">${p.paneltype === 'Label' ? esc(p.text || '') : ''}${p._kids.map(html).join('')}</${tag}>`;
+  const image = p.src ? ` data-src="${esc(p.src)}"` : '';
+  return `<div${p.id ? ` id="${p.id}"` : ''} class="${p.paneltype} ${p.cls.join(' ')}"${image}>${esc(p.paneltype === 'Label' ? p.text : '')}${p.kids.map(html).join('')}</div>`;
 };
-// Panorama's height is always 1080, so only the width changes with the screen shape. The cards stay centred.
-const mid = width / 2;
-const pos = sc.broker ? [[mid - 626, 415], [mid - 200, 238], [mid + 226, 415]] : [[mid - 626, 475], [mid - 200, 228], [mid + 226, 475]];
-const out = sbc.map(html).join('') + cards.map((c, i) => `<div class="Card ${c._cls.join(' ')}" style="left:${pos[i][0]}px;top:${pos[i][1]}px">${c._kids.filter(k => k.id.startsWith('Sbc')).map(html).join('')}</div>`).join('');
-fs.writeFileSync(scratch + '/dom.html', out);
+const ours = kids => kids.filter(k => k.id.startsWith('Sbc')).map(html);
+const split = skeleton.optionFirst.length;
+fs.writeFileSync(work + '/marks.json', JSON.stringify({
+  page: scene.page || '', root: root.cls.join(' '),
+  cards: cards.map(c => ({ cls: c.cls.join(' '), under: ours(c.kids).slice(0, split).join(''), over: ours(c.kids).slice(split).join('') })),
+  reroll: root.cls.includes('SbcRerollOn') ? ours(reroll.FindChildTraverse('ReRollButton').kids).join('') : '',
+  icons: icons.map(icon => ({ cls: icon.cls.join(' '), marks: ours(icon.kids).join(''), pips: [1, 2, 3].map(t => icon.FindChildTraverse('AbilityUnlock' + t).cls.join(' ')) })),
+}));
 
-// Plain stand-ins for the game's own parts, at the places its style sheets put them, for scenes without a screenshot.
-const stock = (x, y, w, h, text, css = '') => `<div style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${css}">${text}</div>`;
-const tint = { isWeapon: '#ffb13d', isArmor: '#8ce043', isTech: '#d49eff' };
-const cardStock = (c, i) => {
-  const [x, y] = pos[i], colour = tint[c.cls[0]];
-  return stock(x + 15, y + 15, 370, 370, '', `border:6px solid ${colour};border-radius:50%;background:#1a1420`)
-    + stock(x + 130, y + 95, 140, 140, '', `border:3px solid ${colour};border-radius:5px`)
-    + stock(x + 230, y + 95, 40, 40, c.tier || '', `background:${colour};color:#111`)
-    + stock(x + 30, y + 245, 340, 55, esc(c.name), 'font:700 34px GOracle,sans-serif')
-    + (c.cls.includes('isEnhanced') ? stock(x + 120, y + 296, 160, 40, 'ENHANCED', 'color:#6cf') : '');
-};
-const heading = sc.broker
-  ? stock(mid + (width < 1800 ? 30 : 0) - 800, 190, 550, 150, 'THE BROKER', 'font:700 90px GOracle,sans-serif;rotate:-8deg;border:1px solid #fff')
-    + stock(mid + (width < 1800 ? 30 : 0) - 700, 350, 400, 32, 'INVULNERABLE FOR 0:25', 'rotate:-8deg;background:#0e100c')
-    + stock(mid + (width < 1800 ? 30 : 0) + 230, 160, 570, 150, 'Broker description', 'background:#0e100c80;border:1px solid #fff')
-  : stock(Math.max(0, mid - 900) + (width < 1800 ? 30 : 0) + 12, 196, 420, 70, 'SELECT ITEMS', 'font:700 60px GOracle,sans-serif')
-    + stock(Math.max(0, mid - 900) + (width < 1800 ? 30 : 0) + 15, 278, 230, 44, count.text, 'font:36px GOracle,sans-serif;color:#fc48fc');
-fs.writeFileSync(scratch + '/stock.html', heading + sc.cards.map(cardStock).join('')
-  + stock(mid - 106, 684, 212, 68, 'Use Re-Roll', 'border:2px solid #998;border-radius:34px') + stock(mid - 100, 768, 200, 22, rr.text)
-  + (sc.broker ? stock(mid - 90, 810, 180, 50, 'Skip', 'border:2px solid #a44;border-radius:25px') : ''));
-fs.writeFileSync(scratch + '/rootcls.txt', root._cls.join(' '));
-console.log('root:', root._cls.join(' '));
+// Plain stand-ins for the game's own parts, at the places its style sheets put them. The height is always 1080, so only
+// the width changes with the screen shape; everything here stays centred.
+const mid = width / 2;
+const box = (x, y, w, h, text, css = '', inner = '') => `<div class="stock" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${css}">${esc(text)}${inner}</div>`;
+const tint = { isWeapon: '#EC9719', isArmor: '#7BBA1D', isTech: '#CE90FF' };
+const places = scene.broker ? [[-626, 475], [-200, 298], [226, 475]] : [[-626, 475], [-200, 228], [226, 475]];
+fs.writeFileSync(work + '/stock.html', scene.cards
+  ? scene.cards.map((c, i) => {
+    const colour = scene.broker ? '#C9B37A' : tint[c.cls[0]];
+    return `<div class="card" style="left:${mid + places[i][0]}px;top:${places[i][1]}px"><div class="body">`
+      + box(30, 30, 340, 340, '', `border:6px solid ${colour};border-radius:50%;background:#1a1420`)
+      + box(130, 95, 140, 140, '', `border:3px solid ${colour};border-radius:5px`) + box(30, 245, 340, 55, c.name, 'font-size:34px') + '</div></div>';
+  }).join('') + box(mid - 105, 684, 211, 67, 'Use Re-Roll', 'border:2px solid #998;border-radius:34px;font-size:28px', '<div id="reroll-button" style="position:absolute;inset:-2px"></div>')
+  : [0, 1, 2, 3].map(i => {
+    const x = mid - 134 + 89 * i, y = i === 1 || i === 2 ? 1006 : 1021;
+    return `<div class="abil" style="left:${x - 48.6}px;top:${y - 48.6}px"><div class="disc" style="background:#E8E4EA;border-radius:50%;inset:8px"></div><div class="ring"></div></div>`
+      + (scene.tab ? [926, 905, 884].map(top => `<div class="pip" style="left:${x - 41}px;top:${top}px"><div class="fill next"></div></div>`).join('') : '');
+  }).join(''));

@@ -1,5 +1,5 @@
 /**
- * Pure Node.js Source 2 VPK (version 2) reader and writer.
+ * Pure Node.js Source 2 VPK reader (versions 1 and 2) and writer (version 2).
  * Reads single-file or multi-archive VPKs and packs self-contained addon _dir.vpk files.
  */
 import crypto from 'node:crypto';
@@ -8,14 +8,14 @@ import zlib from 'node:zlib';
 
 const VPK_SIGNATURE = 0x55aa1234;
 
-/** Parse a VPK v2 directory tree into a Map<path, entry>. */
+/** Parse a VPK directory tree into a Map<path, entry>. */
 export function readVpkIndex(dirPath) {
   const buf = fs.readFileSync(dirPath);
   const sig = buf.readUInt32LE(0);
   const ver = buf.readUInt32LE(4);
   const treeSize = buf.readUInt32LE(8);
-  if (sig !== VPK_SIGNATURE || ver !== 2) throw new Error(`${dirPath}: not a version 2 VPK`);
-  let o = 28;
+  if (sig !== VPK_SIGNATURE || (ver !== 1 && ver !== 2)) throw new Error(`${dirPath}: not a version 1 or 2 VPK`);
+  let o = ver === 1 ? 12 : 28;
   const base = o + treeSize;
   const readStr = () => {
     const end = buf.indexOf(0, o);

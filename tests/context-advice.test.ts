@@ -251,14 +251,14 @@ describe('actual observed-context offer comparisons', () => {
     expect(result.caveat).toContain('not read');
     expect(result.ranked).toHaveLength(3);
     expect(result.reasons.join(' ')).toContain('Seven');
-    expect(result.limitations.join(' ')).toContain('bonus coverage is unread');
+    expect(result.limitations.join(' ')).toContain('effects are not fully read');
     expect(result.comparisonPosition).toBe(1);
     expect(result.comparisonBasis).toBe('main-item-base-effects');
     // The unread enhancements are the caveat; the reasons stay plain statements.
     expect(result.reasons.join(' ')).not.toMatch(/could change|unread|observed/i);
   });
 
-  it('keeps the main-item base comparison but credits identified bonus items on the pick score', () => {
+  it('keeps the main-item base comparison and the scores when bonus items are identified', () => {
     const offers = protection().map(entry => ({ ...entry, variant: 'unknown' as const, bonusIds: null as string[] | null }));
     const context = match({ players: [player('hero_gigawatt', 4, 1)] });
     const before = advise(offers, context);
@@ -268,9 +268,7 @@ describe('actual observed-context offer comparisons', () => {
     expect(before.comparisonPosition).toBe(1);
     expect(after.comparisonPosition).toBe(before.comparisonPosition);
     expect(after.caveat).toContain('not read');
-    // The free items are real value: only the card that carries them gains.
-    expect(after.ranked[0]!.score).toBeGreaterThan(before.ranked[0]!.score);
-    expect(after.ranked.slice(1).map(entry => entry.score)).toEqual(before.ranked.slice(1).map(entry => entry.score));
+    expect(after.ranked.map(entry => entry.score)).toEqual(before.ranked.map(entry => entry.score));
     expect(after.ranked[0]!.reasons.join(' ')).toMatch(/Bonus! Also gives/);
     expect(after.limitations.join(' ')).toContain('every bonus and special modifier is excluded');
   });
@@ -331,13 +329,9 @@ describe('actual observed-context offer comparisons', () => {
     expect(result.limitations.join(' ')).not.toContain('consumes');
   });
 
-  it('retains duplicate bonus quantities while withholding their unknown stacking operator', () => {
+  it('names duplicate bonus quantities on the card that carries them', () => {
     const offers = offense(); offers[1]!.bonusIds = ['upgrade_improved_spirit', 'upgrade_improved_spirit'];
-    const result = advise(offers, match());
-    expect(result.preferredPosition).toBe(1);
-    expect(result.title).toBe('Pick Rapid Rounds');
-    expect(result.ranked[1]!.reasons.join(' ')).toContain('2× Extra Spirit');
-    expect(result.limitations.join(' ')).toContain('upgrade/stacking state');
+    expect(advise(offers, match()).ranked[1]!.reasons.join(' ')).toContain('2× Extra Spirit');
   });
 
   it('names a pick for an owned repeat but keeps the repeat warning and no base-item fallback', () => {

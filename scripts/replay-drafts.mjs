@@ -95,7 +95,7 @@ function* simulations(count) {
     if (tier > 1 && i % 7 === 0) cards[1].bonus = true;
     const enemyItemIds = Array.from({ length: 2 * (round - 1) }, () => items[Math.floor(random() * items.length)].id);
     yield { input: { heroId, enemyHeroIds, enemyItemIds, ownedItemIds: [...owned], cards, round, choice,
-      rerolls: Math.floor(random() * 3), maxActiveItems: Math.floor(random() * 5), draftAbilityChart: false, holdPick: true } };
+      rerolls: Math.floor(random() * 3), maxActiveItems: Math.floor(random() * 5), holdPick: true } };
   }
 }
 function* captures(file) {
@@ -149,7 +149,7 @@ for (const row of cases) {
   const roll = prior?.key === key ? prior.roll ?? input.rerolls : input.rerolls;
   if (!(prior?.key === key && roll > input.rerolls)) {
     prior = { key, pick, reroll, context, time, roll, labeled: typeof row.rerollImproved === 'boolean',
-      chance: rerollChance, score: decision !== 'incomplete' && input.round && input.choice && Number.isInteger(roll) && result.bonusImpact === 'none'
+      chance: rerollChance, score: decision !== 'incomplete' && input.round && input.choice && Number.isInteger(roll)
         ? cards[pick]?.edge : null };
   }
   const stats = perHero.get(hero) ?? { drafts: 0, rerolls: 0, incomplete: 0, unknown: 0 };

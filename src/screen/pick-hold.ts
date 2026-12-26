@@ -22,7 +22,7 @@ export interface PickHold<T extends PickCandidate> {
 /**
  * The pick shown for a set of cards stays while the same cards are on screen, unless another card
  * now leads it by a clear margin on a confirmed read. A near-tie that tips back and forth (a few
- * more enemy items read, a rounding step) and a card whose bonus or modifier reads differently on
+ * more enemy items read, a rounding step) and a card whose modifier reads differently on
  * one frame (a tooltip over the cards) do not move it. New cards, an unread card becoming readable,
  * or a shown pick that is no longer a candidate start afresh.
  */
@@ -35,11 +35,11 @@ export function holdShownPick<T extends PickCandidate>(order: readonly T[], offe
   if (best.score - held.score < CLOSE_CALL_MARGIN) return { pick: held, kept: 'close', challenger: best };
   // A lead that rests on details this read left unconfirmed, and that changed since the pick was shown, waits for a clean read.
   const shownAt = (position: number) => shown.offers.find(offer => offer.position === position);
-  const unsettled = [best, held].some(entry => unconfirmed(entry.offer) && details(entry.offer) !== details(shownAt(entry.position)));
+  const unsettled = [best, held].some(entry => unconfirmed(entry.offer) && entry.offer.variant !== shownAt(entry.position)?.variant);
   return unsettled ? { pick: held, kept: 'unconfirmed', challenger: best } : fresh;
 }
 
-/** The same three readable cards in the same places; details (variant, bonus, rare) may differ. */
+/** The same three readable cards in the same places; the variant may differ. */
 function sameCards(offers: readonly ScreenOffer[], shown: readonly ScreenOffer[]): boolean {
   const ids = (list: readonly ScreenOffer[]) => [0, 1, 2].map(position => {
     const at = list.filter(offer => offer.position === position);
@@ -48,7 +48,4 @@ function sameCards(offers: readonly ScreenOffer[], shown: readonly ScreenOffer[]
   const now = ids(offers), before = ids(shown);
   return offers.length === 3 && shown.length === 3 && now.every((id, index) => id !== null && id === before[index]);
 }
-function unconfirmed(offer: ScreenOffer): boolean { return offer.bonusIds === null || !!offer.unreadBonuses || offer.variant === 'unknown'; }
-function details(offer: ScreenOffer | undefined): string {
-  return offer ? JSON.stringify([offer.variant, !!offer.bonusExpected, offer.unreadBonuses, offer.bonusEnhanced, offer.bonusIds === null ? null : [...offer.bonusIds].sort()]) : '';
-}
+function unconfirmed(offer: ScreenOffer): boolean { return offer.variant === 'unknown'; }

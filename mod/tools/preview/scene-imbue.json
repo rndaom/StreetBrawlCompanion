@@ -1,0 +1,3 @@
+{"page":"draft.html?look=a&state=imbue&still","round":2,"choice":3,"rerolls":0,"hero":81,"enemies":[13,17,15,49],
+ "advice":{"pick":1,"decision":"best","closeCall":false,"reroll":false,"why":{"kind":"ability","icon":"s2r://panorama/images/hud/abilities/apollo_4_itani_lo_sahn_psd.vtex","text":"Imbue Itani Lo Sahn"}},
+ "cards":[{"name":"Metal Skin","cls":["isArmor"]},{"name":"Surge of Power","cls":["isTech"]},{"name":"Warp Stone","cls":["isArmor"]}]}

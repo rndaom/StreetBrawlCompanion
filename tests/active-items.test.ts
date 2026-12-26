@@ -25,19 +25,17 @@ beforeEach(() => resetDraftMemory());
 
 describe('the active-item limit', () => {
   it('fixtures: the active card leads when nothing is limited', () => {
-    const advice = evaluate(mixed(), { ownedItemIds: OWNED_ACTIVE });
+    const advice = evaluate(mixed(), { ownedItemIds: OWNED_ACTIVE, maxActiveItems: 5 });
     expect(advice.preferredPosition).toBe(0);
-    expect(advice.reasons.some(reason => /active item/.test(reason))).toBe(false);
+    expect(advice.reasons.some(reason => /active slot/.test(reason))).toBe(false);
   });
 
-  it('with the default (4) or no setting nothing changes, however many active items are owned', () => {
-    const plain = evaluate(mixed(), { ownedItemIds: OWNED_ACTIVE });
+  it('takes no fifth active card by default (4), and one with the Broker\'s fifth slot', () => {
     for (const maxActiveItems of [undefined, 4]) {
-      const advice = evaluate(mixed(), { ownedItemIds: OWNED_ACTIVE, maxActiveItems });
-      expect(advice.preferredPosition).toBe(0);
-      expect(advice.reasons).toEqual(plain.reasons);
-      expect(advice.title).toBe(plain.title);
+      expect(evaluate(mixed(), { ownedItemIds: OWNED_ACTIVE, maxActiveItems })).toMatchObject({ preferredPosition: 2, why: { factor: 'free-slot' } });
+      expect(evaluate(mixed(), { ownedItemIds: OWNED_ACTIVE.slice(1), maxActiveItems }).preferredPosition).toBe(0);
     }
+    expect(evaluate(mixed(), { ownedItemIds: OWNED_ACTIVE, maxActiveItems: 5 }).preferredPosition).toBe(0);
   });
 
   it('keeps the active card while fewer active items are owned than the limit', () => {
@@ -51,7 +49,7 @@ describe('the active-item limit', () => {
     const advice = evaluate(mixed(), { ownedItemIds: OWNED_ACTIVE.slice(0, 2), maxActiveItems: 2 });
     expect(advice.preferredPosition).toBe(2);
     expect(advice.title).toBe('Pick Burst Fire');
-    expect(advice.reasons[0]).toBe('Heroic Aura is passed over: an active item, and you already own 2 (you want at most 2).');
+    expect(advice.reasons[0]).toBe('Heroic Aura is passed over: it needs an active slot and yours are full.');
     // The skipped card keeps its place and score in the ranking, like an already-owned card.
     expect(advice.ranked.map(entry => entry.position)).toEqual(open.ranked.map(entry => entry.position));
     expect(scoreAt(advice, 0)).toBe(scoreAt(open, 0));
@@ -61,7 +59,7 @@ describe('the active-item limit', () => {
   it('a limit of 0 excludes every active card from the first pick', () => {
     const advice = evaluate(mixed(), { ownedItemIds: [], maxActiveItems: 0 });
     expect(advice.preferredPosition).toBe(2);
-    expect(advice.reasons[0]).toMatch(/^Heroic Aura is passed over: an active item, and you already own 0 /);
+    expect(advice.reasons[0]).toMatch(/^Heroic Aura is passed over/);
   });
 
   it('counts each owned item once and ignores owned items that are not active', () => {
@@ -80,18 +78,18 @@ describe('the active-item limit', () => {
     const unlimited = evaluate(mixed(), { ownedItemIds: OWNED_ACTIVE }, other);
     const limited = evaluate(mixed(), { ownedItemIds: OWNED_ACTIVE, maxActiveItems: 1 }, other);
     expect(limited.preferredPosition).toBe(unlimited.preferredPosition);
-    expect(limited.reasons.some(reason => /active item/.test(reason))).toBe(false);
+    expect(limited.reasons.some(reason => /active slot/.test(reason))).toBe(false);
   });
 
   it('all three cards active at the limit: the best one is still picked, with a note', () => {
-    const open = evaluate(allActive(), { ownedItemIds: OWNED_ACTIVE });
+    const open = evaluate(allActive(), { ownedItemIds: OWNED_ACTIVE, maxActiveItems: 5 });
     const advice = evaluate(allActive(), { ownedItemIds: OWNED_ACTIVE, maxActiveItems: 3 });
     expect(advice.preferredPosition).toBe(open.preferredPosition);
     expect(advice.preferredPosition).not.toBeNull();
-    expect(advice.reasons[0]).toBe('Every readable card is an active item and you already own 4 (you want at most 3); this is the best of them.');
+    expect(advice.reasons[0]).toBe('Every readable card needs an active slot and yours are full; this is the best of them.');
     expect(advice.reasons.some(reason => /passed over/.test(reason))).toBe(false);
     // Below the limit there is no note.
-    expect(evaluate(allActive(), { ownedItemIds: OWNED_ACTIVE.slice(0, 2), maxActiveItems: 3 }).reasons.some(reason => /active item/.test(reason))).toBe(false);
+    expect(evaluate(allActive(), { ownedItemIds: OWNED_ACTIVE.slice(0, 2), maxActiveItems: 3 }).reasons.some(reason => /active slot/.test(reason))).toBe(false);
   });
 
   it('an unread card does not count as a card without a button, and an owned (misread) card is not a way out', () => {

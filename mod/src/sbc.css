@@ -1,705 +1,259 @@
-/* Street Brawl Companion: styles for the draft screen, card stamps/glows, and top-bar item rows.
-   Included after Deadlock's stock sheets so native fonts (oracle, block, sans) are in scope.
-   Shared occult-noir language with the Escape drawer: warm-black ink (#0E100C), aged-ivory cream (#FFEFD7),
-   oxidized brass (#D4B475 / #C49B55 / #8C6F3E), soul-emerald (#62E59B) used sparingly, and the
-   item categories Weapon #FFB13D, Vitality #8CE043, Spirit #D49EFF. */
+/* Street Brawl Companion: the marks on the draft screen. Included after Deadlock's own sheets, in the draft panel and
+   in every card. Blue is the game's own colour for a recommendation (hero builds): #365B92, #4D7EC8, #85B5FF. */
 
-/* ---- master overlay container ---- */
-#Sbc {
-  width: 100%;
-  height: 100%;
-  max-width: 1840px;
-  horizontal-align: center;
+.SbcEmpty { visibility: collapse; }
+
+/* ---- the recommended card ---- */
+.SbcBest, .SbcDim {
+  transition-property: opacity-mask, brightness, saturation, pre-transform-scale2d, transform;
+  transition-duration: 0.1s, 0.25s, 0.25s, 0.1s, 0.1s;
+  transition-timing-function: ease-out;
+}
+.SbcDim { brightness: 0.7; saturation: 0.85; }
+.SbcDim:hover { brightness: 1.2; saturation: 1; }
+
+/* Behind the card. Its own ring is opaque, so only the band outside it shows. Everything stays inside the card's
+   400px box: its opacity mask cuts off what is drawn past that. */
+#SbcHalo {
+  width: 400px;
+  height: 400px;
   ignore-parent-flow: true;
   opacity: 0;
   transition-property: opacity;
-  transition-duration: 0.16s;
-  transition-timing-function: ease-out;
+  transition-duration: 0.1s;
 }
-.SbcOn #Sbc { opacity: 1; }
-.SbcDisabled #SbcCardNotes, .SbcDisabled #Sbc, .SbcDisabled #SbcBadge, .SbcDisabled #SbcCardHalo { visibility: collapse; }
-.SbcEmpty { visibility: collapse; }
+.SbcBest #SbcHalo {
+  opacity: 1;
+  animation-name: SbcHaloIn;
+  animation-duration: 0.3s;
+  animation-timing-function: ease-out;
+}
+#SbcHaloGlow {
+  width: 400px;
+  height: 400px;
+  ignore-parent-flow: true;
+  background-color: gradient( radial, 50% 50%, 0% 0%, 50% 50%, from( #4D7EC8 ), color-stop( 0.93, #4D7EC8 ), color-stop( 0.97, #4D7EC877 ), to( #4D7EC800 ) );
+  opacity: 0.8;
+}
+#SbcHaloRing {
+  width: 400px;
+  height: 400px;
+  ignore-parent-flow: true;
+  background-image: url("s2r://panorama/images/hud/brawl/rings/ring_background_psd.vtex");
+  background-size: 100% 100%;
+  background-position: center center;
+  wash-color: #85B5FF;
+  opacity: 0.9;
+  pre-transform-scale2d: 1.08;
+}
+.SbcBest #SbcHaloGlow {
+  animation-name: SbcGlowPulse;
+  animation-duration: 2s;
+  animation-timing-function: ease-out;
+  animation-iteration-count: infinite;
+}
+.SbcBest #SbcHaloRing {
+  animation-name: SbcRingPulse;
+  animation-duration: 2s;
+  animation-timing-function: ease-out;
+  animation-iteration-count: infinite;
+}
+/* The Broker's ring fills the box, so it takes the colour itself. */
+.christmas .SbcBest.DraftOption #Rings #RingBackground { wash-color: #85B5FF; }
 
-/* UI scale presets from Escape settings (every 5% step 85-120%) */
-.SbcScale85 #SbcLeft, .SbcScale85 #SbcRight, .SbcScale85 #SbcDetails, .SbcScale85 #SbcBonusPicker, .SbcScale85 #SbcReroll, .SbcScale85 #SbcBadge { ui-scale: 85%; }
-.SbcScale90 #SbcLeft, .SbcScale90 #SbcRight, .SbcScale90 #SbcDetails, .SbcScale90 #SbcBonusPicker, .SbcScale90 #SbcReroll, .SbcScale90 #SbcBadge { ui-scale: 90%; }
-.SbcScale95 #SbcLeft, .SbcScale95 #SbcRight, .SbcScale95 #SbcDetails, .SbcScale95 #SbcBonusPicker, .SbcScale95 #SbcReroll, .SbcScale95 #SbcBadge { ui-scale: 95%; }
-.SbcScale100 #SbcLeft, .SbcScale100 #SbcRight, .SbcScale100 #SbcDetails, .SbcScale100 #SbcBonusPicker, .SbcScale100 #SbcReroll, .SbcScale100 #SbcBadge { ui-scale: 100%; }
-.SbcScale105 #SbcLeft, .SbcScale105 #SbcRight, .SbcScale105 #SbcDetails, .SbcScale105 #SbcBonusPicker, .SbcScale105 #SbcReroll, .SbcScale105 #SbcBadge { ui-scale: 105%; }
-.SbcScale110 #SbcLeft, .SbcScale110 #SbcRight, .SbcScale110 #SbcDetails, .SbcScale110 #SbcBonusPicker, .SbcScale110 #SbcReroll, .SbcScale110 #SbcBadge { ui-scale: 110%; }
-.SbcScale115 #SbcLeft, .SbcScale115 #SbcRight, .SbcScale115 #SbcDetails, .SbcScale115 #SbcBonusPicker, .SbcScale115 #SbcReroll, .SbcScale115 #SbcBadge { ui-scale: 115%; }
-.SbcScale120 #SbcLeft, .SbcScale120 #SbcRight, .SbcScale120 #SbcDetails, .SbcScale120 #SbcBonusPicker, .SbcScale120 #SbcReroll, .SbcScale120 #SbcBadge { ui-scale: 120%; }
-/* Keep the side columns inside the space beside the cards as the text grows.
-   Panorama scales the elements' margins as well as the type. */
-.SbcScale85 #SbcLeft, .SbcScale85 #SbcRight, .SbcScale85 #SbcDetails, .SbcScale85 #SbcBonusPicker { margin-top: 410px; }
-.SbcScale90 #SbcLeft, .SbcScale90 #SbcRight, .SbcScale90 #SbcDetails, .SbcScale90 #SbcBonusPicker { margin-top: 387px; }
-.SbcScale95 #SbcLeft, .SbcScale95 #SbcRight, .SbcScale95 #SbcDetails, .SbcScale95 #SbcBonusPicker { margin-top: 366px; }
-.SbcScale105 #SbcLeft, .SbcScale105 #SbcRight, .SbcScale105 #SbcDetails, .SbcScale105 #SbcBonusPicker { max-width: 262px; margin-top: 332px; }
-.SbcScale110 #SbcLeft, .SbcScale110 #SbcRight, .SbcScale110 #SbcDetails, .SbcScale110 #SbcBonusPicker { max-width: 250px; margin-top: 317px; }
-.SbcScale115 #SbcLeft, .SbcScale115 #SbcRight, .SbcScale115 #SbcDetails, .SbcScale115 #SbcBonusPicker { max-width: 239px; margin-top: 303px; }
-.SbcScale120 #SbcLeft, .SbcScale120 #SbcRight, .SbcScale120 #SbcDetails, .SbcScale120 #SbcBonusPicker { max-width: 228px; margin-top: 290px; }
-.SbcLarge #SbcLeft, .SbcLarge #SbcDetails, .SbcLarge #SbcRight { padding-left: 9px; padding-right: 9px; }
-.SbcLarge #SbcBonusPicker .SbcBonusGrid .SbcBonusButton, .AspectRatio16x10 #SbcBonusPicker .SbcBonusGrid .SbcBonusButton { width: 34px; height: 34px; }
-.SbcLarge #SbcBonusButtons Label { max-width: 184px; }
-
-/* 16:10 screens leave less room beside the cards. */
-.AspectRatio16x10 #SbcRight, .AspectRatio16x10 #SbcDetails, .AspectRatio16x10 #SbcBonusPicker, .AspectRatio16x10 .christmas #SbcLeft { max-width: 230px; }
-.AspectRatio16x10 .SbcScale105 #SbcRight, .AspectRatio16x10 .SbcScale105 #SbcDetails, .AspectRatio16x10 .SbcScale105 #SbcBonusPicker, .AspectRatio16x10 .christmas.SbcScale105 #SbcLeft { max-width: 222px; }
-.AspectRatio16x10 .SbcScale110 #SbcRight, .AspectRatio16x10 .SbcScale110 #SbcDetails, .AspectRatio16x10 .SbcScale110 #SbcBonusPicker, .AspectRatio16x10 .christmas.SbcScale110 #SbcLeft { max-width: 211px; }
-.AspectRatio16x10 .SbcScale115 #SbcRight, .AspectRatio16x10 .SbcScale115 #SbcDetails, .AspectRatio16x10 .SbcScale115 #SbcBonusPicker, .AspectRatio16x10 .christmas.SbcScale115 #SbcLeft { max-width: 201px; }
-.AspectRatio16x10 .SbcScale120 #SbcRight, .AspectRatio16x10 .SbcScale120 #SbcDetails, .AspectRatio16x10 .SbcScale120 #SbcBonusPicker, .AspectRatio16x10 .christmas.SbcScale120 #SbcLeft { max-width: 192px; }
-/* The Broker's sign and description reach down to 400px and his cards sit higher: start the columns below them. */
-.christmas #Sbc { padding-top: 84px; }
-
-/* ---- left column: the call, continuing "SELECT ITEMS / CHOICE 1 OF 3" ----
-   A brass margin rule and a smoked wash behind the type, like a column pasted onto a poster. */
-#SbcLeft {
-  horizontal-align: left;
-  vertical-align: top;
-  margin: 348px 0px 0px 18px;
-  width: 300px;
-  flow-children: down;
-  padding: 2px 16px 12px 14px;
-  border-left: 2px solid #D4B47599;
-  background-color: gradient( linear, 0% 0%, 100% 0%, from( #0E100CB3 ), color-stop( 0.7, #0E100C59 ), to( #0E100C00 ) );
+#SbcMarks {
+  width: 400px;
+  height: 400px;
+  ignore-parent-flow: true;
+  opacity: 0;
   transition-property: opacity;
-  transition-duration: 0.12s;
-  transition-timing-function: ease-out;
+  transition-duration: 0.1s;
 }
-/* Cards are hidden or turning over: drop the previous call until the new cards land. */
-.SbcWait #SbcDetails, .SbcWait #SbcCardNotes, .SbcWait #SbcLeft, .SbcWait #SbcReroll { opacity: 0; }
-.SbcCat_weapon #SbcLeft { border-left: 2px solid #FFB13DB3; }
-.SbcCat_vitality #SbcLeft { border-left: 2px solid #8CE043B3; }
-.SbcCat_spirit #SbcLeft { border-left: 2px solid #D49EFFB3; }
-.SbcRerollOn #SbcLeft { border-left: 2px solid #FC48FCB3; }
-.SbcSwapA #SbcLeft { animation-name: SbcSlideInA; animation-duration: 0.2s; animation-timing-function: ease-out; }
-.SbcSwapB #SbcLeft { animation-name: SbcSlideInB; animation-duration: 0.2s; animation-timing-function: ease-out; }
-.SbcAnimReduced #SbcLeft, .SbcAnimOff #SbcLeft { animation-name: none; }
-
-#SbcItem {
-  width: 100%;
-  height: 48px;
-  margin-top: -1px;
-  font-family: oracle;
-  font-weight: bold;
-  font-size: 42px;
-  line-height: 100%;
-  color: #FFEFD7;
-  text-transform: uppercase;
-  white-space: nowrap;
-  text-overflow: shrink;
-  text-shadow: 0px 2px 8px 2.0 #0E100C;
-}
-.SbcCat_weapon #SbcItem { color: #FFB13D; }
-.SbcCat_vitality #SbcItem { color: #8CE043; }
-.SbcCat_spirit #SbcItem { color: #D49EFF; }
-.SbcRerollOn #SbcItem { color: #FC48FC; }
-
-#SbcAlt {
-  width: 100%;
-  font-family: sans;
-  font-weight: semi-bold;
-  font-size: 15px;
-  color: #FFEFD7E0;
-  line-height: 120%;
-  text-shadow: 0px 1px 4px 2.0 #0E100C;
-}
-/* Imbue reminder after a pick: an emerald plate, like the update notice below it. */
-#SbcImbue {
-  width: 100%;
-  margin-top: 8px;
-  padding: 5px 8px 5px 10px;
-  border-left: 2px solid #62E59B;
-  background-color: gradient( linear, 0% 0%, 100% 0%, from( #62E59B29 ), to( #62E59B05 ) );
-  font-family: sans;
-  font-weight: semi-bold;
-  font-size: 14px;
-  line-height: 125%;
-  color: #D8F7E4;
-  text-shadow: 0px 1px 3px 2.0 #0E100C;
-}
-#SbcReason {
-  width: 100%;
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid #D4B47533;
-  font-family: sans;
-  font-weight: semi-bold;
-  font-size: 16px;
-  line-height: 125%;
-  color: #FFEFD7;
-  text-shadow: 0px 1px 4px 2.0 #0E100C;
-}
-
-/* supporting reasons: small brass diamonds; amber for cautions, soul-emerald for tips */
-#SbcReasons { width: 100%; flow-children: down; margin-top: 10px; }
-.SbcReasonRow { width: 100%; flow-children: right; margin-bottom: 8px; }
-.SbcBullet {
-  width: 6px;
-  height: 6px;
-  margin: 7px 11px 0px 2px;
-  vertical-align: top;
-  background-color: #D4B475;
-  transform: rotateZ( 45deg );
-}
-.SbcReasonText {
-  width: fill-parent-flow( 1.0 );
-  font-family: sans;
-  font-size: 14px;
-  line-height: 125%;
-  color: #FFEFD7BF;
-  text-shadow: 0px 1px 3px 2.0 #0E100C;
-}
-.SbcWarn .SbcBullet { background-color: #FFB13D; box-shadow: #FFB13D66 0px 0px 6px 0px; }
-.SbcWarn .SbcReasonText { color: #FFE1B0; }
-.SbcInfo .SbcBullet { background-color: #62E59B; box-shadow: #62E59B66 0px 0px 6px 0px; }
-.SbcInfo .SbcReasonText { color: #D8F7E4E6; }
-.SbcNewItem { animation-name: SbcNewItemIn; animation-duration: 3s; }
-.SbcAnimReduced .SbcNewItem, .SbcAnimOff .SbcNewItem { animation-name: none; }
-@keyframes 'SbcNewItemIn' {
-  0% { background-color: #62E59B40; }
-  100% { background-color: #62E59B00; }
-}
-
-/* section headers: tracked brass caps over a hairline */
-.SbcTitle {
-  width: 100%;
-  font-family: block;
-  font-size: 13px;
-  letter-spacing: 3px;
-  color: #C49B55;
-  text-transform: uppercase;
-  white-space: nowrap;
-  padding-bottom: 4px;
-  margin-bottom: 8px;
-  border-bottom: 1px solid #D4B47533;
-  text-shadow: 0px 1px 3px 2.0 #0E100C;
-}
-.SbcNote {
-  width: 100%;
-  font-family: sans;
-  font-style: italic;
-  font-size: 13px;
-  color: #FFEFD7B3;
-  margin-top: 4px;
-}
-.SbcSection { width: 100%; flow-children: down; }
-
-#SbcDraftUpdate {
-  width: 100%;
-  flow-children: right;
-  margin-top: 10px;
-  padding: 5px 8px;
-  border-left: 2px solid #FFB13D;
-  background-color: #2A1E0ECC;
-}
-#SbcDraftUpdateDot {
-  width: 6px;
-  height: 6px;
-  margin: 4px 8px 0px 0px;
-  vertical-align: top;
-  background-color: #FFB13D;
-  transform: rotateZ( 45deg );
-}
-#SbcDraftUpdateText {
-  width: fill-parent-flow( 1.0 );
-  font-family: block;
-  font-size: 11px;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-  color: #FFB13D;
-}
-
-/* ---- "RECOMMENDED" stamp above Deadlock's Re-Roll button ---- */
-#SbcReroll {
-  width: fit-children;
-  height: fit-children;
-  flow-children: right;
+.SbcBest #SbcMarks { opacity: 1; }
+#SbcTag, #SbcRerollTag {
   horizontal-align: center;
-  vertical-align: bottom;
-  margin-bottom: 406px;
-  visibility: collapse;
-  padding: 4px 20px 3px 20px;
-  border-radius: 2px;
-  background-color: gradient( linear, 0% 0%, 0% 100%, from( #2A0A2EF2 ), to( #12051AF2 ) );
-  border: 2px solid #FC48FC;
-  box-shadow: #FC48FC59 0px 0px 18px 0px;
-  transform: rotateZ( -1.5deg );
+  vertical-align: top;
+  border-radius: 5px;
+  background-color: #365B92;
+  box-shadow: #00000099 0px 2px 8px 0px;
+  font-family: sans;
+  font-weight: bold;
+  color: #FFEFD7;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
-.SbcRerollOn #SbcReroll {
-  visibility: visible;
-  animation-name: SbcRerollIn;
+#SbcTag {
+  margin-top: 14px;
+  height: 32px;
+  max-width: 300px;
+  padding: 4px 11px 0px 11px;
+  font-size: 19px;
+  letter-spacing: 0.4px;
+  text-overflow: shrink;
+}
+.SbcBest #SbcTag {
+  animation-name: SbcTagIn;
   animation-duration: 0.22s;
   animation-timing-function: ease-out;
 }
-.SbcAnimReduced.SbcRerollOn #SbcReroll, .SbcAnimOff.SbcRerollOn #SbcReroll {
-  animation-name: none;
-}
-#SbcRerollText {
-  white-space: nowrap;
-  font-family: oracle;
-  font-weight: bold;
-  font-size: 24px;
-  letter-spacing: 1px;
-  color: #FFEFD7;
-  text-transform: uppercase;
-  text-shadow: 0px 1px 6px 2.0 #FC48FC;
-}
+/* A bonus item hangs over the top left of the card. */
+.hasBonus1 #SbcTag { margin-left: 110px; max-width: 220px; }
 
-/* ---- right column: the hovered card, mirroring the call on the left ----
-   Replaces the ability chart while it shows. The rule takes the card's category colour. */
-.SbcInspect #SbcRight { visibility: collapse; }
-#SbcDetails {
-  horizontal-align: right;
-  vertical-align: top;
-  margin: 348px 18px 0px 0px;
-  width: 276px; /* Clears the right card's stamp at 1080p. */
-  flow-children: down;
-  padding: 2px 14px 12px 16px;
-  border-right: 2px solid #D4B47599;
-  background-color: gradient( linear, 100% 0%, 0% 0%, from( #0E100CD9 ), color-stop( 0.7, #0E100C8C ), to( #0E100C40 ) );
-  transition-property: opacity;
-  transition-duration: 0.12s;
-  transition-timing-function: ease-out;
-}
-#SbcDetails.SbcTint_weapon { border-right: 2px solid #FFB13DB3; }
-#SbcDetails.SbcTint_vitality { border-right: 2px solid #8CE043B3; }
-#SbcDetails.SbcTint_spirit { border-right: 2px solid #D49EFFB3; }
-.SbcDetailHead { width: 100%; flow-children: right; }
-.SbcDetailName {
-  width: fill-parent-flow( 1.0 );
-  font-family: oracle;
-  font-weight: bold;
-  font-size: 21px;
-  line-height: 100%;
-  color: #FFEFD7;
-  text-transform: uppercase;
-  white-space: nowrap;
-  text-overflow: shrink;
-  text-shadow: 0px 1px 4px 2.0 #0E100C;
-}
-.SbcDetailMain .SbcDetailName { height: 34px; font-size: 30px; }
-.SbcTint_weapon .SbcDetailMain .SbcDetailName { color: #FFB13D; }
-.SbcTint_vitality .SbcDetailMain .SbcDetailName { color: #8CE043; }
-.SbcTint_spirit .SbcDetailMain .SbcDetailName { color: #D49EFF; }
-.SbcDetailBonus { margin-top: 8px; }
-.SbcDetailEdge {
-  vertical-align: center;
-  margin-left: 8px;
-  font-family: block;
-  font-size: 16px;
-  letter-spacing: 1px;
-  color: #FFEFD7;
-  white-space: nowrap;
-}
-.SbcDetailEdge.SbcPos { color: #8CF0B8; }
-.SbcDetailEdge.SbcNeg { color: #FF9C8A; }
-.SbcPickScore {
-  width: 100%;
-  margin-top: 5px;
-  font-family: sans;
-  font-size: 15px;
-  font-weight: bold;
-  color: #FFEFD7;
-  white-space: nowrap;
-  text-overflow: shrink;
-}
-.SbcDetailVariant {
-  width: 100%;
-  margin-top: 1px;
-  font-family: block;
-  font-size: 12px;
-  letter-spacing: 2px;
-  color: #C49B55;
-  text-transform: uppercase;
-  white-space: nowrap;
-  text-overflow: shrink;
-}
-.SbcDetailImbue { margin: 7px 0px 0px 0px; }
-.SbcDetailText {
-  width: 100%;
-  margin-top: 7px;
-  font-family: sans;
-  font-size: 14px;
-  line-height: 125%;
-  color: #FFEFD7BF;
-  text-shadow: 0px 1px 3px 2.0 #0E100C;
-}
-.SbcStats { width: 100%; flow-children: down; margin-top: 6px; }
-.SbcStat {
-  width: 100%;
-  flow-children: right;
-  padding: 2px 0px 1px 0px;
-  border-bottom: 1px solid #D4B4751A;
-}
-.SbcStatName {
-  width: fill-parent-flow( 1.0 );
-  font-family: sans;
-  font-size: 13px;
-  color: #FFEFD7A6;
-  white-space: nowrap;
-  text-overflow: shrink;
-}
-.SbcStatValue {
-  margin-left: 8px;
-  font-family: sans;
-  font-weight: bold;
-  font-size: 13px;
-  color: #FFEFD7;
-  white-space: nowrap;
-}
-.SbcDetailRule {
-  width: 100%;
-  flow-children: right;
-  margin-top: 12px;
-  padding-bottom: 4px;
-  border-bottom: 1px solid #D4B47533;
-}
-.SbcDetailRuleText {
-  width: fill-parent-flow( 1.0 );
-  font-family: block;
-  font-size: 13px;
-  letter-spacing: 3px;
-  color: #C49B55;
-  text-transform: uppercase;
-  white-space: nowrap;
-  text-shadow: 0px 1px 3px 2.0 #0E100C;
-}
-.SbcDetailRule .SbcDetailEdge { font-size: 14px; }
-
-/* ---- right column: optional ability order chart (off by default once Tab guidance is active) ---- */
-#SbcRight {
-  horizontal-align: right;
-  vertical-align: top;
-  margin: 368px 24px 0px 0px;
-  width: 264px;
-  flow-children: down;
-  padding: 2px 14px 10px 16px;
-  border-right: 2px solid #D4B47599;
-  background-color: gradient( linear, 100% 0%, 0% 0%, from( #0E100CB3 ), color-stop( 0.7, #0E100C59 ), to( #0E100C00 ) );
-}
-#SbcAbilities { width: 100%; flow-children: down; }
-.SbcAbility { width: 100%; flow-children: right; margin-bottom: 10px; opacity: 0.78; }
-.SbcAbilityIcon {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background-color: #0E100CD9;
-  border: 2px solid #D4B47559;
-}
-.SbcAbilityIcon Image { width: 100%; height: 100%; }
-.SbcAbilityBody { width: fill-parent-flow( 1.0 ); flow-children: down; margin-left: 10px; }
-.SbcAbilityName {
-  width: 100%;
-  height: 22px;
-  font-family: oracle;
-  font-weight: bold;
-  font-size: 21px;
-  line-height: 100%;
-  color: #FFEFD7;
-  text-transform: uppercase;
-  white-space: nowrap;
-  text-overflow: shrink;
-  text-shadow: 0px 1px 4px 2.0 #0E100C;
-}
-.SbcSteps { flow-children: right; margin-top: 3px; }
-.SbcStep {
-  width: 28px;
-  height: 17px;
-  margin-right: 4px;
-  border-radius: 2px;
-  background-color: #0E100CB3;
-  border: 1px solid #D4B47547;
-}
-.SbcStep Label {
+#SbcWhy {
   horizontal-align: center;
-  vertical-align: center;
-  font-family: block;
-  font-size: 12px;
-  color: #FFEFD7CC;
+  vertical-align: bottom;
+  margin-bottom: 10px;
+  height: 38px;
+  max-width: 390px;
+  flow-children: right;
+  padding: 0px 13px 0px 5px;
+  border-radius: 5px;
+  background-color: #10130DEE;
+  box-shadow: #00000088 0px 2px 8px 0px;
 }
-.SbcStepDone { background-color: #4DC28066; border: 1px solid #4DC28099; }
-.SbcStepNext { background-color: #FFEFD7; border: 1px solid #D4B475; box-shadow: #FFEFD740 0px 0px 6px 0px; }
-.SbcStepNext Label { color: #0E100C; }
-.SbcNextAbility { opacity: 1; }
-.SbcNextAbility .SbcAbilityIcon { border: 2px solid #62E59B; box-shadow: #62E59B59 0px 0px 10px 0px; }
-#SbcAbilityNext {
-  width: 100%;
-  margin-top: 2px;
+.SbcBest #SbcWhy {
+  animation-name: SbcWhyIn;
+  animation-duration: 0.34s;
+  animation-timing-function: ease-out;
+}
+#SbcWhyPicture {
+  width: 28px;
+  height: 28px;
+  margin-right: 9px;
+  vertical-align: center;
+  border-radius: 3px;
+}
+#SbcWhyIcon { width: 100%; height: 100%; }
+.SbcWhy_hero #SbcWhyPicture { border-radius: 50%; background-color: #4D75C3; }
+.SbcWhy_stat #SbcWhyPicture { padding: 2px; }
+.SbcWhy_stat #SbcWhyIcon { wash-color: #FFEFD7; }
+.SbcWhy_ability #SbcWhyPicture { border-radius: 50%; background-color: #EDE6EE; }
+.SbcWhy_ability #SbcWhyIcon { wash-color: #1E1E1E; }
+#SbcWhy Label {
+  vertical-align: center;
   font-family: sans;
   font-weight: semi-bold;
-  font-style: italic;
-  font-size: 15px;
-  color: #FFEFD7C4;
-  text-shadow: 0px 1px 3px 2.0 #0E100C;
+  font-size: 19px;
+  color: #FFEFD7;
+  white-space: nowrap;
+}
+#SbcWhy #SbcWhyLead { margin-right: 5px; font-weight: bold; color: #E7C8FF; }
+#SbcWhy.SbcNoPicture { padding: 0px 13px 0px 13px; }
+
+/* ---- the runner-up in a close call, and the card to keep when a re-roll is better ---- */
+#SbcStar {
+  ignore-parent-flow: true;
+  horizontal-align: center;
+  vertical-align: top;
+  margin-top: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background-color: #10130DEE;
+  opacity: 0;
+  transition-property: opacity;
+  transition-duration: 0.1s;
+}
+.SbcAlt #SbcStar { opacity: 1; transition-duration: 0.25s; transition-delay: 0.2s; }
+.hasBonus1 #SbcStar { margin-left: 60px; }
+#SbcStarIcon {
+  width: 23px;
+  height: 23px;
+  horizontal-align: center;
+  vertical-align: center;
+  background-image: url("s2r://panorama/images/upgrades/recommended_star_psd.vtex");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center center;
+  wash-color: #85B5FF;
 }
 
-/* Smaller stock draft title while the items show, so it clears the top bar's item rows. */
+/* ---- the game's own re-roll button ---- */
+.SbcRerollOn #ReRollPanel { overflow: noclip; }
+.SbcRerollOn #ReRollButton .Content Label { opacity: 1; }
+#SbcReroll {
+  width: 100%;
+  height: 100%;
+  ignore-parent-flow: true;
+  border-radius: 34px;
+  border: 3px solid #85B5FF;
+  background-color: #365B92;
+  opacity: 0;
+  transition-property: opacity;
+  transition-duration: 0.1s;
+}
+.SbcRerollOn #SbcReroll {
+  opacity: 1;
+  transition-duration: 0.25s;
+  animation-name: SbcRerollPulse;
+  animation-duration: 2s;
+  animation-timing-function: ease-out;
+  animation-iteration-count: infinite;
+}
+#SbcRerollTag {
+  visibility: collapse;
+  height: 32px;
+  padding: 4px 11px 0px 11px;
+  font-size: 19px;
+  letter-spacing: 0.4px;
+  transform: translateY( -20px );
+}
+.SbcRerollOn #SbcRerollTag {
+  visibility: visible;
+  animation-name: SbcRerollTagIn;
+  animation-duration: 0.22s;
+  animation-timing-function: ease-out;
+}
+
+/* ---- everyone's items under the top bar: the stock title moves down and shrinks to stay clear of them ---- */
 .SbcTopItems #DraftTitle { margin-top: 184px; }
 .SbcTopItems #DraftTitle Label { font-size: 60px; }
 
-/* ---- on each draft card (included on citadel_item_draft_option) ---- */
-/* Step passed-over cards back, and restore them fully on hover (preserve stock opacity-mask & transform transitions!) */
-.SbcDim {
-  brightness: 0.62;
-  saturation: 0.7;
-  transition-property: opacity-mask, brightness, saturation, pre-transform-scale2d, transform;
-  transition-duration: 0.14s;
-}
-.SbcDim:hover {
-  brightness: 1.2;
-  saturation: 1.0;
-}
-
-/* Subtle lift and a category-tinted radial halo behind the Best Pick card — keep stock hover tilt smooth */
-.SbcBest {
-  pre-transform-scale2d: 1.03;
-  transition-property: opacity-mask, brightness, saturation, pre-transform-scale2d, transform;
-  transition-duration: 0.14s;
-}
-.SbcBest:hover {
-  pre-transform-scale2d: 1.06;
-}
-.SbcAnimOff.SbcBest, .SbcAnimOff.SbcDim { transition-duration: 0s; }
-#SbcCardHalo {
-  width: 410px;
-  height: 410px;
-  horizontal-align: center;
-  vertical-align: center;
-  ignore-parent-flow: true;
-  opacity: 0;
-  border-radius: 50%;
-  background-color: gradient( radial, 50% 50%, 0% 0%, 50% 50%, from( #FFEFD738 ), color-stop( 0.45, #D4B47514 ), color-stop( 0.72, #D4B47500 ), to( #D4B47500 ) );
-  transition-property: opacity;
-  transition-duration: 0.18s;
-}
-.isWeapon #SbcCardHalo {
-  background-color: gradient( radial, 50% 50%, 0% 0%, 50% 50%, from( #FFB13D48 ), color-stop( 0.45, #FFB13D18 ), color-stop( 0.72, #FFB13D00 ), to( #FFB13D00 ) );
-}
-.isArmor #SbcCardHalo {
-  background-color: gradient( radial, 50% 50%, 0% 0%, 50% 50%, from( #8CE04348 ), color-stop( 0.45, #8CE04318 ), color-stop( 0.72, #8CE04300 ), to( #8CE04300 ) );
-}
-.isTech #SbcCardHalo {
-  background-color: gradient( radial, 50% 50%, 0% 0%, 50% 50%, from( #D49EFF48 ), color-stop( 0.45, #D49EFF18 ), color-stop( 0.72, #D49EFF00 ), to( #D49EFF00 ) );
-}
-.SbcBest #SbcCardHalo {
-  opacity: 0.85;
-}
-.SbcBest.SbcAnimReduced #SbcCardHalo, .SbcBest.SbcAnimOff #SbcCardHalo {
-  opacity: 0.75;
-}
-/* Never show mod overlays while cards are hidden, anticipating, or dismissing */
-.hidden #SbcCardHalo, .anticipation #SbcCardHalo, .dismiss #SbcCardHalo, .selected #SbcCardHalo,
-.hidden #SbcBadge, .anticipation #SbcBadge, .dismiss #SbcBadge, .selected #SbcBadge {
-  opacity: 0;
+/* ---- settings ---- */
+.SbcScale85 #SbcTag, .SbcScale85 #SbcWhy, .SbcScale85 #SbcStar, .SbcScale85 #SbcRerollTag { ui-scale: 85%; }
+.SbcScale90 #SbcTag, .SbcScale90 #SbcWhy, .SbcScale90 #SbcStar, .SbcScale90 #SbcRerollTag { ui-scale: 90%; }
+.SbcScale95 #SbcTag, .SbcScale95 #SbcWhy, .SbcScale95 #SbcStar, .SbcScale95 #SbcRerollTag { ui-scale: 95%; }
+.SbcScale105 #SbcTag, .SbcScale105 #SbcWhy, .SbcScale105 #SbcStar, .SbcScale105 #SbcRerollTag { ui-scale: 105%; }
+.SbcScale110 #SbcTag, .SbcScale110 #SbcWhy, .SbcScale110 #SbcStar, .SbcScale110 #SbcRerollTag { ui-scale: 110%; }
+.SbcScale115 #SbcTag, .SbcScale115 #SbcWhy, .SbcScale115 #SbcStar, .SbcScale115 #SbcRerollTag { ui-scale: 115%; }
+.SbcScale120 #SbcTag, .SbcScale120 #SbcWhy, .SbcScale120 #SbcStar, .SbcScale120 #SbcRerollTag { ui-scale: 120%; }
+/* Animations off: the marks only fade. */
+.SbcStill .SbcBest #SbcHalo, .SbcStill .SbcBest #SbcHaloGlow, .SbcStill .SbcBest #SbcHaloRing,
+.SbcStill .SbcBest #SbcTag, .SbcStill .SbcBest #SbcWhy,
+.SbcStill.SbcRerollOn #SbcReroll, .SbcStill.SbcRerollOn #SbcRerollTag {
   animation-name: none;
 }
 
-/* Under the stock tier and Enhanced labels (they end at y=336 on the 400px wheel):
-   an ink tag like the edge stamp above the card, emerald only for imbue targets. */
-#SbcCardNotes {
-  width: fit-children;
-  max-width: 324px;
-  horizontal-align: center;
-  vertical-align: top;
-  margin-top: 338px;
-  flow-children: down;
-  padding: 2px 10px 1px 10px;
-  border-radius: 2px;
-  background-color: #0E100CEB;
-  border: 1px solid #D4B47566;
-  box-shadow: #0E100C99 0px 3px 8px 0px;
+@keyframes 'SbcHaloIn' {
+  0% { opacity: 0; pre-transform-scale2d: 1.12; }
+  100% { opacity: 1; pre-transform-scale2d: 1; }
 }
-#SbcCardNotes Label {
-  max-width: 302px;
-  height: 18px;
-  horizontal-align: center;
-  font-family: sans;
-  font-weight: semi-bold;
-  font-size: 14px;
-  color: #FFEFD7D9;
-  white-space: nowrap;
-  text-overflow: shrink;
+@keyframes 'SbcRingPulse' {
+  0% { opacity: 0.6; pre-transform-scale2d: 1.06; }
+  50% { opacity: 1; pre-transform-scale2d: 1.09; }
+  100% { opacity: 0.6; pre-transform-scale2d: 1.06; }
 }
-#SbcCardNotes .SbcNoteImbue { color: #8CF0B8; }
-.hidden #SbcCardNotes, .anticipation #SbcCardNotes, .dismiss #SbcCardNotes, .selected #SbcCardNotes { visibility: collapse; }
-
-/* Keep the sign and decision legible without relying on the score colour. */
-#SbcBadge {
-  width: fit-children;
-  height: fit-children;
-  horizontal-align: center;
-  vertical-align: top;
-  margin-top: 14px;
-  flow-children: right;
-  padding: 3px 12px 2px 12px;
-  border-radius: 2px;
-  background-color: #0E100CEB;
-  border: 1px solid #D4B47566;
-  box-shadow: #0E100C99 0px 3px 8px 0px;
-  opacity: 0;
-  transition-property: opacity;
-  transition-duration: 0.16s;
+@keyframes 'SbcGlowPulse' {
+  0% { opacity: 0.45; }
+  50% { opacity: 0.8; }
+  100% { opacity: 0.45; }
 }
-/* Bonus! card art sits top-left (#BonusIndicator x:60-160px, #BonusItem1 x:40px): slide the stamp right of it.
-   Lifting it instead pushed it past the option's top edge, where the draft panel clips it. */
-.hasBonus1 #SbcBadge { margin-left: 180px; }
-.SbcBest #SbcBadge, .SbcOther #SbcBadge { opacity: 1; }
-#SbcBadgeText {
-  max-width: 122px;
-  text-overflow: shrink;
-  font-family: oracle;
-  font-weight: bold;
-  font-size: 26px;
-  color: #0E100C;
-  text-transform: uppercase;
-  white-space: nowrap;
-  vertical-align: center;
-  margin-right: 10px;
-  visibility: collapse;
+@keyframes 'SbcTagIn' {
+  0% { opacity: 0; pre-transform-scale2d: 1.45; }
+  100% { opacity: 1; pre-transform-scale2d: 1; }
 }
-#SbcBadgeEdge {
-  font-family: block;
-  font-size: 18px;
-  letter-spacing: 1px;
-  color: #FFEFD7;
-  white-space: nowrap;
-  vertical-align: center;
+/* The reason follows the tag; the wait is part of the animation so it cannot flash first. */
+@keyframes 'SbcWhyIn' {
+  0% { opacity: 0; transform: translateY( -10px ); }
+  35% { opacity: 0; transform: translateY( -10px ); }
+  100% { opacity: 1; transform: translateY( 0px ); }
 }
-.SbcPos #SbcBadgeEdge { color: #8CF0B8; }
-.SbcNeg #SbcBadgeEdge { color: #FF9C8A; }
-
-.SbcBest #SbcBadge {
-  margin-top: 2px;
-  padding: 5px 22px 3px 22px;
-  background-color: gradient( linear, 0% 0%, 0% 100%, from( #FFF4E2 ), to( #EAD9B8 ) );
-  border: 2px solid #0E100C;
-  transform: rotateZ( -2deg );
-  box-shadow: #0E100CC4 0px 5px 14px 0px;
+@keyframes 'SbcRerollPulse' {
+  0% { brightness: 0.9; }
+  50% { brightness: 1.3; }
+  100% { brightness: 0.9; }
 }
-.hasBonus1.SbcBest #SbcBadge { padding: 5px 9px 3px 9px; }
-.hasBonus1.SbcBest #SbcBadgeText { max-width: 96px; margin-right: 5px; }
-.SbcBest.SbcCloseCall #SbcBadge {
-  background-color: gradient( linear, 0% 0%, 0% 100%, from( #EED7A8 ), to( #C9A663 ) );
+@keyframes 'SbcRerollTagIn' {
+  0% { opacity: 0; transform: translateY( -30px ); }
+  100% { opacity: 1; transform: translateY( -20px ); }
 }
-.SbcBest.SbcStampA #SbcBadge { animation-name: SbcStampInA; animation-duration: 0.24s; animation-timing-function: ease-out; }
-.SbcBest.SbcStampB #SbcBadge { animation-name: SbcStampInB; animation-duration: 0.24s; animation-timing-function: ease-out; }
-.SbcBest.SbcAnimReduced #SbcBadge, .SbcBest.SbcAnimOff #SbcBadge { animation-name: none; transform: none; }
-.SbcBest #SbcBadgeText { visibility: visible; }
-.SbcBest #SbcBadgeEdge { font-family: oracle; font-weight: bold; font-size: 24px; letter-spacing: 0px; color: #0E100CCC; }
-
-/* ---- keyframes (one-shot only; zero infinite loops to eliminate continuous Panorama recomposition) ---- */
-@keyframes 'SbcSlideInA' {
-  0% { opacity: 0; transform: translateX( -14px ); }
-  100% { opacity: 1; transform: translateX( 0px ); }
-}
-@keyframes 'SbcSlideInB' {
-  0% { opacity: 0; transform: translateX( -14px ); }
-  100% { opacity: 1; transform: translateX( 0px ); }
-}
-@keyframes 'SbcStampInA' {
-  0% { opacity: 0; pre-transform-scale2d: 1.26; transform: rotateZ( -5deg ); }
-  65% { opacity: 1; pre-transform-scale2d: 0.97; transform: rotateZ( -1.5deg ); }
-  100% { opacity: 1; pre-transform-scale2d: 1.0; transform: rotateZ( -2deg ); }
-}
-@keyframes 'SbcStampInB' {
-  0% { opacity: 0; pre-transform-scale2d: 1.26; transform: rotateZ( -5deg ); }
-  65% { opacity: 1; pre-transform-scale2d: 0.97; transform: rotateZ( -1.5deg ); }
-  100% { opacity: 1; pre-transform-scale2d: 1.0; transform: rotateZ( -2deg ); }
-}
-@keyframes 'SbcRerollIn' {
-  0% { opacity: 0; pre-transform-scale2d: 1.16; transform: rotateZ( -3deg ); }
-  100% { opacity: 1; pre-transform-scale2d: 1.0; transform: rotateZ( -1.5deg ); }
-}
-
-/* Manual identification when the bonus icon has no readable name.
-   Outlined brass buttons in the left column; the picker is framed like the Escape drawer. */
-.SbcWait #SbcBonusPicker, .SbcWait #SbcBonusButtons,
-.SbcChoosing #SbcDetails, .SbcChoosing #SbcRight { visibility: collapse; }
-#SbcBonusButtons { width: 100%; flow-children: down; }
-#SbcBonusButtons .SbcBonusButton {
-  width: fit-children;
-  height: fit-children;
-  margin-top: 6px;
-  padding: 5px 11px 4px 11px;
-  border-radius: 2px;
-  background-color: #0E100C80;
-  border: 1px solid #D4B47566;
-  transition-property: background-color, border-color;
-  transition-duration: 0.1s;
-}
-#SbcBonusButtons .SbcBonusButton:hover { background-color: #D4B4751F; border-color: #D4B475; sound: soundMainMenuHover; }
-#SbcBonusButtons .SbcBonusButton:active { background-color: #D4B47533; sound: soundMainMenuActivate; }
-#SbcBonusButtons Label {
-  max-width: 246px;
-  font-family: block;
-  font-size: 11px;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  white-space: nowrap;
-  text-overflow: shrink;
-  color: #FFEFD7C4;
-}
-#SbcBonusButtons .SbcBonusButton:hover Label { color: #FFEFD7; }
-
-#SbcBonusPicker {
-  horizontal-align: right;
-  vertical-align: top;
-  margin: 348px 18px 0px 0px;
-  width: 300px;
-  padding: 2px 12px 12px 12px;
-  flow-children: down;
-  background-color: gradient( linear, 0% 0%, 0% 100%, from( #1D1F19FA ), to( #0E100CFA ) );
-  border: 1px solid #C49B5599;
-  border-radius: 2px;
-  box-shadow: #000000D0 0px 12px 32px 0px;
-}
-.SbcPickerTabs { width: 100%; flow-children: right; margin-bottom: 8px; border-bottom: 1px solid #D4B47526; }
-.SbcPickerTab, .SbcPickerClose {
-  height: 32px;
-  border-bottom: 2px solid #D4B47500;
-  transition-property: background-color, border-color;
-  transition-duration: 0.12s;
-}
-.SbcPickerTab { width: fill-parent-flow( 1.0 ); }
-.SbcPickerClose { width: fit-children; padding: 0px 6px; }
-.SbcPickerTab:hover, .SbcPickerClose:hover {
-  background-color: gradient( linear, 0% 0%, 0% 100%, from( #D4B47500 ), to( #D4B47514 ) );
-  sound: soundMainMenuHover;
-}
-.SbcPickerTab:active, .SbcPickerClose:active { sound: soundMainMenuActivate; }
-.SbcPickerTab.SbcChosen {
-  border-bottom: 2px solid #D4B475;
-  background-color: gradient( linear, 0% 0%, 0% 100%, from( #D4B47500 ), to( #D4B4751C ) );
-}
-.SbcPickerTabs Label {
-  horizontal-align: center;
-  vertical-align: center;
-  margin-top: 2px;
-  font-family: block;
-  font-size: 12px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  white-space: nowrap;
-  text-overflow: shrink;
-  color: #FFEFD773;
-}
-.SbcPickerClose Label { color: #D4B475; font-size: 11px; }
-.SbcPickerTab:hover Label, .SbcPickerClose:hover Label { color: #FFEFD7C4; }
-.SbcPickerTab.SbcChosen Label { color: #FFEFD7; }
-#SbcBonusPicker .SbcDetailName { width: 100%; margin: 0px 0px 8px 2px; }
-/* A class, not an id: openPicker builds the grid with make(). */
-.SbcBonusGrid { width: 100%; flow-children: right-wrap; }
-.SbcBonusGrid .SbcBonusButton {
-  width: 40px;
-  height: 40px;
-  margin: 2px;
-  padding: 2px;
-  border-radius: 2px;
-  background-color: #0E100C;
-  border: 1px solid #D4B47533;
-  transition-property: background-color, border-color;
-  transition-duration: 0.1s;
-}
-.SbcBonusGrid .SbcBonusButton:hover { background-color: #D4B4751F; border-color: #D4B475; sound: soundMainMenuHover; }
-.SbcBonusGrid Image { width: 100%; height: 100%; }

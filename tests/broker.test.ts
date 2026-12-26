@@ -17,28 +17,26 @@ const results: BrokerResults = {
 const offer = (names = OFFER) => names.map(name => ({ name, item: holiday(name) ?? null }));
 
 describe('Broker offers', () => {
-  it('ranks by the hero\'s results and shows the item facts', () => {
+  it('ranks by the hero\'s results', () => {
     const advice = brokerAdvice(offer(), bebop, 0, undefined, results);
     expect(advice).toMatchObject({ pick: 1, alternativePosition: 2, decision: 'best', closeCall: false, title: 'Christmas Snare' });
-    expect(advice.decisiveReason).toBe('Win rate 4.0 points above the average tier 3 Broker item (Bebop).');
-    expect(advice.cards[1]).toMatchObject({ known: true, edge: 4, percentile: null, main: {
-      variant: 'Broker T3', stats: snare.stats, effect: snare.description, result: '54% wins in 9,000 games (Bebop)',
-    } });
+    expect(advice.reasons[0]).toBe('Win rate 4.0 points above the average tier 3 Broker item (Bebop).');
+    expect(advice.cards[1]).toMatchObject({ known: true, edge: 4, percentile: null });
   });
 
   it('falls back to all heroes, for a hero without results and for one item without them', () => {
     const others = brokerAdvice(offer(), { id: 'hero_other', name: 'Other' }, 0, undefined, results);
     expect(others).toMatchObject({ pick: 0, decision: 'best' });
-    expect(others.cards[0]!.main!.result).toBe('54.3% wins in 35,547 games (all heroes)');
+    expect(others.cards[0]!.reasons[0]).toContain('(all heroes)');
     const partial = { ...results, heroes: { hero_bebop: { [snare.id]: sample(0.04, 9000) } } };
-    expect(brokerAdvice(offer(), bebop, 0, undefined, partial).cards.map(card => card.main!.result.match(/\((.*)\)/)![1]))
+    expect(brokerAdvice(offer(), bebop, 0, undefined, partial).cards.map(card => card.reasons[0]!.match(/\((.*)\)/)![1]))
       .toEqual(['all heroes', 'Bebop', 'all heroes']);
   });
 
-  it('gives the facts and no pick without results', () => {
+  it('gives no pick without results', () => {
     const advice = brokerAdvice(offer(), bebop, 0, undefined, null);
     expect(advice).toMatchObject({ pick: null, decision: 'incomplete', confidence: 'unknown', title: 'Not enough results', reasons: [] });
-    expect(advice.cards.every(card => card.known && card.edge === null && card.main!.effect && card.main!.result === '')).toBe(true);
+    expect(advice.cards.every(card => card.known && card.edge === null && !card.reasons.length)).toBe(true);
   });
 
   it('makes no clear pick from a gap inside noise or a thin sample', () => {
@@ -106,7 +104,6 @@ const FIRST = ['Healbane', 'Opening Rounds', 'Enduring Speed'], SECOND = ['Quick
 function runtime() {
   const root = new Panel('Draft');
   const options = root.add('OptionsContainer');
-  for (const id of ['SbcItem', 'SbcAlt', 'SbcReason', 'SbcReasons', 'SbcDetails']) root.add(id);
   const count = root.add('CountLabel', 'Label');
   const bar = root.add('TopBar');
   bar.add('StretBrawlContainer').add('Round', 'Label', 'Round 2');
@@ -119,18 +116,17 @@ function runtime() {
   const mods = player(8).add('PlayerModsContainer');
   mods.add('', 'CitadelModIcon').AddClass('isWeapon');
   const actives = root.add('ActiveAbilitiesMenu');
-  root.add('CitadelHudHeroShop').add('RecentPurchasesContainer');
-  const settings = { ...core.DEFAULT_MOD_SETTINGS, showTeamItems: false, matchReview: true };
+  const settings = { ...core.DEFAULT_MOD_SETTINGS };
   const advise = vi.fn((input: core.ModInput) => core.advise(input)), adviseBroker = vi.fn(core.adviseBroker);
-  const recordDraft = vi.fn(), recordChoice = vi.fn(), finishReview = vi.fn(), resetMatch = vi.fn(core.resetMatch);
+  const resetMatch = vi.fn(core.resetMatch);
   const logs: string[] = [];
+  const clock = { now: 1e9 };
   let redraw: () => void;
   const deal = (names: string[]) => {
     options.children = [];
     return names.map(name => {
       const card = options.add('', 'CitadelItemDraftOption');
       card.add('ItemName', 'Label', name);
-      card.add('SbcBadgeText', 'Label');
       return card;
     });
   };
@@ -138,13 +134,16 @@ function runtime() {
   deal(FIRST);
   count.text = 'Choice 1 of 3';
   vm.runInNewContext(script, {
+    Date: { now: () => clock.now },
     $: { GetContextPanel: () => root, Msg: (message: string) => logs.push(message), Schedule: () => 1, CancelScheduled: () => {},
       CreatePanel: (type: string, parent: Panel, id: string) => parent.add(id, type) },
-    SbcCore: { ...core, advise, adviseBroker, finishReview, recordDraft, recordChoice, resetMatch },
+    SbcCore: { ...core, debug: true, advise, adviseBroker, resetMatch },
     SbcStore: { get: () => settings, load: () => {}, onChange: (fn: () => void) => { redraw = fn; } },
   });
-  return { root, count, mods, actives, settings, advise, adviseBroker, finishReview, recordDraft, recordChoice, resetMatch, logs, deal,
-    draw: () => redraw(), label: (id: string) => root.FindChildTraverse(id)!.text };
+  return { root, count, mods, actives, settings, advise, adviseBroker, resetMatch, logs, deal,
+    /** The cards are read at once, and judged when they have settled. */
+    draw: () => { redraw(); clock.now += 500; redraw(); },
+    marked: () => options.children.findIndex(card => card.BHasClass('SbcBest')) };
 }
 
 /** A first normal pick, optionally the Broker, then the second normal draft. */
@@ -170,7 +169,7 @@ describe('the draft panel around a Broker offer', () => {
       const cards = e.deal(OFFER);
       e.draw();
       expect(e.adviseBroker.mock.lastCall![0]).toMatchObject({ cards: OFFER.map(name => ({ name })), heroId: 13, ownedItemNames: ['Healbane'] });
-      expect(e.label('SbcReason')).toMatch(/average tier 3 Broker item/);
+      expect(e.marked()).toBe(e.adviseBroker.mock.results.at(-1)!.value.pick ?? -1);
       expect(e.root.BHasClass('SbcRerollOn')).toBe(false);
       cards[0]!.AddClass('selected');
       e.draw();
@@ -181,11 +180,8 @@ describe('the draft panel around a Broker offer', () => {
     expect([plainOwned, plainMax]).toEqual([['Healbane'], 4]);
     expect([ownedItemNames, maxActiveItems]).toEqual([['Healbane', 'Jolly Old Elf'], 5]);
     expect(env.advise.mock.results.at(-1)!.value).toEqual(plain.advise.mock.results.at(-1)!.value);
-    expect(env.recordDraft.mock.calls.map(call => call[3])).toEqual(plain.recordDraft.mock.calls.map(call => call[3]));
-    expect(env.recordChoice.mock.calls.map(call => call[1].name)).toEqual(['Healbane']);
-    expect(plain.recordChoice).toHaveBeenCalledOnce();
+    expect(env.logs.filter(line => line.includes('took')).map(line => line.match(/took (\w+)/)![1])).toEqual(['Healbane']);
     expect(env.resetMatch).not.toHaveBeenCalled();
-    expect(env.finishReview).not.toHaveBeenCalled();
     expect(plain.adviseBroker).not.toHaveBeenCalled();
     expect(env.logs.filter(line => /failed/.test(line))).toEqual([]);
   });
@@ -203,7 +199,7 @@ describe('the draft panel around a Broker offer', () => {
     env.deal(['Not Yet Known', 'Nor This One']);
     env.draw();
     expect(env.adviseBroker).toHaveBeenCalledTimes(2);
-    expect(env.label('SbcItem')).toBe('No card could be judged');
+    expect(env.marked()).toBe(-1);
   });
 
   it('reads an icon the label does not name, and keeps Broker items out of builds seen in the top bar', () => {
@@ -215,7 +211,7 @@ describe('the draft panel around a Broker offer', () => {
     env.mods.add('mod_christmas_broker').add('', 'CitadelModIcon').AddClass('isTech');
     env.deal(FIRST);
     env.draw();
-    expect(env.advise.mock.lastCall![0].enemySeats).toMatchObject([{ weaponItems: 1, spiritItems: 0 }]);
+    expect(env.advise.mock.lastCall![0].enemyBuildSummary).toMatchObject({ weaponItems: 1, spiritItems: 0 });
   });
 
   it('counts a Broker item in the fifth active slot, keeps a lower limit, and forgets both after the match', () => {
@@ -246,17 +242,22 @@ describe('the draft panel around a Broker offer', () => {
     env.deal(OFFER);
     env.draw();
     expect(env.adviseBroker).not.toHaveBeenCalled();
-    expect(env.root.BHasClass('SbcOn')).toBe(false);
+    expect(env.marked()).toBe(-1);
     expect(env.logs.filter(line => /failed/.test(line))).toEqual([]);
   });
 
   it('keeps the item columns of the top bar away from his sign', () => {
     const env = runtime();
     env.settings.showTeamItems = true;
+    const names = Object.assign(env.root.FindChildTraverse('TopBar')!.children[0]!.children[0]!.add('PlayerNameNWContainer'),
+      { style: {}, ClearPropertyFromCode() {} });
+    names.add('PlayerModsContainer');
+    Object.assign(names.children[0]!, { style: {} });
     env.root.AddClass('christmas');
     env.deal(OFFER);
     env.draw();
     expect(env.adviseBroker).toHaveBeenCalledOnce();
-    expect(env.root.FindChildTraverse('TopBar')!.BHasClass('SbcDraft')).toBe(false);
+    expect(names).toMatchObject({ style: {} });
+    expect(Object.keys((names as unknown as { style: object }).style)).toEqual([]);
   });
 });

@@ -24,17 +24,16 @@ const COUNTER_CAP = 3;
 export const COUNTER_NOISE = 0.0025;
 /** A residual of at least this many win-rate points makes the item a counter to that enemy (or a weakness, below minus it). */
 export const COUNTER_EDGE = 0.015;
+/** The best counter is named as the reason for a pick from this many win-rate points (over four standard errors). */
+const COUNTER_NAMED = 0.01;
 /**
  * Synergy with owned items (item-synergy.ts): the shrunk pair lift, summed over the owned items.
- * The shrinking alone is calibrated. Split-half test (2026-11-21; pair tables of games 2026-10-30..11-10
- * and 11-10..11-21, 14,494 pairs in both): the first half's shrunk lift predicts the second half's at
- * slope 1.09 (r = 0.74) with the lowest error (0.40 pt²). The 0.5-point band once taken off each pair
- * halved real synergy (slope 1.85, 0.55 pt²), so no band is taken. The cap (2 points, about 3.3
- * win-rate points) keeps a long owned list, whose pairs partly repeat each other, from outweighing
- * the item's own result (pairs are measured two items at a time; their sum over many is not).
+ * A pair's lift is measured on games that ended with both items, and most of it is which games those
+ * were: over 44,784 matches the summed lift of a pick predicted the win at 0.09-0.20 (+-0.01) of its size.
+ * Scored at a fifth and capped, the whole score fits those wins about as well as at any weight.
  */
-const SYNERGY_WEIGHT = WIN_RATE_WEIGHT;
-export const SYNERGY_CAP = 2;
+const SYNERGY_WEIGHT = 0.2 * WIN_RATE_WEIGHT;
+const SYNERGY_CAP = 0.5;
 /** A shrunk pair lift of at least this many win-rate points is named in the reasons (or concerns, below minus it). */
 export const SYNERGY_EDGE = 0.01;
 /** Shrinkage defaults for snapshots without estimated priors (see street-brawl-fetch.ts, which estimates both). */
@@ -48,10 +47,20 @@ const DEFAULT_ENHANCED_POINTS = 1;
  */
 export const GOOD_DRAW_SHARE: Readonly<Record<number, number>> = { 1: 0.6, 2: 0.4, 3: 0.4, 4: 0.35, 5: 0.2 };
 
+/**
+ * Items Valve draws less often than the rest of their bucket (`m_mapItemDraftBucketing` in heroes.vdata, the
+ * same for every hero; client 6965). Every other item weighs 1. Golden Goose Egg is never drawn.
+ */
+const DRAW_WEIGHTS: Readonly<Record<string, number>> = {
+  upgrade_goose_egg: 0, upgrade_endurance: 0.4, upgrade_medic_bullets: 0.4, upgrade_runed_gauntlets: 0.4, upgrade_shrink_ray: 0.4,
+};
+
 export interface StreetBrawlFit {
   points: number; reasons: string[]; concerns: string[];
-  counterPoints: number; synergyPoints: number;
-  counterReason: string | null; synergyReason: string | null;
+  /** The parts of `points`: the item's own result, its counters and its pairs. */
+  statPoints: number; counterPoints: number; synergyPoints: number;
+  /** The enemy it is the strongest counter to, and the owned item it wins the most with; null when neither is worth naming. */
+  counterHeroId: string | null; synergyItemId: string | null;
 }
 
 const percent = (value: number) => `${Math.round(value * 100)}%`;
@@ -88,6 +97,12 @@ export function itemDelta(itemId: string, heroId: string | null, data: StreetBra
   if (!heroStat && !general && !good) return null;
   const prior = (general?.delta ?? 0) + (good ? data.goodPrior ?? DEFAULT_GOOD_PRIOR : 0);
   return heroStat ? shrinkToward(heroStat.delta, heroStat.matches, prior, positive(data.heroPriorMatches, DEFAULT_HERO_PRIOR_MATCHES)) : prior;
+}
+
+/** What the games so far leave open about itemDelta: the variance of its estimate (win rate as a fraction). */
+export function itemVariance(itemId: string, heroId: string, data: StreetBrawlData = streetBrawlData()): number {
+  const matches = data.heroes[heroId]?.itemStats[itemId]?.matches ?? 0;
+  return 0.25 / (matches + positive(data.heroPriorMatches, DEFAULT_HERO_PRIOR_MATCHES));
 }
 
 /**
@@ -146,8 +161,8 @@ export function streetBrawlFit(itemId: string, heroId: string | null, enemyHeroI
   } else if (good) statLine = `On Valve's list of good items for ${hero!.name}.`;
 
   const enemies = [...new Set(enemyHeroIds)].filter(id => id !== heroId);
-  const edges = enemies.map(id => ({ hero: data.heroes[id], edge: counterResidual(itemId, id, data) }))
-    .filter((entry): entry is { hero: HeroData; edge: number } => !!entry.hero && entry.edge !== null);
+  const edges = enemies.map(id => ({ id, hero: data.heroes[id], edge: counterResidual(itemId, id, data) }))
+    .filter((entry): entry is { id: string; hero: HeroData; edge: number } => !!entry.hero && entry.edge !== null);
   const counterPoints = clamp(edges.reduce((sum, entry) => sum + Math.sign(entry.edge) * Math.max(0, Math.abs(entry.edge) - COUNTER_NOISE), 0) * COUNTER_WEIGHT, COUNTER_CAP);
   const strong = edges.filter(entry => entry.edge >= COUNTER_EDGE).sort((a, b) => b.edge - a.edge).slice(0, 3);
   const weak = edges.filter(entry => entry.edge <= -COUNTER_EDGE).sort((a, b) => a.edge - b.edge).slice(0, 3);
@@ -173,9 +188,8 @@ export function streetBrawlFit(itemId: string, heroId: string | null, enemyHeroI
   concerns.push(...(weakLine ? [weakLine] : []), ...(clashLine ? [clashLine] : []), ...(statConcern ? [statConcern] : []));
   return {
     points: Math.round((statPoints + counterPoints + synergyPoints) * 100) / 100, reasons, concerns,
-    counterPoints, synergyPoints,
-    counterReason: counterPoints > 0 ? counterLine : weakLine,
-    synergyReason: synergyPoints > 0 ? synergyLine : clashLine,
+    statPoints, counterPoints, synergyPoints,
+    counterHeroId: edges.filter(entry => entry.edge >= COUNTER_NAMED).sort((a, b) => b.edge - a.edge)[0]?.id ?? null, synergyItemId: helps[0]?.itemId ?? null,
   };
 }
 
@@ -236,26 +250,28 @@ export interface PoolCard { id: string; value: number; weight: number; eligible?
 
 /**
  * Every card a fresh draft of `tier` can show this hero (owned items excluded: a draft never
- * offers them), valued on the streetBrawlFit scale plus `extra` (Bonus!, Enhanced or enemy-build
+ * offers them), valued on the streetBrawlFit scale plus `extra` (Enhanced or enemy-build
  * value the caller can predict for that card) and, given `owned`, its synergy with the owned
- * items (as in streetBrawlFit). Weights follow Valve's Good-bucket bias. `eligible` marks the cards
+ * items (as in streetBrawlFit). Weights follow Valve's Good-bucket bias and draw weights. `eligible` marks the cards
  * the pick would only take when the whole draft is like them (see PoolCard). Null
  * when the hero or tier has no data.
  */
 export function draftPool(heroId: string, tier: number, enemyHeroIds: readonly string[] = [],
   options: { exclude?: ReadonlySet<string>; extra?: (itemId: string) => number; owned?: readonly string[]; eligible?: (itemId: string) => boolean } = {}): PoolCard[] | null {
   if (!streetBrawlData().heroes[heroId]) return null;
-  const cards = tierValues(heroId, tier, enemyHeroIds).filter(card => !options.exclude?.has(card.id));
+  const drawWeight = (id: string) => DRAW_WEIGHTS[id] ?? 1;
+  const cards = tierValues(heroId, tier, enemyHeroIds).filter(card => !options.exclude?.has(card.id) && drawWeight(card.id) > 0);
   if (cards.length < 3) return null;
-  const good = cards.filter(card => isGoodItem(heroId, card.id)).length;
+  let good = 0, other = 0;
+  for (const card of cards) if (isGoodItem(heroId, card.id)) good += drawWeight(card.id); else other += drawWeight(card.id);
   const share = GOOD_DRAW_SHARE[tier] ?? 0;
-  const biased = good > 0 && good < cards.length && share > 0;
-  const goodWeight = biased ? share / good : 1 / cards.length;
-  const otherWeight = biased ? (1 - share) / (cards.length - good) : 1 / cards.length;
+  const biased = good > 0 && other > 0 && share > 0;
+  const goodWeight = biased ? share / good : 1 / (good + other);
+  const otherWeight = biased ? (1 - share) / other : 1 / (good + other);
   // Synergy with the owned items, so the shown cards (scored with it) and a fresh draft stay on one scale.
   const owned = options.owned ?? [];
   return cards.map(card => ({ id: card.id, value: card.value + (options.extra?.(card.id) ?? 0) + (owned.length ? ownedSynergy(card.id, owned).points : 0),
-    weight: biased && isGoodItem(heroId, card.id) ? goodWeight : otherWeight,
+    weight: drawWeight(card.id) * (isGoodItem(heroId, card.id) ? goodWeight : otherWeight),
     ...(options.eligible && !options.eligible(card.id) ? { eligible: false } : {}) }));
 }
 
@@ -357,6 +373,11 @@ export interface RerollPlan {
   refresh: number;
 }
 /**
+ * A reroll must be worth this much more (fit points) than keeping the card: about the standard error of one
+ * card's value, or two thirds of a win-rate point. Below it the gain is as likely noise as real.
+ */
+export const MIN_REROLL_GAIN = 0.4;
+/**
  * Reroll decision as a small dynamic programme over the round's remaining choices and rerolls.
  * `stages[0]` is the best-card distribution of a fresh draft at this choice, `stages[1..]` those
  * of the round's later choices; unused rerolls are lost at round end. U(c, r) is the expected
@@ -375,5 +396,5 @@ export function rerollPlan(current: number, rerolls: number, stages: readonly Be
   }
   const keep = current + (value[1]?.[budget] ?? 0);
   const refresh = budget > 0 && count > 0 ? value[0]![budget - 1]! : -Infinity;
-  return { reroll: refresh > keep + 1e-9, keep, refresh };
+  return { reroll: refresh - keep >= MIN_REROLL_GAIN, keep, refresh };
 }

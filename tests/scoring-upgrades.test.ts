@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { APP_CATALOG } from '../src/app/catalog';
 import { evaluateScreenOffers, resetDraftMemory, type ScreenOfferContext } from '../src/screen/screen-advice';
-import { bestOfThree, improvementChance, WIN_RATE_WEIGHT } from '../src/screen/street-brawl-fit';
+import { bestOfThree, counterResidual, improvementChance, WIN_RATE_WEIGHT } from '../src/screen/street-brawl-fit';
 import { setStreetBrawlData, streetBrawlData } from '../src/screen/street-brawl-data';
 import type { ScreenOffer } from '../src/shared/screen-reading';
 
@@ -10,37 +10,72 @@ const cards: ScreenOffer[] = ['Healbane', 'Bullet Resist Shredder', 'Opening Rou
   position, name, itemId: id(name), bonusIds: [], variant: 'base', confidence: 1, warning: null,
 }));
 const base = { heroId: 'hero_haze', round: 3, choice: 1, rerolls: 1 };
-const healing = ['Leech', 'Healing Nova', 'Healing Booster'].map(id);
 const evaluate = (context: Partial<ScreenOfferContext> = {}, offers = cards) =>
   evaluateScreenOffers(offers, APP_CATALOG, { ...base, ...context })!;
 
 describe('draft decisions', () => {
   const data = streetBrawlData();
-  beforeEach(() => {
-    // Fix the three pre-context scores so a stats refresh cannot move the decision boundary.
+  /** Fixes the three cards' results on Haze (fit points) so a stats refresh cannot move the decision boundary. */
+  const setPoints = (points: number[]) => {
     const hero = data.heroes[base.heroId]!;
-    const itemStats = { ...hero.itemStats };
-    [0.79, 2, -0.61].forEach((points, i) => {
-      itemStats[cards[i]!.itemId] = { matches: 100000, winRate: 0.5 + points / WIN_RATE_WEIGHT, delta: points / WIN_RATE_WEIGHT };
+    const itemStats = { ...hero.itemStats }, globalItemStats = { ...data.globalItemStats };
+    const stat = (value: number) => ({ matches: 100000, winRate: 0.5 + value / WIN_RATE_WEIGHT, delta: value / WIN_RATE_WEIGHT });
+    points.forEach((value, i) => {
+      itemStats[cards[i]!.itemId] = stat(value);
+      globalItemStats[cards[i]!.itemId] = stat(0);
     });
-    expect(setStreetBrawlData({ ...data, heroPriorMatches: 1, heroes: {
+    expect(setStreetBrawlData({ ...data, heroPriorMatches: 1, globalItemStats, heroes: {
       ...data.heroes, [base.heroId]: { ...hero, itemStats, wideWindow: false },
     } })).toBe(true);
+  };
+  beforeEach(() => {
+    setPoints([0.79, 2, -0.61]);
     resetDraftMemory();
   });
   afterEach(() => { setStreetBrawlData(data); resetDraftMemory(); });
 
-  it('names the deciding factor on both sides of a healing and anti-heal reversal', () => {
+  it('names the hero result that put the pick ahead, and nothing when the pick is not above average', () => {
     expect(evaluate()).toMatchObject({ preferredPosition: 1, alternativePosition: 0, decision: 'best', confidence: 'high',
-      decisiveReason: 'Haze won 53% of games with Bullet Resist Shredder and 51% with Healbane.' });
-    const counter = evaluate({ enemyItemIds: healing });
-    expect(counter.preferredPosition).toBe(0);
-    expect(counter.decisiveReason).toMatch(/3 healing or lifesteal/);
-    const covered = evaluate({ enemyItemIds: healing, allyItemIds: ['Healbane', 'Toxic Bullets'].map(id) });
-    expect(covered.preferredPosition).toBe(1);
-    expect(covered.decisiveReason).toMatch(/2 anti-heal.*Healbane/);
-    const regen = ['Improved Spirit', 'Superior Cooldown', 'Sprint Boots'].map(id);
-    expect(evaluate({ enemyItemIds: regen }).preferredPosition).toBe(1);
+      why: { factor: 'own-hero', heroId: 'hero_haze' } });
+    // Every card is strong, or the pick is only a little above average: it is the strongest of them.
+    setPoints([0.79, 2, 0.7]);
+    expect(evaluate().why).toEqual({ factor: 'own-hero-best', heroId: 'hero_haze' });
+    setPoints([-1, 0.3, -1]);
+    expect(evaluate().why).toEqual({ factor: 'own-hero-best', heroId: 'hero_haze' });
+    setPoints([-2, -1, -2]);
+    expect(evaluate()).toMatchObject({ preferredPosition: 1, why: null });
+  });
+
+  it('names an enemy only when the counter is what put the pick ahead', () => {
+    const item = cards[1]!.itemId;
+    const enemyId = Object.keys(data.heroes).filter(heroId => heroId !== base.heroId)
+      .reduce((a, b) => counterResidual(item, b)! > counterResidual(item, a)! ? b : a);
+    expect(counterResidual(item, enemyId)).toBeGreaterThan(0.01);
+    setPoints([0, 0, 0]);
+    // Only this card has a result against the enemy.
+    const now = streetBrawlData(), enemy = now.heroes[enemyId]!;
+    setStreetBrawlData({ ...now, heroes: { ...now.heroes, [enemyId]: { ...enemy, versusItemStats: { [item]: enemy.versusItemStats![item]! } } } });
+    expect(evaluate({ enemyHeroIds: [enemyId] })).toMatchObject({ preferredPosition: 1, why: { factor: 'enemy', heroId: enemyId } });
+    setPoints([0.79, 4, -0.61]);
+    expect(evaluate({ enemyHeroIds: [enemyId] }).why?.factor).toBe('own-hero');
+  });
+
+  it('gives healing, spirit-heavy enemies and allied anti-heal no points', () => {
+    const plain = evaluate().ranked.map(entry => entry.score);
+    const crowded = evaluate({ enemyItemIds: ['Leech', 'Healing Nova', 'Healing Booster', 'Extra Spirit', 'Improved Spirit'].map(id),
+      enemyBuildSummary: { weaponItems: 1, spiritItems: 8, vitalityItems: 1 }, allyItemIds: ['Healbane', 'Toxic Bullets'].map(id) });
+    expect(crowded.ranked.map(entry => entry.score)).toEqual(plain);
+  });
+
+  it('values bullet resist into a gun-heavy team and protection in a build without any, a little', () => {
+    const offers = ['Battle Vest', 'Opening Rounds', 'Healbane'].map((name, position) => ({ ...cards[0]!, name, position, itemId: id(name) }));
+    const vest = (context: Partial<ScreenOfferContext>) => evaluate(context, offers).ranked[0]!.score;
+    const guns = { enemyBuildSummary: { weaponItems: 6, spiritItems: 1, vitalityItems: 2 } };
+    expect(vest(guns) - vest({})).toBeCloseTo(0.3);
+    const unprotected = ['Rapid Rounds', 'Swift Striker', 'Extra Charge'].map(id);
+    const line = 'Adds protection to a build light on defense.';
+    expect(evaluate({ ownedItemIds: unprotected }, offers).ranked[0]!.reasons).toContain(line);
+    expect(evaluate({ ownedItemIds: [...unprotected, id('Extra Health')] }, offers).ranked[0]!.reasons).not.toContain(line);
   });
 
   it('keeps filtered-out card positions and questionable reads provisional', () => {
@@ -52,29 +87,31 @@ describe('draft decisions', () => {
     expect(evaluate({ heroId: null })).toMatchObject({ confidence: 'low', rerollChance: null });
   });
 
-  it('distinguishes a safe unknown bonus from one that can change the pick', () => {
-    const missing = (index: number, unreadBonuses = 1) => cards.map(c => c.position === index
-      ? { ...c, bonusExpected: true, unreadBonuses, bonusIds: null } : c);
-    const stable = evaluate({}, missing(1));
-    expect(stable).toMatchObject({ preferredPosition: 1, bonusImpact: 'stable', confidence: 'medium', rerollChance: null });
-    expect(evaluate({}, missing(0))).toMatchObject({ bonusImpact: 'uncertain', decision: 'incomplete', rerollSuggested: false });
-    expect(evaluate({}, missing(2, 2))).toMatchObject({ bonusImpact: 'uncertain', decision: 'incomplete' });
-    for (const item of APP_CATALOG.items.filter(item => item.tier === 1)) {
-      for (const enhanced of [false, true]) {
-        const confirmed = cards.map(c => c.position === 1 ? { ...c, bonusIds: [item.id], bonusEnhanced: [enhanced] } : c);
-        expect(evaluate({}, confirmed).preferredPosition).toBe(stable.preferredPosition);
+  it('gives a Bonus! card the score of the same card without one, read or not', () => {
+    const plain = evaluate();
+    for (const patch of [{ bonusIds: null, bonusExpected: true, unreadBonuses: 1 }, { bonusIds: [id('Extra Health')], bonusExpected: true }]) {
+      for (const index of [0, 1, 2]) {
+        const advice = evaluate({}, cards.map(c => c.position === index ? { ...c, ...patch } : c));
+        expect(advice.ranked.map(entry => entry.score)).toEqual(plain.ranked.map(entry => entry.score));
+        expect(advice).toMatchObject({ preferredPosition: 1, decision: 'best', confidence: 'high', rerollSuggested: plain.rerollSuggested });
+        expect(advice.caveat).toBeUndefined();
       }
     }
   });
 
-  it('caps planner adjustments, respects close calls and retains the prior build during dismissal', () => {
-    const buildPlan = { priorities: [{ itemId: cards[1]!.itemId, points: 20, reason: 'Adds protection.' }] };
-    const before = evaluate({ enemyItemIds: healing });
-    const adjusted = evaluate({ enemyItemIds: healing, buildPlan });
-    expect(adjusted.ranked[1]!.score - before.ranked[1]!.score).toBeCloseTo(0.24);
-    expect(adjusted).toMatchObject({ decision: 'lean', confidence: 'medium', alternativePosition: 1 });
-    const dismissed = evaluate({ enemyItemIds: healing, ownedItemIds: [cards[0]!.itemId] });
-    expect(dismissed.ranked).toEqual(adjusted.ranked);
+  it('calls only a lead well beyond the sampling error high confidence', () => {
+    setPoints([1, 2, -0.61]);
+    expect(evaluate()).toMatchObject({ preferredPosition: 1, decision: 'best', confidence: 'high' });
+    setPoints([1.3, 2, -0.61]);
+    expect(evaluate()).toMatchObject({ preferredPosition: 1, decision: 'best', confidence: 'medium' });
+    setPoints([1.9, 2, -0.61]);
+    expect(evaluate()).toMatchObject({ preferredPosition: 1, decision: 'lean', confidence: 'medium' });
+  });
+
+  it('keeps the advice while the taken card shows up as owned', () => {
+    const before = evaluate({ ownedItemIds: [id('Extra Health')] });
+    const dismissed = evaluate({ ownedItemIds: [id('Extra Health'), cards[1]!.itemId] });
+    expect(dismissed.ranked).toEqual(before.ranked);
   });
 
   it('reports a single-draw improvement chance only when a reroll is available', () => {

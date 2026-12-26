@@ -1,105 +1,105 @@
 {
   "schemaVersion": 1,
-  "clientVersion": "6950",
-  "revision": "11365336",
-  "catalogSha256": "75ca189bc16c1dfdabed57066f57444c0049f20b1fab01e6deca38cf5aef961a",
-  "sourceArchive": "catalog-sources/client-6950-ef91a4cd7629d193",
+  "clientVersion": "6965",
+  "revision": "11368517",
+  "catalogSha256": "a8c763397c59a9b9144147930842237148da830b497f530d623a39723528da15",
+  "sourceArchive": "catalog-sources/client-6965-e21282bd2813470a",
   "sources": [
     {
       "name": "steam-info",
-      "file": "data/catalog-sources/client-6950-ef91a4cd7629d193/steam-info.json",
-      "sha256": "d49842de37d4eaa305f4909b60fbc477191ca8c7730566c445bd3885d49b8a2b",
-      "url": "https://api.deadlock-api.com/v1/assets/steam-info?client_version=6950"
+      "file": "data/catalog-sources/client-6965-e21282bd2813470a/steam-info.json",
+      "sha256": "59deb89c79131abdc8393484910fd149fe7bcb01e4fedd3dda19caf77a7ecc43",
+      "url": "https://api.deadlock-api.com/v1/assets/steam-info?client_version=6965"
     },
     {
       "name": "items",
-      "file": "data/catalog-sources/client-6950-ef91a4cd7629d193/items.json",
+      "file": "data/catalog-sources/client-6965-e21282bd2813470a/items.json",
       "sha256": "d9ddc0fadc1f68ecc0345bddea403e4a47509dd96ca027bf1b12014da647d25b",
-      "url": "https://api.deadlock-api.com/v1/assets/items?language=english&client_version=6950"
+      "url": "https://api.deadlock-api.com/v1/assets/items?language=english&client_version=6965"
     },
     {
       "name": "heroes",
-      "file": "data/catalog-sources/client-6950-ef91a4cd7629d193/heroes.json",
+      "file": "data/catalog-sources/client-6965-e21282bd2813470a/heroes.json",
       "sha256": "2ec3f88488cdd06eaf16b2ccc82a56e7d5cb3b97ab83f80e85632482b1db62cb",
-      "url": "https://api.deadlock-api.com/v1/assets/heroes?language=english&client_version=6950"
+      "url": "https://api.deadlock-api.com/v1/assets/heroes?language=english&client_version=6965"
     },
     {
       "name": "generic-data",
-      "file": "data/catalog-sources/client-6950-ef91a4cd7629d193/generic-data.json",
+      "file": "data/catalog-sources/client-6965-e21282bd2813470a/generic-data.json",
       "sha256": "dae3310d29b2ee35057aed09a9d21e49a3280db4710756e3c931927eb4572a77",
-      "url": "https://api.deadlock-api.com/v1/assets/generic-data?language=english&client_version=6950"
+      "url": "https://api.deadlock-api.com/v1/assets/generic-data?language=english&client_version=6965"
     },
     {
       "name": "valve-convars.txt",
-      "file": "data/context-sources/steamtracking-03a825eb5ac38751e6a3d45fc8d0f2313a48b724/convars.txt",
-      "sha256": "e9f7a1e7f3642c047fc90da3ec856b26d483396363a50108bf89434bb34c97aa",
-      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/03a825eb5ac38751e6a3d45fc8d0f2313a48b724/DumpSource2/convars.txt"
+      "file": "data/context-sources/steamtracking-7710b45d095368535a94595755d14ae212893aba/convars.txt",
+      "sha256": "c37ea5d5c2fb402250bf73fd79729fb08240bc9be8b2e7c849d78b108bbab15c",
+      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/7710b45d095368535a94595755d14ae212893aba/DumpSource2/convars.txt"
     },
     {
       "name": "valve-abilities.vdata",
-      "file": "data/context-sources/steamtracking-03a825eb5ac38751e6a3d45fc8d0f2313a48b724/abilities.vdata",
-      "sha256": "42a4962e1b8db0994e980fdb2a128727db0aeb13b1913b29572e96337c5c1fba",
-      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/03a825eb5ac38751e6a3d45fc8d0f2313a48b724/game/citadel/pak01_dir/scripts/abilities.vdata"
+      "file": "data/context-sources/steamtracking-7710b45d095368535a94595755d14ae212893aba/abilities.vdata",
+      "sha256": "19665666e36564e93692a05e09121704e1a87cdae485a22fbfb209c65f263740",
+      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/7710b45d095368535a94595755d14ae212893aba/game/citadel/pak01_dir/scripts/abilities.vdata"
     },
     {
       "name": "valve-citadel_hud_ability_upgrade_button.xml",
-      "file": "data/context-sources/steamtracking-03a825eb5ac38751e6a3d45fc8d0f2313a48b724/citadel_hud_ability_upgrade_button.xml",
+      "file": "data/context-sources/steamtracking-7710b45d095368535a94595755d14ae212893aba/citadel_hud_ability_upgrade_button.xml",
       "sha256": "3e33eb188e1e63efe13bac9567c644561b3547897de06ef9dbf359be2fe7fe06",
-      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/03a825eb5ac38751e6a3d45fc8d0f2313a48b724/game/citadel/pak01_dir/panorama/layout/citadel_hud_ability_upgrade_button.xml"
+      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/7710b45d095368535a94595755d14ae212893aba/game/citadel/pak01_dir/panorama/layout/citadel_hud_ability_upgrade_button.xml"
     },
     {
       "name": "valve-citadel_hud_ability_upgrade_pips.xml",
-      "file": "data/context-sources/steamtracking-03a825eb5ac38751e6a3d45fc8d0f2313a48b724/citadel_hud_ability_upgrade_pips.xml",
+      "file": "data/context-sources/steamtracking-7710b45d095368535a94595755d14ae212893aba/citadel_hud_ability_upgrade_pips.xml",
       "sha256": "374c8afa3261a3cdad6f7826f0110bec45a5745862dace86952802ab18a92517",
-      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/03a825eb5ac38751e6a3d45fc8d0f2313a48b724/game/citadel/pak01_dir/panorama/layout/citadel_hud_ability_upgrade_pips.xml"
+      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/7710b45d095368535a94595755d14ae212893aba/game/citadel/pak01_dir/panorama/layout/citadel_hud_ability_upgrade_pips.xml"
     },
     {
       "name": "valve-steam.inf",
-      "file": "data/context-sources/steamtracking-03a825eb5ac38751e6a3d45fc8d0f2313a48b724/steam.inf",
-      "sha256": "1f691a6b720eacb4e3c19b5fc0e4629afe2b97686cdb20a3c8dcf6782e16ac4f",
-      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/03a825eb5ac38751e6a3d45fc8d0f2313a48b724/game/citadel/steam.inf"
+      "file": "data/context-sources/steamtracking-7710b45d095368535a94595755d14ae212893aba/steam.inf",
+      "sha256": "89a33b8a712749c2d2b395a8d8c09bb5f14fc0e8f0ff570de29f3d4053e1145e",
+      "url": "https://raw.githubusercontent.com/SteamTracking/GameTracking-Deadlock/7710b45d095368535a94595755d14ae212893aba/game/citadel/steam.inf"
     },
     {
       "name": "installed-steam.inf",
       "file": "data/context-sources/installed-client-6745-11078118/steam.inf",
       "sha256": "39baf9fa7b984073b870ee7e554b1fcb469abcddc4094b7a262d692fb0aa3969",
-      "url": "valve-resource://6950/steam.inf"
+      "url": "valve-resource://6965/steam.inf"
     },
     {
       "name": "installed-ability_upgrade_check_psd.vtex_c",
       "file": "data/context-sources/installed-client-6745-11078118/raw/ability_upgrade_check_psd.vtex_c",
       "sha256": "c5341049cccc2fe2631b221e9d65564c36d508dc666a4f3c543c3221743a2dc1",
-      "url": "valve-resource://6950/panorama/images/hud/ability_upgrade_check_psd.vtex_c"
+      "url": "valve-resource://6965/panorama/images/hud/ability_upgrade_check_psd.vtex_c"
     },
     {
       "name": "installed-hero_ability_pip_psd.vtex_c",
       "file": "data/context-sources/installed-client-6745-11078118/raw/hero_ability_pip_psd.vtex_c",
       "sha256": "fa3188d229869ea781ebfe14aaa69cc3d5f2c586834a778bafdb68c5312e3767",
-      "url": "valve-resource://6950/panorama/images/hud/hero_ability_pip_psd.vtex_c"
+      "url": "valve-resource://6965/panorama/images/hud/hero_ability_pip_psd.vtex_c"
     },
     {
       "name": "installed-hero_ability_pip_empty_psd.vtex_c",
       "file": "data/context-sources/installed-client-6745-11078118/raw/hero_ability_pip_empty_psd.vtex_c",
       "sha256": "9f320cc3b82e83b41d899129d7506a73efb60f72a3d4bbd95eef3d6b7d3c6605",
-      "url": "valve-resource://6950/panorama/images/hud/hero_ability_pip_empty_psd.vtex_c"
+      "url": "valve-resource://6965/panorama/images/hud/hero_ability_pip_empty_psd.vtex_c"
     },
     {
       "name": "installed-ap_icon.vsvg_c",
       "file": "data/context-sources/installed-client-6745-11078118/raw/ap_icon.vsvg_c",
       "sha256": "908504ad8dddc0fe8657cb4d830b8a95a72083fb68ad702bb833bd8a5c087a4c",
-      "url": "valve-resource://6950/panorama/images/hud/ap_icon.vsvg_c"
+      "url": "valve-resource://6965/panorama/images/hud/ap_icon.vsvg_c"
     },
     {
       "name": "installed-spec_icon_png.vtex_c",
       "file": "data/context-sources/installed-client-6745-11078118/raw/spec_icon_png.vtex_c",
       "sha256": "6c708a320da55fd0d3554274e227f6ea39abd290a16c335d8c902ce2f9492937",
-      "url": "valve-resource://6950/panorama/images/hud/spec_icon_png.vtex_c"
+      "url": "valve-resource://6965/panorama/images/hud/spec_icon_png.vtex_c"
     },
     {
       "name": "installed-citadel_hud_top_bar_player.vxml_c",
       "file": "data/context-sources/installed-client-6745-11078118/raw/citadel_hud_top_bar_player.vxml_c",
       "sha256": "032d3756da12107a81c63c8cf577db42bb47fe1fa8bae31eb4d11eb1ea0badb1",
-      "url": "valve-resource://6950/panorama/layout/citadel_hud_top_bar_player.vxml_c"
+      "url": "valve-resource://6965/panorama/layout/citadel_hud_top_bar_player.vxml_c"
     }
   ],
   "heroes": [
