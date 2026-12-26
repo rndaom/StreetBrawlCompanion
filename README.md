@@ -5,7 +5,6 @@
 <p align="center">
   <a href="https://github.com/rndaom/StreetBrawlCompanion/releases/latest"><b>Download</b></a> ·
   <a href="#install">Install</a> ·
-  <a href="#auto-update">Auto-update</a> ·
   <a href="#settings">Settings</a> ·
   <a href="https://github.com/rndaom/StreetBrawlCompanion/releases">Changelog</a>
 </p>
@@ -13,6 +12,9 @@
 <p align="center">
   <img src="docs/media/draft.jpg" width="960" alt="A Street Brawl draft on Apollo with the mod on: Torment Pulse is stamped Best pick +8.6, the column on the left says it wins 52% of 128k games and pairs well with your Healbane, the other two cards show -2.4 and +2.9, and every player's items sit under the top bar.">
 </p>
+
+> [!IMPORTANT]
+> **This project is retired.** There will be no more updates, and automatic updates are turned off. v0.10.0 was built for Deadlock client 6950, so a later game update may break it. You can still [download it](https://github.com/rndaom/StreetBrawlCompanion/releases/latest) or build it from source.
 
 ## What it does
 
@@ -82,11 +84,6 @@ Every release is in the [changelog](https://github.com/rndaom/StreetBrawlCompani
 ## Install
 
 You need Deadlock on Windows, or on Linux through Proton.
-<img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Frndaom.github.io%2FStreetBrawlCompanion%2Fversion.json&query=%24.clientVersion&label=built%20for%20deadlock%20client&style=flat-square&labelColor=0E100C&color=FFB13D" alt="Deadlock client the current release is built for">
-
-**The easy way:** set up [auto-update](#auto-update) and press **Play**. On the first launch it installs the mod into the next free slot and turns on the `addons` folder for you.
-
-**By hand:**
 
 1. Download `street_brawl_companion_dir.vpk` from the [latest release](https://github.com/rndaom/StreetBrawlCompanion/releases/latest).
 2. Copy it into `<Deadlock>/game/citadel/addons/` and rename it to the next free `pakNN_dir.vpk`, for example `pak08_dir.vpk` if `pak01` to `pak07` are taken.
@@ -106,35 +103,15 @@ Write   citadel
 Game    citadel/addons
 ```
 
-Deadlock patches can reset this file. The auto-updater puts the lines back on every launch.
+Deadlock patches can reset this file. If the mod stops loading after a patch, add the lines again.
 </details>
 
 <details>
 <summary><b>Uninstall</b></summary>
 <br>
 
-Delete the mod's `pakNN_dir.vpk` from the `addons` folder. If you set up auto-update, also remove `sbc-launch` from Deadlock's Launch Options, or it installs the mod again on the next launch.
+Delete the mod's `pakNN_dir.vpk` from the `addons` folder. If you set up auto-update, also remove `sbc-launch` from Deadlock's Launch Options.
 </details>
-
-## Auto-update
-
-Add one line to Deadlock's **Launch Options** in Steam and the mod keeps itself current. Each time you press **Play** it checks for a new release, swaps in the new file and restores the `addons` lines if a patch removed them. Offline, or anything looks wrong? The game simply starts as normal.
-
-- **Linux:** download [`sbc-launch.sh`](https://github.com/rndaom/StreetBrawlCompanion/releases/latest/download/sbc-launch.sh), run `chmod +x sbc-launch.sh`, and set Launch Options to `/path/to/sbc-launch.sh %command%`. Already using a launcher such as CompLock's `deadlock-launch`? Put this one in front: `/path/to/sbc-launch.sh /path/to/deadlock-launch %command%`.
-- **Windows:** download [`sbc-launch.cmd`](https://github.com/rndaom/StreetBrawlCompanion/releases/latest/download/sbc-launch.cmd) and [`sbc-launch.ps1`](https://github.com/rndaom/StreetBrawlCompanion/releases/latest/download/sbc-launch.ps1) into one folder, and set Launch Options to `"C:\path\to\sbc-launch.cmd" %command%`.
-
-<details>
-<summary><b>How it keeps you safe</b></summary>
-<br>
-
-- Downloads only from this repository's GitHub releases, with short time limits so a slow network never holds up your game.
-- Checks that the file is a real Deadlock pack, carries the mod's marker and matches the published SHA-256 before it replaces anything.
-- Swaps the file in one step, so a failed download never leaves a half-written mod behind.
-- In the game folder it only touches its own `pakNN_dir.vpk` and the `addons` lines in `gameinfo.gi`.
-- To check by hand, run `sbc-launch.sh --check` on Linux, or `sbc-launch.sh --update-only` to update without starting the game. On Windows use `powershell -File sbc-launch.ps1 -Check` or `-UpdateOnly`.
-</details>
-
-Launched without it? When a newer version is out, an `UPDATE` badge appears next to **Street Brawl** in the Escape menu, with buttons to open the release page or copy the link.
 
 ## Settings
 
@@ -165,8 +142,7 @@ Press **Escape** and open **Street Brawl**. Changes are saved between sessions.
 ## Help
 
 - **Nothing in your draft?** The companion only runs in Street Brawl, never in 6v6 or while spectating. If **Escape** has no **Street Brawl** entry, the game isn't loading the mod: check the file name, the folder and the `gameinfo.gi` lines under [Install](#install). If the entry is there, make sure **Enable Companion** is on.
-- **Deadlock just patched?** The auto-updater restores the `addons` lines on every launch, and new releases follow game patches. The badge under [Install](#install) shows the client the current release is built for.
-- **Found a bug?** Turn on **Console Diagnostics**, look for `[SBC]` lines in the game console, and [open an issue](https://github.com/rndaom/StreetBrawlCompanion/issues/new/choose) with what you see. Security problems go to [SECURITY.md](SECURITY.md), not a public issue.
+- **Deadlock just patched?** Check that the `addons` lines are still in `gameinfo.gi`. The mod may also stop working for good, because it no longer gets updates.
 
 ## Building from source
 
